@@ -1,7 +1,8 @@
-import { execFileSync } from "node:child_process";
+import { existsSync } from "node:fs";
+import pg from "pg";
 import type { TestProject } from "vitest/node";
 
-export type LocalSupabase = {
+export type TestSupabase = {
   apiUrl: string;
   dbUrl: string;
   publishableKey: string;
@@ -10,35 +11,50 @@ export type LocalSupabase = {
 
 declare module "vitest" {
   export interface ProvidedContext {
-    supabase: LocalSupabase;
+    supabase: TestSupabase;
   }
 }
 
-export default function setup(project: TestProject) {
-  let output: string;
+function required(name: string): string {
+  const value = process.env[name];
+  if (!value) throw new Error(`${name} boş. .env.local dosyasını doldurun (.env.example dosyasına bakın).`);
+  return value;
+}
+
+/**
+ * Testler veri yazar ve siler. Yalnızca elle işaretlenmiş deneme veritabanında çalışırlar.
+ * İşaret migration'larda yoktur, canlı veritabanına asla konmaz:
+ *   comment on schema private is 'deneme';
+ */
+async function assertTestDatabase(dbUrl: string) {
+  const client = new pg.Client(connectionOptions(dbUrl));
+  await client.connect();
   try {
-    output = execFileSync(
-      process.execPath,
-      ["node_modules/supabase/dist/supabase.js", "status", "-o", "json"],
-      { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] },
+    const { rows } = await client.query<{ mark: string | null }>(
+      "select obj_description(to_regnamespace('private'), 'pg_namespace') as mark",
     );
-  } catch {
-    throw new Error("Yerel Supabase çalışmıyor. Docker Desktop'ı açıp `pnpm db:start` çalıştırın.");
-  }
-
-  const status = JSON.parse(output.slice(output.indexOf("{"))) as Record<string, string>;
-  const supabase: LocalSupabase = {
-    apiUrl: status.API_URL ?? "",
-    dbUrl: status.DB_URL ?? "",
-    publishableKey: status.PUBLISHABLE_KEY ?? "",
-    secretKey: status.SECRET_KEY ?? "",
-  };
-
-  // Bu testler veri yazar ve siler: uzak veritabanında asla çalışmamalı.
-  for (const url of [supabase.apiUrl, supabase.dbUrl]) {
-    if (!["127.0.0.1", "localhost"].includes(new URL(url).hostname)) {
-      throw new Error("Yetki testleri yalnızca yerel veritabanında çalışır.");
+    if (rows[0]?.mark !== "deneme") {
+      throw new Error("Bu veritabanı deneme olarak işaretli değil, testler çalıştırılmadı.");
     }
+  } finally {
+    await client.end();
   }
+}
+
+/** Uzak bağlantı şifrelenir. Supabase kendi kök sertifikasını kullandığı için sertifika doğrulanmaz. */
+export function connectionOptions(dbUrl: string): pg.ClientConfig {
+  const isLocal = ["127.0.0.1", "localhost"].includes(new URL(dbUrl).hostname);
+  return { connectionString: dbUrl, ssl: isLocal ? false : { rejectUnauthorized: false } };
+}
+
+export default async function setup(project: TestProject) {
+  if (existsSync(".env.local")) process.loadEnvFile(".env.local");
+  const supabase: TestSupabase = {
+    apiUrl: required("NEXT_PUBLIC_SUPABASE_URL"),
+    dbUrl: required("SUPABASE_DB_URL"),
+    publishableKey: required("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"),
+    secretKey: required("SUPABASE_SECRET_KEY"),
+  };
+  await assertTestDatabase(supabase.dbUrl);
   project.provide("supabase", supabase);
 }

@@ -3,16 +3,17 @@ import { createClient } from "@supabase/supabase-js";
 import pg from "pg";
 import { inject } from "vitest";
 import type { Database } from "@/lib/supabase/database.types";
+import { connectionOptions } from "./global-setup";
 
-const local = inject("supabase");
+const env = inject("supabase");
 const auth = { persistSession: false, autoRefreshToken: false };
 
 export const VALID_IBAN = "TR330006100519786457841326"; // yayımlanmış örnek IBAN
 export const OTHER_IBAN = "TR320010009999901234567890"; // yayımlanmış örnek IBAN
 
-export const service = createClient<Database>(local.apiUrl, local.secretKey, { auth });
-export const anon = createClient<Database>(local.apiUrl, local.publishableKey, { auth });
-export const db = new pg.Pool({ connectionString: local.dbUrl, max: 4 });
+export const service = createClient<Database>(env.apiUrl, env.secretKey, { auth });
+export const anon = createClient<Database>(env.apiUrl, env.publishableKey, { auth });
+export const db = new pg.Pool({ ...connectionOptions(env.dbUrl), max: 3 });
 
 export const unique = (prefix: string) => `${prefix}-${randomBytes(6).toString("hex")}`;
 
@@ -35,7 +36,7 @@ export async function createOwner(label: string) {
   const password = randomBytes(18).toString("base64url");
   const { user } = must(await service.auth.admin.createUser({ email, password, email_confirm: true }));
 
-  const client = createClient<Database>(local.apiUrl, local.publishableKey, { auth });
+  const client = createClient<Database>(env.apiUrl, env.publishableKey, { auth });
   must(await client.auth.signInWithPassword({ email, password }));
 
   const organization = must(

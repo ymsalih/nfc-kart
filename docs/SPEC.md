@@ -452,3 +452,7 @@ Bu bölüm önceki bölümlerin önüne geçer.
 4. Yönetici bir profilin IBAN'ını gizlerse, yönetici açana kadar kart sahibi yenisini ekleyemez (`profiles.iban_locked_at`).
 5. Organizasyonun telefonu ve web sitesi de ad, adres ve harita gibi bağlı profillere geçer. Profildeki değer doluysa o kazanır.
 6. Şemaya eklenenler: `rate_limits` (hız sınırı), `private.credential_changes` (24 saatlik IBAN kilidi), `profile_blocks.flagged_terms` (yöneticiye gösterilecek ifadeler).
+
+**22.12.2026, Faz 1 sonunda onaylandı**
+
+7. Yerel veritabanı (Docker) kullanılmaz. Geliştirme ve yetki testleri buluttaki ayrı bir Supabase deneme projesinde çalışır. Canlı veritabanı ayrı bir proje olur.

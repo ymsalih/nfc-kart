@@ -49,7 +49,7 @@ Bağımlılık yönü: `app → features → sectors → blocks → lib`. ESLint
 
 **Server action sırası:** oturumu kontrol et → Zod ile doğrula → kullanıcı yetkili istemciyle yaz. Gizli anahtar yalnızca şu yollarda kullanılır: herkese açık profil okuma, ziyaretçi işlemleri (numara, okutma, IBAN gösterme; hepsi `consume_rate_limit` ile sınırlı), şifresi doğrulanmış IBAN ekleme ve rolü sunucuda denetlenmiş yönetici işlemleri. Yönetici rolü `app_metadata.role`, asla `user_metadata`.
 
-**Veritabanı:** Uygulanmış migration değiştirilmez, yenisi eklenir. Yeni tablo hiçbir role açık doğmaz: RLS'i ve her yetkiyi migration'da yaz, `tests/db/access.test.ts` listesine ekle, `pnpm db:types` çalıştır. Yerel veritabanı Docker ister: `pnpm db:start`, `pnpm db:reset`.
+**Veritabanı:** Uygulanmış migration değiştirilmez, yenisi eklenir. Yeni tablo hiçbir role açık doğmaz: RLS'i ve her yetkiyi migration'da yaz, `tests/db/access.test.ts` listesine ekle, `pnpm db:types` çalıştır. Docker yok: geliştirme ve `pnpm test:db` buluttaki deneme projesini kullanır. Testler yalnızca `private` şemasında `deneme` işareti olan veritabanında çalışır, bu işaret canlıya asla konmaz.
 
 **Herkese açık profil** yalnızca `server-only` `getPublicProfile(slug)` ile okunur. IBAN ilk HTML'de, meta etiketinde, vCard'da ve loglarda yer almaz.
 
