@@ -456,3 +456,7 @@ Bu bölüm önceki bölümlerin önüne geçer.
 **22.12.2026, Faz 1 sonunda onaylandı**
 
 7. Yerel veritabanı (Docker) kullanılmaz. Geliştirme ve yetki testleri buluttaki ayrı bir Supabase deneme projesinde çalışır. Canlı veritabanı ayrı bir proje olur.
+8. Canlıda da Supabase ücretsiz planıyla başlanır. Proje 7 gün hareketsizlikte durdurulduğu için uyanık tutulur:
+   - Uygulamada veritabanına küçük bir sorgu atan, veri döndürmeyen bir sağlık adresi bulunur (`/api/health`).
+   - Ücretsiz bir zamanlayıcı bu adresi günde birkaç kez çağırır ve yanıt gelmezse yöneticiye haber verir.
+   - Uygulama ilk kez internete konduğunda (Faz 3) kurulur. Zamanlayıcıya gizli anahtar verilmez.
