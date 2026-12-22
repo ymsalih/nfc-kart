@@ -1,0 +1,56 @@
+@AGENTS.md
+
+# NFC Kart Platformu
+
+Tek kaynak `docs/SPEC.md`. Bir işe başlamadan ilgili bölümünü oku. Bu dosya yalnızca özüdür, çelişirse SPEC kazanır.
+
+**Çalışma biçimi:** Yalnızca istenen fazı yap. Faz sonunda `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` temiz geçsin, commit at, özetle, **dur** ve onay bekle. İş kararı uydurma, sor. Uzak veritabanına onaysız hiçbir şey gönderme.
+
+## Değişmez kurallar
+
+1. Çipe `/k/KOD`, QR'a `/k/KOD?s=q` yazılır. `/k/[code]` rotası asla kaldırılmaz, yeniden adlandırılmaz.
+2. Kart ile profil ayrıdır. Kart yalnızca profile işaret eder, kapatılabilir ve aktarılabilir.
+3. `/k/[code]` yönlendirmesi 307 ve `Cache-Control: no-store`. 301/308 yasak.
+4. Yeni sektör = `src/sectors/<sektor>/` + kayıt dosyasında bir satır. Çekirdek kod ve migration değişmez.
+5. Yeni blok = `src/blocks/<blok>/` + kayıt dosyasında bir satır.
+6. `if (sector === 'emlak')` yazılmaz. Farklılık sektör tanımından gelir.
+7. `anon` rolünün hiçbir tabloya erişimi yoktur.
+8. Gizli anahtar kullanan her modül `import 'server-only'` ile başlar.
+9. Marka adı ve alan adı koda gömülmez: `src/config/brand.ts` ve `getSiteUrl()`.
+10. İlan barındırılmaz (fotoğraf, fiyat, özellik). Yalnızca dış link.
+11. Para bizden geçmez. IBAN yalnızca gösterilir.
+12. Dosya yükleme ve Supabase Storage yok. Fotoğraf yeri ya da yer tutucu bırakılmaz.
+13. Arayüz Türkçe, kod İngilizce. `<html lang="tr">`, fontlarda `latin-ext` zorunlu.
+
+Kapsam dışı (önerme, altyapısını da kurma): ödeme, mobil uygulama, yapay zekâ, çoklu dil, sürükle-bırak, randevu, galeri, web'den NFC yazma, organizasyon yöneticisi paneli.
+
+## Teknoloji
+
+Next.js 16 App Router, TypeScript strict, Tailwind 4, Supabase (Postgres, Auth, RLS), Zod, React Hook Form, Vitest, Playwright, pnpm. shadcn/ui yalnızca panel ve yönetimde. Barındırma sağlayıcısına özel paket yok.
+
+Ezberden API yazma, kurulu sürümün dokümanına bak: `node_modules/next/dist/docs/`.
+
+- `cacheComponents` açık: önbellek `'use cache'` + `cacheTag` + `cacheLife` ile. Server action'da `updateTag(tag)`, route handler'da `revalidateTag(tag, 'max')`.
+- `middleware.ts` yok, `src/proxy.ts` var. `params` ve `searchParams` Promise'tir.
+- TypeScript 6 ve ESLint 9'da kal: `eslint-config-next` daha yenisini henüz desteklemiyor.
+
+## Mimari
+
+Bağımlılık yönü: `app → features → lib` ve `app → sectors → blocks → lib`. ESLint zorlar (`eslint.config.mjs`), `tests/unit/boundaries.test.ts` denetler.
+
+- `src/blocks/<blok>/`: `schema.ts`, `View.tsx`, `Editor.tsx`, `index.ts`
+- `src/sectors/<sektor>/`: `index.ts`, `Template.tsx`, `Background.tsx`, `theme.ts`, `defaults.ts`
+- `src/features/<ozellik>/`: `queries.ts`, `actions.ts`, `schema.ts`
+- `src/components/ui/`: shadcn bileşenleri. `src/config/`: marka ve site adresi, her katman okuyabilir.
+
+**Bloklar:** `View` saf bileşendir, veri çekmez. `Editor` yalnızca panelde ve dinamik import ile yüklenir, herkese açık pakete girmez. Veritabanından gelen veri `schema.safeParse` ile okunur; bozuksa blok atlanır, loglanır, sayfa çökmez. Renk ve font yalnızca CSS değişkenlerinden.
+
+**Sektörler:** Bloğu farklı göstermek için `blockOverrides`. `sector`, `palette` ve blok `type` veritabanında enum değil metindir.
+
+**Server action sırası:** oturumu kontrol et → Zod ile doğrula → kullanıcı yetkili istemciyle yaz. Yönetici rolü `app_metadata.role`, asla `user_metadata`.
+
+**Herkese açık profil** yalnızca `server-only` `getPublicProfile(slug)` ile okunur. IBAN ilk HTML'de, meta etiketinde, vCard'da ve loglarda yer almaz.
+
+## Kod
+
+`any` yok (kaçınılmazsa yorumla). Birim testler dosyanın yanında `*.test.ts`, uçtan uca testler `tests/e2e/`. Her ekranda Türkçe yükleniyor, boş ve hata durumu bulunur.
