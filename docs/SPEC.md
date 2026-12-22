@@ -437,3 +437,18 @@ Her fazın sonunda: `lint`, `typecheck`, `test` ve `build` temiz geçer, commit 
 **Faz 7: Yayına hazırlık.** Ana sayfa, KVKK ve gizlilik sayfaları (metinler `[HUKUKÇU KONTROLÜ GEREKLİ]` işaretli taslak, sunucuların yurt dışında olduğu belirtilir), güvenlik başlıkları, hata izleme, veritabanı yedeği alma yöntemi, yayına alma kontrol listesi.
 
 Şimdi Faz 0'a başla.
+
+---
+
+## 12. Onaylanan değişiklikler
+
+Bu bölüm önceki bölümlerin önüne geçer.
+
+**22.12.2026, Faz 0 sonunda onaylandı**
+
+1. Bağımlılık yönü tek çizgidir: `app → features → sectors → blocks → lib`. `features`, blok verisini doğrulamak için blok ve sektör kayıtlarını okuyabilir.
+2. Ziyaretçi işlemleri (numara bırakma, okutma kaydı, IBAN gösterme) oturum istemez. Gizli anahtarla, `server-only` modülden ve hız sınırıyla çalışır.
+3. Bir kullanıcının en fazla bir profili olur.
+4. Yönetici bir profilin IBAN'ını gizlerse, yönetici açana kadar kart sahibi yenisini ekleyemez (`profiles.iban_locked_at`).
+5. Organizasyonun telefonu ve web sitesi de ad, adres ve harita gibi bağlı profillere geçer. Profildeki değer doluysa o kazanır.
+6. Şemaya eklenenler: `rate_limits` (hız sınırı), `private.credential_changes` (24 saatlik IBAN kilidi), `profile_blocks.flagged_terms` (yöneticiye gösterilecek ifadeler).

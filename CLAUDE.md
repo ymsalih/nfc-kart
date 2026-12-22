@@ -2,9 +2,9 @@
 
 # NFC Kart Platformu
 
-Tek kaynak `docs/SPEC.md`. Bir işe başlamadan ilgili bölümünü oku. Bu dosya yalnızca özüdür, çelişirse SPEC kazanır.
+Tek kaynak `docs/SPEC.md`. Bir işe başlamadan ilgili bölümünü oku. Bölüm 12, onaylanmış değişikliklerdir ve önceki bölümlerin önüne geçer. Bu dosya yalnızca özüdür, çelişirse SPEC kazanır.
 
-**Çalışma biçimi:** Yalnızca istenen fazı yap. Faz sonunda `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` temiz geçsin, commit at, özetle, **dur** ve onay bekle. İş kararı uydurma, sor. Uzak veritabanına onaysız hiçbir şey gönderme.
+**Çalışma biçimi:** Yalnızca istenen fazı yap. Faz sonunda `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm test:db`, `pnpm build` temiz geçsin, commit at, özetle, **dur** ve onay bekle. İş kararı uydurma, sor. Uzak veritabanına onaysız hiçbir şey gönderme.
 
 ## Değişmez kurallar
 
@@ -36,7 +36,7 @@ Ezberden API yazma, kurulu sürümün dokümanına bak: `node_modules/next/dist/
 
 ## Mimari
 
-Bağımlılık yönü: `app → features → lib` ve `app → sectors → blocks → lib`. ESLint zorlar (`eslint.config.mjs`), `tests/unit/boundaries.test.ts` denetler.
+Bağımlılık yönü: `app → features → sectors → blocks → lib`. ESLint zorlar (`eslint.config.mjs`), `tests/unit/boundaries.test.ts` denetler.
 
 - `src/blocks/<blok>/`: `schema.ts`, `View.tsx`, `Editor.tsx`, `index.ts`
 - `src/sectors/<sektor>/`: `index.ts`, `Template.tsx`, `Background.tsx`, `theme.ts`, `defaults.ts`
@@ -47,7 +47,9 @@ Bağımlılık yönü: `app → features → lib` ve `app → sectors → blocks
 
 **Sektörler:** Bloğu farklı göstermek için `blockOverrides`. `sector`, `palette` ve blok `type` veritabanında enum değil metindir.
 
-**Server action sırası:** oturumu kontrol et → Zod ile doğrula → kullanıcı yetkili istemciyle yaz. Yönetici rolü `app_metadata.role`, asla `user_metadata`.
+**Server action sırası:** oturumu kontrol et → Zod ile doğrula → kullanıcı yetkili istemciyle yaz. Gizli anahtar yalnızca şu yollarda kullanılır: herkese açık profil okuma, ziyaretçi işlemleri (numara, okutma, IBAN gösterme; hepsi `consume_rate_limit` ile sınırlı), şifresi doğrulanmış IBAN ekleme ve rolü sunucuda denetlenmiş yönetici işlemleri. Yönetici rolü `app_metadata.role`, asla `user_metadata`.
+
+**Veritabanı:** Uygulanmış migration değiştirilmez, yenisi eklenir. Yeni tablo hiçbir role açık doğmaz: RLS'i ve her yetkiyi migration'da yaz, `tests/db/access.test.ts` listesine ekle, `pnpm db:types` çalıştır. Yerel veritabanı Docker ister: `pnpm db:start`, `pnpm db:reset`.
 
 **Herkese açık profil** yalnızca `server-only` `getPublicProfile(slug)` ile okunur. IBAN ilk HTML'de, meta etiketinde, vCard'da ve loglarda yer almaz.
 

@@ -1,0 +1,144 @@
+import { randomBytes } from "node:crypto";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { cleanup, createOwner, db, must, OTHER_IBAN, type Owner, service, unique, VALID_IBAN } from "./helpers";
+
+let a: Owner;
+let b: Owner;
+beforeAll(async () => {
+  [a, b] = await Promise.all([createOwner("ayse"), createOwner("burak")]);
+});
+afterAll(async () => {
+  await cleanup(a, b);
+  await db.end();
+});
+beforeEach(async () => {
+  const profiles = [[a.profile.id, b.profile.id]];
+  await db.query("delete from public.bank_accounts where profile_id = any($1)", profiles);
+  await db.query("update public.profiles set iban_locked_at = null where id = any($1)", profiles);
+  await db.query("delete from private.credential_changes where user_id = any($1)", [[a.user.id, b.user.id]]);
+});
+
+/** Şifreyi doğrulamış server action'ın yaptığı ekleme. */
+const add = (owner: Owner, iban = VALID_IBAN, createdBy = owner.user.id) =>
+  service
+    .from("bank_accounts")
+    .insert({ profile_id: owner.profile.id, iban, holder_name: "Ayşe Yılmaz", created_by: createdBy })
+    .select()
+    .single();
+
+describe("IBAN yetkileri", () => {
+  it("sahibi okur ve pasifleştirir, yeniden açamaz", async () => {
+    const account = must(await add(a));
+    expect(must(await a.client.from("bank_accounts").select("iban"))).toEqual([{ iban: VALID_IBAN }]);
+
+    const { error } = await a.client.from("bank_accounts").update({ is_active: false }).eq("id", account.id);
+    expect(error).toBeNull();
+    const [row] = must(await a.client.from("bank_accounts").select("is_active, deactivated_at"));
+    expect(row?.is_active).toBe(false);
+    expect(row?.deactivated_at).not.toBeNull();
+
+    const reopen = await a.client.from("bank_accounts").update({ is_active: true }).eq("id", account.id);
+    expect(reopen.error).not.toBeNull();
+  });
+
+  it("A, B'nin kaydını okuyamaz, pasifleştiremez ve ekleyemez", async () => {
+    const account = must(await add(b));
+    expect(must(await a.client.from("bank_accounts").select("id"))).toEqual([]);
+    await a.client.from("bank_accounts").update({ is_active: false }).eq("id", account.id);
+    expect(must(await service.from("bank_accounts").select("is_active").eq("id", account.id).single()).is_active).toBe(true);
+
+    const insert = await a.client
+      .from("bank_accounts").insert({ profile_id: b.profile.id, iban: OTHER_IBAN, holder_name: "Saldırgan" });
+    expect(insert.error?.code).toBe("42501");
+  });
+
+  it("oturumu ele geçiren biri şifre sormadan doğrudan ekleyemez", async () => {
+    const { error } = await a.client.from("bank_accounts").insert({
+      profile_id: a.profile.id, iban: OTHER_IBAN, holder_name: "Saldırgan", created_by: a.user.id,
+    });
+    expect(error?.code).toBe("42501");
+  });
+
+  it("iban ve hesap sahibi güncellenemez, kayıt silinemez (gizli anahtarla bile)", async () => {
+    const account = must(await add(a));
+    const byOwner = await a.client.from("bank_accounts").update({ iban: OTHER_IBAN }).eq("id", account.id);
+    const iban = await service.from("bank_accounts").update({ iban: OTHER_IBAN }).eq("id", account.id);
+    const holder = await service.from("bank_accounts").update({ holder_name: "Başkası" }).eq("id", account.id);
+    const removeOwner = await a.client.from("bank_accounts").delete().eq("id", account.id);
+    const removeService = await service.from("bank_accounts").delete().eq("id", account.id);
+
+    expect(byOwner.error?.code).toBe("42501");
+    expect(iban.error?.message).toBe("bank_account_immutable");
+    expect(holder.error?.message).toBe("bank_account_immutable");
+    expect(removeOwner.error?.code).toBe("42501");
+    expect(removeService.error?.code).toBe("42501");
+  });
+});
+
+describe("IBAN kuralları", () => {
+  it.each([
+    ["tek hanesi yanlış", "TR330006100519786457841327"],
+    ["eksik haneli", "TR33000610051978645784132"],
+    ["boşluklu", "TR33 0006 1005 1978 6457 8413 26"],
+    ["başka ülke", "DE89370400440532013000"],
+  ])("%s IBAN reddedilir", async (_label, iban) => {
+    expect((await add(a, iban)).error?.code).toBe("23514");
+  });
+
+  it("en fazla 2 aktif kayıt olur, pasifleştirince yer açılır", async () => {
+    const first = must(await add(a));
+    must(await add(a, OTHER_IBAN));
+    expect((await add(a)).error?.message).toBe("bank_account_limit");
+    must(await service.from("bank_accounts").update({ is_active: false }).eq("id", first.id).select());
+    expect((await add(a)).error).toBeNull();
+  });
+
+  it("aynı anda gelen eklemeler sınırı aşamaz", async () => {
+    const results = await Promise.all(Array.from({ length: 6 }, () => add(a)));
+    expect(results.filter((r) => !r.error)).toHaveLength(2);
+  });
+
+  it("sahibi olmayan biri adına (yönetici dahil) eklenemez", async () => {
+    expect((await add(a, VALID_IBAN, b.user.id)).error?.message).toBe("bank_account_not_owner");
+  });
+
+  it("yönetici gizleyince yenisi eklenemez", async () => {
+    must(await service.from("profiles").update({ iban_locked_at: new Date().toISOString() }).eq("id", a.profile.id).select());
+    expect((await add(a)).error?.message).toBe("bank_account_locked");
+  });
+
+  it("şifre veya e-posta değiştikten sonra 24 saat eklenemez", async () => {
+    const newPassword = randomBytes(18).toString("base64url");
+    must(await service.auth.admin.updateUserById(a.user.id, { password: newPassword }));
+    expect((await add(a)).error?.message).toBe("bank_account_cooldown");
+
+    await db.query(
+      "update private.credential_changes set changed_at = now() - interval '24 hours 1 minute' where user_id = $1",
+      [a.user.id],
+    );
+    expect((await add(a)).error).toBeNull();
+
+    must(await service.auth.admin.updateUserById(a.user.id, { email: `${unique("yeni")}@example.test`, email_confirm: true }));
+    expect((await add(a)).error?.message).toBe("bank_account_cooldown");
+  });
+
+  it("davetle ilk kez şifre belirlemek kilit başlatmaz", async () => {
+    const email = `${unique("davetli")}@example.test`;
+    const { user } = must(await service.auth.admin.generateLink({ type: "invite", email }));
+    try {
+      must(await service.auth.admin.updateUserById(user.id, { password: randomBytes(18).toString("base64url") }));
+      const { rows } = await db.query("select 1 from private.credential_changes where user_id = $1", [user.id]);
+      expect(rows).toEqual([]);
+    } finally {
+      await service.auth.admin.deleteUser(user.id);
+    }
+  });
+
+  it("profil başka birine geçince eski IBAN yayından kalkar", async () => {
+    const account = must(await add(a));
+    must(await service.from("profiles").update({ owner_id: null }).eq("id", a.profile.id).select());
+    const row = must(await service.from("bank_accounts").select("is_active").eq("id", account.id).single());
+    expect(row.is_active).toBe(false);
+    must(await service.from("profiles").update({ owner_id: a.user.id }).eq("id", a.profile.id).select());
+  });
+});

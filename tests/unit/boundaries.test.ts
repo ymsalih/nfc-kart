@@ -31,6 +31,7 @@ describe("katman sınırları", { timeout: 60_000 }, () => {
     ["src/blocks/about/View.tsx", 'import "@/lib/phone"; import "../types"; import "next/link";'],
     ["src/blocks/about/index.ts", 'export const load = () => import("./Editor");'],
     ["src/features/leads/actions.ts", 'import "@/lib/phone";'],
+    ["src/features/profiles/queries.ts", 'import "@/blocks/registry"; import "@/sectors/registry";'],
   ])("%s içinde serbest: %s", async (file, code) => {
     expect(await violations(file, code)).toEqual([]);
   });

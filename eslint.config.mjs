@@ -3,9 +3,8 @@ import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 
 /**
- * Bağımlılık yönü (docs/SPEC.md, bölüm 4):
- *   app → features → lib
- *   app → sectors → blocks → lib
+ * Bağımlılık yönü (docs/SPEC.md, bölüm 12):
+ *   app → features → sectors → blocks → lib
  * Her katmanın karşısında import EDEMEYECEĞİ katmanlar yazar.
  */
 const FORBIDDEN = {
@@ -14,14 +13,14 @@ const FORBIDDEN = {
   components: ["blocks", "sectors", "features", "app"],
   blocks: ["sectors", "features", "app"],
   sectors: ["features", "app"],
-  features: ["blocks", "sectors", "app"],
+  features: ["app"],
 };
 
 const boundaries = Object.entries(FORBIDDEN).map(([layer, forbidden]) => {
   // "@/app/x", "../app/x" ve "./../../app/x" biçimlerinin hepsini yakalar.
   // \u002F = "/": seçici sözdizimi düz eğik çizgiyi kabul etmiyor.
   const regex = `^(@|\\.\\.?)(\\u002F\\.\\.)*\\u002F(${forbidden.join("|")})(\\u002F|$)`;
-  const message = `src/${layer} şu katmanlardan import edemez: ${forbidden.join(", ")} (docs/SPEC.md, bölüm 4).`;
+  const message = `src/${layer} şu katmanlardan import edemez: ${forbidden.join(", ")} (docs/SPEC.md, bölüm 12).`;
   return {
     name: `boundaries/${layer}`,
     files: [`src/${layer}/**/*.{ts,tsx}`],
