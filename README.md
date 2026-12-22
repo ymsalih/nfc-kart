@@ -33,5 +33,6 @@ pnpm dev
 | `pnpm test:db` | Veritabanı yetki testleri (deneme projesine karşı) |
 | `pnpm test:e2e` | Uçtan uca testler (Playwright, üretim derlemesiyle) |
 | `pnpm build` | Üretim derlemesi |
+| `pnpm db:ping` | Ücretsiz deneme projesi durdurulmasın diye veritabanına küçük istekler atar |
 | `pnpm db:push` | Yeni migration'ları bağlı (link) projeye gönderir |
 | `pnpm db:types` | Şemadan TypeScript tiplerini üretir |

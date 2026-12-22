@@ -460,3 +460,4 @@ Bu bölüm önceki bölümlerin önüne geçer.
    - Uygulamada veritabanına küçük bir sorgu atan, veri döndürmeyen bir sağlık adresi bulunur (`/api/health`).
    - Ücretsiz bir zamanlayıcı bu adresi günde birkaç kez çağırır ve yanıt gelmezse yöneticiye haber verir.
    - Uygulama ilk kez internete konduğunda (Faz 3) kurulur. Zamanlayıcıya gizli anahtar verilmez.
+9. Deneme projesi arkadaş hesabında açılabilir ve `pnpm db:ping` ile uyanık tutulur. İçine gerçek müşteri verisi girilmez. Canlı proje işletme sahibinin kendi hesabında açılır.
