@@ -1,6 +1,8 @@
 import { about } from "./about";
 import { campaign } from "./campaign";
+import { catalog } from "./catalog";
 import { classSchedule } from "./class_schedule";
+import { companyInfo } from "./company_info";
 import { googleReview } from "./google_review";
 import { iban } from "./iban";
 import { leadForm } from "./lead_form";
@@ -18,6 +20,7 @@ import { workingHours } from "./working_hours";
 const definitions = [
   campaign,
   listingLinks,
+  catalog,
   services,
   classSchedule,
   packages,
@@ -29,6 +32,7 @@ const definitions = [
   location,
   googleReview,
   social,
+  companyInfo,
   tradeLicense,
 ] as const;
 

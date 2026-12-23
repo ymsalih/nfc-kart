@@ -9,6 +9,8 @@ import type { LeadAction } from "./lead_form/state";
 export interface BlockContext {
   /** false ise blok dış siteye link veremez (sektör kuralı). */
   externalLinks: boolean;
+  /** Profilin WhatsApp numarası, E.164. Yoksa blok WhatsApp'tan sorduramaz. */
+  whatsapp?: string;
   /** Metni sektörden, kaydeden fonksiyonu sayfadan gelir. */
   leadForm?: { title: string; noteLabel: string; submitLabel: string; action: LeadAction };
   /** Yalnızca profilin yayında bir IBAN'ı varsa dolu. IBAN'ın kendisi burada yoktur, düğmeye basınca gelir. */

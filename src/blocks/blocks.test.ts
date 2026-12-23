@@ -1,6 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { campaign } from "./campaign";
+import { catalog } from "./catalog";
+import { askMessage } from "./catalog/message";
 import { classSchedule } from "./class_schedule";
+import { companyInfo } from "./company_info";
 import { googleReview } from "./google_review";
 import { iban } from "./iban";
 import { listingLinks } from "./listing_links";
@@ -71,6 +74,31 @@ it("packages: adsız ya da kuruşlu fiyatlı paket reddedilir, fiyat boş kalabi
   for (const wrong of [{ name: " " }, { price: 9.5 }, { price: -1 }]) {
     expect(valid(packages, { items: [{ ...item, ...wrong }] }), JSON.stringify(wrong)).toBe(false);
   }
+});
+
+describe("catalog", () => {
+  const item = { name: "Karton bardak", category: "", packSize: null, minOrder: "", price: null };
+  it("en fazla 50 ürün, fiyat kuruşlu olabilir", () => {
+    expect(valid(catalog, { items: Array(50).fill({ ...item, price: 0.95, packSize: 1000 }), catalogUrl: null })).toBe(true);
+    expect(valid(catalog, { items: Array(51).fill(item), catalogUrl: null })).toBe(false);
+    for (const wrong of [{ name: " " }, { price: -1 }, { price: 1.255 }, { packSize: 0 }, { packSize: 1.5 }]) {
+      expect(valid(catalog, { items: [{ ...item, ...wrong }], catalogUrl: null }), JSON.stringify(wrong)).toBe(false);
+    }
+  });
+  it("yalnızca katalog linki olan blok boş sayılmaz, link https olmalı", () => {
+    expect(catalog.isEmpty({ items: [], catalogUrl: "https://example.com/katalog" }, now)).toBe(false);
+    expect(valid(catalog, { items: [], catalogUrl: "http://example.com" })).toBe(false);
+  });
+  it("seçilen ürünler hazır mesaja yazılır", () => {
+    expect(askMessage(["Bardak", "Çanta"])).toBe("Merhaba, kartınızdan ulaşıyorum. Şu ürünler hakkında bilgi alabilir miyim?\n- Bardak\n- Çanta");
+  });
+});
+
+it("company_info: T.C. kimlik numarası (11 hane) reddedilir", () => {
+  const data = { legalName: "Örnek Ltd. Şti.", taxOffice: "", taxNumber: "", regions: "" };
+  expect(valid(companyInfo, data)).toBe(true);
+  expect(valid(companyInfo, { ...data, taxNumber: "1234567890" })).toBe(true);
+  expect(valid(companyInfo, { ...data, taxNumber: "12345678901" })).toBe(false);
 });
 
 it("class_schedule: günü ya da geçerli saati olmayan ders reddedilir", () => {

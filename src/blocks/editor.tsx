@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type { ActionResult } from "@/lib/action-result";
+import { parsePrice } from "@/lib/price";
 import { toHttpsUrl } from "@/lib/url";
 import type { BlockEditorProps } from "./types";
 
@@ -87,3 +88,11 @@ export const integerValue = {
   },
 };
 export const WHOLE_NUMBER_ERROR = { message: "Yalnızca rakam yazın, örneğin 450." };
+/** Kuruşlu fiyat: "12,50" 12.5 olur. Fiyata benzemeyen yazı olduğu gibi kalır, şema hata verir. */
+export const priceValue = {
+  setValueAs: (value: string | number | null) => {
+    const text = String(value ?? "").trim();
+    return text === "" ? null : (parsePrice(text) ?? value);
+  },
+};
+export const PRICE_ERROR = { message: "Fiyatı rakamla yazın, örneğin 12,50." };

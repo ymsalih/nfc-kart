@@ -1,6 +1,7 @@
-import { formatDuration, groupServices } from "@/blocks/services/format";
+import { formatDuration } from "@/blocks/services/format";
 import type { ServicesData } from "@/blocks/services/schema";
 import type { BlockViewProps } from "@/blocks/types";
+import { groupByCategory } from "@/lib/group-by-category";
 import { formatPrice } from "@/lib/price";
 
 /** Fiyat listesi, eski dükkân tabelası gibi: açık levha, çift çerçeve, noktalı hizalama. */
@@ -11,7 +12,7 @@ export function PriceBoard({ data }: BlockViewProps<ServicesData>) {
         <div className="border border-(--board-ink) px-4 py-6 sm:px-8 sm:py-8">
           <h2 className="font-display text-center text-5xl leading-none uppercase sm:text-6xl">Fiyat listesi</h2>
           <div className="mt-6 space-y-6">
-            {groupServices(data.items).map(({ category, items }) => (
+            {groupByCategory(data.items).map(({ category, items }) => (
               <div key={category}>
                 {category && (
                   <h3 className="font-display flex items-center gap-3 text-2xl leading-none uppercase before:h-0.5 before:flex-1 before:bg-current after:h-0.5 after:flex-1 after:bg-current">

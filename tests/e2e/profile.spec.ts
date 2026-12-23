@@ -7,7 +7,7 @@ async function fillLead(page: Page, name: string, phone: string) {
   await page.getByRole("button", { name: "Numaramı bırak" }).click();
 }
 
-for (const sector of ["emlak", "guzellik", "berber", "spor-salonu", "genel"]) test.describe(`örnek sayfa: ${sector}`, () => {
+for (const sector of ["emlak", "galeri", "guzellik", "berber", "spor-salonu", "toptanci", "genel"]) test.describe(`örnek sayfa: ${sector}`, () => {
   test("360 px'te taşmadan, düğmeler kaydırmadan görünür", async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 640 });
     await page.goto(`/demo/${sector}`);
@@ -17,6 +17,20 @@ for (const sector of ["emlak", "guzellik", "berber", "spor-salonu", "genel"]) te
     await expect(page.getByRole("link", { name: "Rehbere kaydet" })).toBeInViewport({ ratio: 1 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+  });
+
+  test("uzun soyadı hiçbir genişlikte ortadan bölünmez", async ({ page }) => {
+    await page.goto(`/demo/${sector}`);
+    for (const width of [360, 1024, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      const overflow = await page.locator("h1").evaluate((h1) => {
+        h1.textContent = "Muhammed Karamehmetoğulları";
+        h1.style.setProperty("--longest-word", "18");
+        h1.style.overflowWrap = "normal";
+        return h1.scrollWidth - h1.clientWidth;
+      });
+      expect(overflow, `${width} px`).toBeLessThanOrEqual(0);
+    }
   });
 
   test("dokunma alanları en az 44 px", async ({ page }) => {
@@ -49,7 +63,7 @@ for (const sector of ["emlak", "guzellik", "berber", "spor-salonu", "genel"]) te
   });
 
   test("kopyalanan örnek IBAN geçersizdir", async ({ page }) => {
-    test.skip(sector === "emlak", "Bu sektörde IBAN yok.");
+    test.skip(["emlak", "galeri"].includes(sector), "Bu sektörde IBAN yok.");
     await page.goto(`/demo/${sector}`);
     await page.getByRole("button", { name: "IBAN'ı göster" }).click();
     await expect(page.getByText("TR00 0000 0000 0000 0000 0000 00")).toBeVisible();
@@ -69,6 +83,21 @@ test("ders programı Türkiye saatine göre bugünle açılır, telefonda başka
     await expect(day("Çarşamba")).toBeHidden();
   }
   await expect(day("Salı").getByText("Pilates")).toBeVisible();
+});
+
+test("katalog: işaretlenen ürünler hazır WhatsApp mesajına girer", async ({ page }) => {
+  await page.goto("/demo/toptanci");
+  const ask = page.getByRole("link", { name: "WhatsApp'tan sor" });
+  await expect(ask).toHaveCount(0);
+  await page.getByRole("checkbox", { name: "Karton bardak 200 ml" }).check();
+  await page.getByRole("checkbox", { name: "Dispenser peçete" }).check();
+  await expect(page.getByText("2 ürün seçildi")).toBeVisible();
+  await expect(ask).toBeInViewport({ ratio: 1 });
+  const message = new URL((await ask.getAttribute("href"))!).searchParams.get("text");
+  expect(message).toContain("- Karton bardak 200 ml\n- Dispenser peçete");
+  await page.getByRole("checkbox", { name: "Karton bardak 200 ml" }).uncheck();
+  await page.getByRole("checkbox", { name: "Dispenser peçete" }).uncheck();
+  await expect(ask).toHaveCount(0);
 });
 
 test("form hatayı alanında gösterir, yazılanı silmez, kayıt yapmaz", async ({ page }) => {

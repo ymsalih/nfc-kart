@@ -11,4 +11,3 @@ const service = z.object({
 
 export const servicesSchema = z.object({ items: z.array(service).max(40) });
 export type ServicesData = z.infer<typeof servicesSchema>;
-export type Service = ServicesData["items"][number];

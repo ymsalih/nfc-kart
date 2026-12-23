@@ -1,13 +1,22 @@
 import "server-only";
-import { createClient, type User } from "@supabase/supabase-js";
+import { type AuthError, createClient, isAuthRetryableFetchError, type User } from "@supabase/supabase-js";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { createSessionClient } from "./supabase/server";
 import { supabaseEnv } from "./supabase/session";
 
-/** Oturumu her istekte Supabase'e doğrulatır: kapatılan oturum hemen geçersiz olur. */
+const isOutage = (error: AuthError) =>
+  isAuthRetryableFetchError(error) || error.status === 429 || (error.status ?? 0) >= 500;
+
+/**
+ * Oturumu her istekte Supabase'e doğrulatır: kapatılan oturum hemen geçersiz olur.
+ * Supabase'e ulaşılamaması "giriş yapılmamış" sayılmaz, yoksa kişi giriş sayfasına atılırdı.
+ */
 export const getUser = cache(async (): Promise<User | null> => {
-  const { data } = await (await createSessionClient()).auth.getUser();
+  const { auth } = await createSessionClient();
+  let { data, error } = await auth.getUser();
+  if (error && isOutage(error)) ({ data, error } = await auth.getUser());
+  if (error && isOutage(error)) throw new Error(`Oturum doğrulanamadı: ${error.code ?? error.name}`);
   return data.user;
 });
 

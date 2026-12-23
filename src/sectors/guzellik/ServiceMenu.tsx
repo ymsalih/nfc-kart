@@ -1,6 +1,7 @@
-import { formatDuration, groupServices } from "@/blocks/services/format";
+import { formatDuration } from "@/blocks/services/format";
 import type { ServicesData } from "@/blocks/services/schema";
 import type { BlockViewProps } from "@/blocks/types";
+import { groupByCategory } from "@/lib/group-by-category";
 import { formatPrice } from "@/lib/price";
 
 /** Kategorilere ayrılmış ince menü. Geniş ekranda kategoriler iki sütuna dağılır, bölünmez. */
@@ -9,7 +10,7 @@ export function ServiceMenu({ data }: BlockViewProps<ServicesData>) {
     <section aria-label="Hizmet menüsü">
       <h2 className="font-display text-center text-4xl leading-tight sm:text-5xl">Hizmetler</h2>
       <div className="mt-8 gap-x-20 lg:columns-2">
-        {groupServices(data.items).map(({ category, items }) => (
+        {groupByCategory(data.items).map(({ category, items }) => (
           <div key={category} className="mb-10 break-inside-avoid">
             {category && <h3 className="font-display border-b border-(--accent) pb-2 text-[1.7rem] leading-tight text-(--accent)">{category}</h3>}
             <ul>

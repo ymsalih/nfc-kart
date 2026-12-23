@@ -17,7 +17,7 @@ export function Template({ profile, actions, blocks, footer }: TemplateProps) {
     narrow.filter((block) => !SIDE_BLOCKS.has(block.type)),
     narrow.filter((block) => SIDE_BLOCKS.has(block.type)),
   ];
-  // Uzun soyadı satıra sığsın diye yazı boyutu en uzun kelimeye göre küçülür.
+  // Uzun soyadı satıra sığsın diye yazı boyutu kutunun genişliğine (cqw) ve en uzun kelimeye göre küçülür.
   const longestWord = Math.max(...profile.fullName.split(/\s+/).map((word) => word.length));
 
   return (
@@ -26,10 +26,10 @@ export function Template({ profile, actions, blocks, footer }: TemplateProps) {
         <div className="bg-(--surface) px-3 pt-3 lg:order-2 lg:grid lg:place-items-center lg:p-8">
           <div className="h-[min(52vw,300px)] lg:h-auto lg:w-full lg:max-w-2xl"><Background part="scene" /></div>
         </div>
-        <div className="px-6 pt-8 text-center sm:px-10 lg:self-center lg:py-16">
+        <div className="@container px-6 pt-8 text-center sm:px-10 lg:self-center lg:py-16">
           <h1
             style={{ "--longest-word": longestWord } as CSSProperties}
-            className="font-display text-[clamp(1.75rem,min(15vw,(100vw-3rem)/var(--longest-word)/0.5),5.25rem)] leading-[0.95] tracking-[-0.01em] text-balance wrap-break-word"
+            className="font-display text-[clamp(1.75rem,min(15vw,100cqw/var(--longest-word)/0.5),5.25rem)] leading-[0.95] tracking-[-0.01em] text-balance wrap-break-word"
           >
             {profile.fullName}
           </h1>

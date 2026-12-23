@@ -1,14 +1,15 @@
+import { groupByCategory } from "@/lib/group-by-category";
 import { formatPrice } from "@/lib/price";
 import type { BlockViewProps } from "../types";
 import { BlockSection } from "../ui";
-import { formatDuration, groupServices } from "./format";
+import { formatDuration } from "./format";
 import type { ServicesData } from "./schema";
 
 export function ServicesView({ data }: BlockViewProps<ServicesData>) {
   return (
     <BlockSection title="Hizmetler">
       <div className="space-y-6">
-        {groupServices(data.items).map(({ category, items }) => (
+        {groupByCategory(data.items).map(({ category, items }) => (
           <div key={category}>
             {category && <h3 className="mb-1 font-semibold text-(--ink)">{category}</h3>}
             <ul className="border-b border-(--line)">

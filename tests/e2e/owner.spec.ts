@@ -100,6 +100,54 @@ test("spor salonu sahibi ders ve paket ekler, sayfada görünür", async ({ page
   await expect(page.getByRole("listitem").filter({ hasText: /^Sauna$/ })).toBeVisible();
 });
 
+test("toptancı ürün ve firma bilgisi ekler, WhatsApp'ı yoksa ürün seçilemez", async ({ page, accounts, createProfile, db }) => {
+  const { slug } = await openAsOwner({ page, accounts, createProfile, db }, {
+    sector: "toptanci", blocks: [["catalog", { items: [], catalogUrl: null }], ["company_info", { legalName: "", taxOffice: "", taxNumber: "", regions: "" }]],
+  });
+  await menu(page, "Sayfam").click();
+  await page.getByRole("button", { name: "Ürün kataloğu: düzenle" }).click();
+  const form = page.locator("li form");
+  await form.getByRole("button", { name: "Ürün ekle" }).click();
+  await form.getByLabel("Ürün", { exact: true }).fill("Kraft çanta");
+  await form.getByLabel("Kolideki adet").fill("1.250");
+  await form.getByLabel("Bir adedin fiyatı (TL)").fill("altı lira");
+  await form.getByRole("button", { name: "Kaydet" }).click();
+  await expect(form.getByText("Fiyatı rakamla yazın, örneğin 12,50.")).toBeVisible();
+  await form.getByLabel("Bir adedin fiyatı (TL)").fill("6,25");
+  await form.getByRole("button", { name: "Kaydet" }).click();
+  await expect(form.getByText("Kaydedildi.")).toBeVisible();
+  await page.getByRole("button", { name: "Ürün kataloğu: formu kapat" }).click();
+
+  await page.getByRole("button", { name: "Firma bilgileri: düzenle" }).click();
+  await form.getByLabel("Vergi numarası").fill("12345678901");
+  await form.getByRole("button", { name: "Kaydet" }).click();
+  await expect(form.getByText(/T\.C\. kimlik numaranızı yazmayın/)).toBeVisible();
+  await form.getByLabel("Vergi numarası").fill("1234567890");
+  await form.getByRole("button", { name: "Kaydet" }).click();
+  await expect(form.getByText("Kaydedildi.")).toBeVisible();
+
+  await page.goto(`/${slug}`);
+  await expect(page.getByText("6,25 TL/adet")).toBeVisible();
+  await expect(page.getByText("1.250/koli")).toBeVisible();
+  await expect(page.getByText("1234567890")).toBeVisible();
+  await expect(page.getByRole("checkbox", { name: "Kraft çanta" })).toBeVisible();
+
+  await page.goto("/panel/bilgilerim");
+  await page.getByLabel("WhatsApp", { exact: true }).fill("");
+  await page.getByRole("button", { name: "Kaydet" }).click();
+  await expect(page.getByText("Kaydedildi.")).toBeVisible();
+  await page.goto(`/${slug}`);
+  await expect(page.getByText("Kraft çanta")).toBeVisible();
+  await expect(page.getByRole("checkbox")).toHaveCount(0);
+});
+
+test("galeri yetki belgesi dolmadan yayına alınamaz", async ({ adminPage, createProfile }) => {
+  const { id } = await createProfile({ sector: "galeri", published: false });
+  await adminPage.goto(`/yonetim/profiller/${id}`);
+  await expect(adminPage.getByText("Yayına almak için önce doldurun: Yetki belgesi")).toBeVisible();
+  await expect(adminPage.getByRole("button", { name: "Yayına al" })).toBeDisabled();
+});
+
 test("özet: okutmaları ve yeni numaraları sayar, taslak sayfada eksiği söyler", async ({ page, accounts, createProfile, createCard, db }) => {
   const { id, slug } = await openAsOwner({ page, accounts, createProfile, db });
   const { rows: [card] } = await db.query("select id from cards where code = $1", [await createCard(id)]);

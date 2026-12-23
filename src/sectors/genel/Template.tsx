@@ -8,7 +8,7 @@ const button = "flex min-h-13 items-center justify-center gap-2 rounded-(--radiu
 
 /** Kartvizit düzeni: geniş ekranda kişi solda sabit durur, bölümler sağda akar. */
 export function Template({ profile, actions, blocks, footer }: TemplateProps) {
-  // Uzun soyadı satıra sığsın diye yazı boyutu en uzun kelimeye göre küçülür.
+  // Uzun soyadı satıra sığsın diye yazı boyutu kutunun genişliğine (cqw) ve en uzun kelimeye göre küçülür.
   const longestWord = Math.max(...profile.fullName.split(/\s+/).map((word) => word.length));
 
   return (
@@ -16,10 +16,10 @@ export function Template({ profile, actions, blocks, footer }: TemplateProps) {
       <div className="h-[clamp(132px,20vw,240px)] overflow-hidden"><Background part="scene" /></div>
 
       <div className="mx-auto max-w-6xl px-6 sm:px-10 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-20">
-        <header className="pt-9 lg:sticky lg:top-0 lg:self-start lg:py-16">
+        <header className="@container pt-9 lg:sticky lg:top-0 lg:self-start lg:py-16">
           <h1
             style={{ "--longest-word": longestWord } as CSSProperties}
-            className="font-display text-[clamp(1.5rem,min(12vw,(100vw-3rem)/var(--longest-word)/0.62),3.5rem)] leading-[1.02] font-bold tracking-[-0.02em] text-balance wrap-break-word"
+            className="font-display text-[clamp(1.5rem,min(12vw,100cqw/var(--longest-word)/0.62),3.5rem)] leading-[1.02] font-bold tracking-[-0.02em] text-balance wrap-break-word"
           >
             {profile.fullName}
           </h1>

@@ -24,14 +24,15 @@ export function SectorPage<Type extends string>({
   sector, palette, profile, organization, blocks, leadAction, revealIbans, vcardHref, now, registry = blockRegistry,
 }: Props<Type>) {
   const { Template } = sector;
+  const content = withOrganization(profile, organization);
   const context: BlockContext = {
     externalLinks: sector.policy?.externalLinks ?? true,
+    whatsapp: content.whatsapp ?? undefined,
     leadForm: sector.leadForm && leadAction && { ...sector.leadForm, action: leadAction },
     revealIbans,
   };
   const resolved = resolveBlocks(sector, blocks, organization, now, registry)
     .filter(({ definition }) => definition.isAvailable?.(context) ?? true);
-  const content = withOrganization(profile, organization);
   const hasLeadForm = resolved.some((b) => b.definition.type === "lead_form");
 
   // Veri bloğun şemasından geçti, tip bilgisi kayıt sisteminde taşınmaz.

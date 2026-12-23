@@ -22,17 +22,17 @@ export function Template({ profile, actions, blocks, footer }: TemplateProps) {
     narrow.filter((block) => !SIDE_BLOCKS.has(block.type)),
     narrow.filter((block) => SIDE_BLOCKS.has(block.type)),
   ];
-  // Uzun soyadı satıra sığsın diye yazı boyutu en uzun kelimeye göre küçülür.
+  // Uzun soyadı satıra sığsın diye yazı boyutu kutunun genişliğine (cqw) ve en uzun kelimeye göre küçülür.
   const longestWord = Math.max(...profile.fullName.split(/\s+/).map((word) => word.length));
 
   return (
     <div style={{ ...fontVariables, "--focus": "var(--ink)" } as CSSProperties} className={`${fontClass} font-body text-[1.0625rem]`}>
       <header className="overflow-hidden bg-(--hero) text-(--hero-ink) [--focus:var(--hero-ink)]">
         <div className="mx-auto max-w-6xl px-5 pt-8 sm:px-8 sm:pt-12 lg:flex lg:items-end lg:justify-between lg:gap-12">
-          <div className="min-w-0">
+          <div className="@container min-w-0 flex-1">
             <h1
               style={{ "--longest-word": longestWord } as CSSProperties}
-              className="font-display text-[clamp(1.75rem,min(19vw,(100vw-2.5rem)/var(--longest-word)/0.5),8rem)] leading-[0.88] tracking-[-0.01em] text-balance wrap-break-word"
+              className="font-display text-[clamp(1.75rem,min(19vw,100cqw/var(--longest-word)/0.5),8rem)] leading-[0.88] tracking-[-0.01em] text-balance wrap-break-word"
             >
               {profile.fullName}
             </h1>
