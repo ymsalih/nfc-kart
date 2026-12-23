@@ -11,7 +11,8 @@ export const legal: {
   mailProvider: string | null;
   leadRetention: string | null;
   scanRetention: string | null;
-  accountRetention: string | null;
+  /** Silinen kişinin eski yedeklerden ne kadar sonra çıkacağı. */
+  backupRetention: string | null;
 } = {
   isDraft: true,
   // TODO: Yayından önce doldurulacak (docs/YAYIN.md).
@@ -22,5 +23,5 @@ export const legal: {
   mailProvider: null,
   leadRetention: null,
   scanRetention: null,
-  accountRetention: null,
+  backupRetention: null,
 };

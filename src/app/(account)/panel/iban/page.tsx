@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { AccountList } from "@/features/bank-accounts/AccountList";
 import { IbanForm } from "@/features/bank-accounts/IbanForm";
-import { activeAccounts, listBankAccounts } from "@/features/bank-accounts/queries";
+import { listBankAccounts } from "@/features/bank-accounts/queries";
 import { requireOwn } from "@/features/profiles/edit";
 import { PageTitle, Section, TextLink } from "../../ui";
 
@@ -13,7 +13,7 @@ const MAX_ACCOUNTS = 2;
 export default async function OwnIbanPage() {
   const profile = await requireOwn();
   if (!profile.sector.allowedBlocks.includes("iban")) redirect("/panel");
-  const accounts = activeAccounts(await listBankAccounts(profile));
+  const accounts = await listBankAccounts(profile);
   const isBlockVisible = profile.blocks.some((block) => block.type === "iban" && block.isVisible);
   const isHidden = profile.row.iban_locked_at !== null;
 

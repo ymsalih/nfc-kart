@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Gizlilik", robots: { index: !legal.i
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Gizlilik" version="taslak-1">
+    <LegalPage title="Gizlilik" version="taslak-2">
       <p>Bu sayfa hangi bilgiyi neden tuttuğumuzu anlatır. Reklam göstermeyiz, bilgileri satmayız.</p>
       <h2>Bilgilerinizden kim sorumlu?</h2>
       <Controller />
@@ -25,8 +25,8 @@ export default function PrivacyPage() {
         <li><strong>Sayfanızda herkesin gördüğü bilgiler:</strong> adınız, unvanınız, işletmeniz, telefonunuz, adresiniz ve bölümlere kendi yazdıklarınız. Sayfanızın adresini bilen herkes görebilir. Arama motorlarına sayfanızı listelememelerini söyleriz.</li>
         <li><strong>E-posta adresiniz:</strong> giriş yapmanız, şifre yenilemeniz ve güvenlik bildirimleri içindir. Sayfanıza ayrıca bir e-posta eklerseniz o adres sayfanızda ya da kişi kartınızda görünür.</li>
         <li><strong>Şifreniz:</strong> okunamayacak biçimde saklanır, biz de göremeyiz.</li>
-        <li><strong>IBAN eklediyseniz:</strong> IBAN ve hesap sahibinin adı, ziyaretçi düğmeye bastığında görünür. Kaldırdığınız IBAN&apos;ın kaydı dolandırıcılığa karşı saklanır, yalnızca siz ve yönetici görür. Ödemeler bizim üzerimizden geçmez.</li>
-        <li>Hesabınız kapandıktan sonra saklama süresi: <Fill value={legal.accountRetention} what="saklama süresi" />.</li>
+        <li><strong>IBAN eklediyseniz:</strong> IBAN ve hesap sahibinin adı, ziyaretçi düğmeye bastığında görünür. Kaldırdığınız ya da değiştirdiğiniz IBAN hemen silinir, kaydını tutmayız. Ödemeler bizim üzerimizden geçmez.</li>
+        <li><strong>Silinmek isterseniz:</strong> sayfanız, giriş hesabınız, IBAN&apos;ınız, size bırakılan numaralar ve okutma kayıtlarınız kalıcı olarak silinir. Şifreli yedeklerden de şu sürede çıkar: <Fill value={legal.backupRetention} what="yedek saklama süresi" />.</li>
       </ul>
       <p>
         Hukuki sebep: <Fill value={null} what="Kanun'un 5. maddesindeki sebepler, hukukçu yazacak" />

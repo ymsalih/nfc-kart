@@ -50,7 +50,6 @@ async function loadProfile(slug: string): Promise<ProfileLookup> {
     .eq("slug", slug)
     .eq("is_published", true)
     .eq("profile_blocks.is_visible", true)
-    .eq("bank_accounts.is_active", true)
     .order("position", { referencedTable: "profile_blocks" })
     .maybeSingle();
   // Hata önbelleğe girmez: önceki sayfa varsa o gösterilmeye devam eder.

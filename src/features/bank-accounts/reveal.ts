@@ -31,7 +31,6 @@ export async function revealIbans(profileId: string): Promise<RevealIbansResult>
       .is("iban_locked_at", null)
       .eq("profile_blocks.type", "iban")
       .eq("profile_blocks.is_visible", true)
-      .eq("bank_accounts.is_active", true)
       .order("created_at", { referencedTable: "bank_accounts" })
       .maybeSingle();
     if (error) throw new Error(`IBAN okunamadı: ${error.code}`);

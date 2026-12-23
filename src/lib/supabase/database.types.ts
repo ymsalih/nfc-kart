@@ -7,14 +7,14 @@ export type Database = {
           Tables: {
             "bank_accounts": {
                   Row: {
-                    "bank_name": string | null,"created_at": string,"created_by": string | null,"deactivated_at": string | null,"holder_name": string,"iban": string,"id": string,"is_active": boolean,"profile_id": string
+                    "bank_name": string | null,"created_at": string,"created_by": string | null,"holder_name": string,"iban": string,"id": string,"profile_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "bank_name"?: string | null,"created_at"?: string,"created_by"?: string | null,"deactivated_at"?: string | null,"holder_name": string,"iban": string,"id"?: string,"is_active"?: boolean,"profile_id": string
+                    "bank_name"?: string | null,"created_at"?: string,"created_by"?: string | null,"holder_name": string,"iban": string,"id"?: string,"profile_id": string
                   }
                   Update: {
-                    "bank_name"?: string | null,"created_at"?: string,"created_by"?: string | null,"deactivated_at"?: string | null,"holder_name"?: string,"iban"?: string,"id"?: string,"is_active"?: boolean,"profile_id"?: string
+                    "bank_name"?: string | null,"created_at"?: string,"created_by"?: string | null,"holder_name"?: string,"iban"?: string,"id"?: string,"profile_id"?: string
                   }
                   Relationships: [
                     {

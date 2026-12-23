@@ -461,3 +461,8 @@ Bu bölüm önceki bölümlerin önüne geçer.
    - Ücretsiz bir zamanlayıcı bu adresi günde birkaç kez çağırır ve yanıt gelmezse yöneticiye haber verir.
    - Uygulama ilk kez internete konduğunda (Faz 3) kurulur. Zamanlayıcıya gizli anahtar verilmez.
 9. Deneme projesi (Supabase, Frankfurt) işletme sahibinin hesabındadır ve `pnpm db:ping` ile uyanık tutulur. İçine gerçek müşteri verisi girilmez.
+
+**23.12.2026, işletme sahibinin "eski IBAN saklanmasın" kararı**
+
+10. Eski IBAN saklanmaz. Kart sahibi IBAN'ını kaldırınca ya da değiştirince eski kayıt silinir, yönetici yalnızca sayfadaki IBAN'ı görür. Bölüm 5 ve 7.2'deki "kayıt silinemez" ve "eski kayıtlar pasif olarak saklanır" kuralları kalkar. Şifre sorma, 24 saat kilidi ve e-posta bildirimi aynen durur.
+11. Yönetici, silinmek isteyen kişiyi kalıcı olarak silebilir: profil, giriş hesabı, IBAN, numaralar ve okutmalar gider, kartları boşa çıkıp kapanır.

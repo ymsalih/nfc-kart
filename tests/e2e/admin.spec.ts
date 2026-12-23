@@ -181,6 +181,36 @@ test("organizasyon açılır, Excel listesi önizlenir, onaydan sonra kaydedilir
   }
 });
 
+test("kalıcı silme: adres yazılmadan silmez, sonra kişiden iz kalmaz ve kartı kapanır", async ({ adminPage: page, accounts, createProfile, createCard, request, db }) => {
+  const { user } = await accounts.create();
+  const { id, slug } = await createProfile({ sector: "berber", blocks: [["iban", {}]] });
+  const code = await createCard(id);
+  await db.query("update profiles set owner_id = $1 where id = $2", [user.id, id]);
+  await db.query("insert into bank_accounts (profile_id, iban, holder_name, created_by) values ($1, 'TR330006100519786457841326', 'Şule Işıkoğlu', $2)", [id, user.id]);
+  await db.query("insert into leads (profile_id, name, phone, notice_version) values ($1, 'Ziyaretçi', '+905000000009', 'test')", [id]);
+  await db.query("update cards set note = 'Şule Hanım' where code = $1", [code]);
+  expect((await request.get(`/${slug}`)).status()).toBe(200);
+
+  await page.goto(`/yonetim/profiller/${id}`);
+  await page.getByLabel("Onay").fill("yanlis-adres");
+  await page.getByRole("button", { name: "Kalıcı olarak sil" }).click();
+  await expect(page.getByText(`Onaylamak için ${slug} yazın.`)).toBeVisible();
+  expect((await db.query("select 1 from profiles where id = $1", [id])).rowCount).toBe(1);
+
+  await page.getByLabel("Onay").fill(slug);
+  await page.getByRole("button", { name: "Kalıcı olarak sil" }).click();
+  await expect(page).toHaveURL(/\/yonetim\/profiller$/);
+  const { rows: [left] } = await db.query(
+    `select (select count(*) from profiles where id = $1)::int as profil, (select count(*) from auth.users where id = $2)::int as hesap,
+       (select count(*) from bank_accounts where profile_id = $1)::int as iban, (select count(*) from leads where profile_id = $1)::int as numara`,
+    [id, user.id],
+  );
+  expect(left).toEqual({ profil: 0, hesap: 0, iban: 0, numara: 0 });
+  expect((await db.query("select status, profile_id, note from cards where code = $1", [code])).rows).toEqual([{ status: "disabled", profile_id: null, note: null }]);
+  expect((await request.get(`/${slug}`)).status()).toBe(404);
+  expect((await request.get(`/k/${code}`, { maxRedirects: 0 })).headers().location).toContain("/kart/kullanilamiyor");
+});
+
 test("yönetim ekranları 360 px'te taşmaz, düğmeler parmakla basılabilir", async ({ adminPage: page, createProfile, createCard }) => {
   const { id } = await createProfile();
   const code = await createCard(id);

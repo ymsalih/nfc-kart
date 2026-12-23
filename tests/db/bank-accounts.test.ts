@@ -27,25 +27,20 @@ const add = (owner: Owner, iban = VALID_IBAN, createdBy = owner.user.id) =>
     .single();
 
 describe("IBAN yetkileri", () => {
-  it("sahibi okur ve pasifleştirir, yeniden açamaz", async () => {
+  it("sahibi okur, silince kayıt hiç kalmaz", async () => {
     const account = must(await add(a));
     expect(must(await a.client.from("bank_accounts").select("iban"))).toEqual([{ iban: VALID_IBAN }]);
 
-    const { error } = await a.client.from("bank_accounts").update({ is_active: false }).eq("id", account.id);
+    const { error } = await a.client.from("bank_accounts").delete().eq("id", account.id);
     expect(error).toBeNull();
-    const [row] = must(await a.client.from("bank_accounts").select("is_active, deactivated_at"));
-    expect(row?.is_active).toBe(false);
-    expect(row?.deactivated_at).not.toBeNull();
-
-    const reopen = await a.client.from("bank_accounts").update({ is_active: true }).eq("id", account.id);
-    expect(reopen.error).not.toBeNull();
+    expect((await db.query("select 1 from public.bank_accounts where id = $1", [account.id])).rowCount).toBe(0);
   });
 
-  it("A, B'nin kaydını okuyamaz, pasifleştiremez ve ekleyemez", async () => {
+  it("A, B'nin kaydını okuyamaz, silemez ve ekleyemez", async () => {
     const account = must(await add(b));
     expect(must(await a.client.from("bank_accounts").select("id"))).toEqual([]);
-    await a.client.from("bank_accounts").update({ is_active: false }).eq("id", account.id);
-    expect(must(await service.from("bank_accounts").select("is_active").eq("id", account.id).single()).is_active).toBe(true);
+    await a.client.from("bank_accounts").delete().eq("id", account.id);
+    expect(must(await service.from("bank_accounts").select("id").eq("id", account.id))).toHaveLength(1);
 
     const insert = await a.client
       .from("bank_accounts").insert({ profile_id: b.profile.id, iban: OTHER_IBAN, holder_name: "Saldırgan" });
@@ -59,18 +54,16 @@ describe("IBAN yetkileri", () => {
     expect(error?.code).toBe("42501");
   });
 
-  it("iban ve hesap sahibi güncellenemez, kayıt silinemez (gizli anahtarla bile)", async () => {
+  it("iban ve hesap sahibi güncellenemez (gizli anahtarla bile), gizli anahtar kaydı silemez", async () => {
     const account = must(await add(a));
     const byOwner = await a.client.from("bank_accounts").update({ iban: OTHER_IBAN }).eq("id", account.id);
     const iban = await service.from("bank_accounts").update({ iban: OTHER_IBAN }).eq("id", account.id);
     const holder = await service.from("bank_accounts").update({ holder_name: "Başkası" }).eq("id", account.id);
-    const removeOwner = await a.client.from("bank_accounts").delete().eq("id", account.id);
     const removeService = await service.from("bank_accounts").delete().eq("id", account.id);
 
     expect(byOwner.error?.code).toBe("42501");
-    expect(iban.error?.message).toBe("bank_account_immutable");
-    expect(holder.error?.message).toBe("bank_account_immutable");
-    expect(removeOwner.error?.code).toBe("42501");
+    expect(iban.error?.code).toBe("42501");
+    expect(holder.error?.code).toBe("42501");
     expect(removeService.error?.code).toBe("42501");
   });
 });
@@ -85,11 +78,11 @@ describe("IBAN kuralları", () => {
     expect((await add(a, iban)).error?.code).toBe("23514");
   });
 
-  it("en fazla 2 aktif kayıt olur, pasifleştirince yer açılır", async () => {
+  it("en fazla 2 kayıt olur, silince yer açılır", async () => {
     const first = must(await add(a));
     must(await add(a, OTHER_IBAN));
     expect((await add(a)).error?.message).toBe("bank_account_limit");
-    must(await service.from("bank_accounts").update({ is_active: false }).eq("id", first.id).select());
+    must(await a.client.from("bank_accounts").delete().eq("id", first.id).select());
     expect((await add(a)).error).toBeNull();
   });
 
@@ -134,11 +127,22 @@ describe("IBAN kuralları", () => {
     }
   });
 
-  it("profil başka birine geçince eski IBAN yayından kalkar", async () => {
+  it("profil başka birine geçince eski IBAN silinir", async () => {
     const account = must(await add(a));
     must(await service.from("profiles").update({ owner_id: null }).eq("id", a.profile.id).select());
-    const row = must(await service.from("bank_accounts").select("is_active").eq("id", account.id).single());
-    expect(row.is_active).toBe(false);
+    expect(must(await service.from("bank_accounts").select("id").eq("id", account.id))).toEqual([]);
     must(await service.from("profiles").update({ owner_id: a.user.id }).eq("id", a.profile.id).select());
+  });
+  it("profil silinince IBAN'ı da silinir", async () => {
+    const owner = await createOwner("silinen");
+    try {
+      const account = must(await add(owner));
+      must(await service.from("cards").update({ profile_id: null, status: "disabled" }).eq("profile_id", owner.profile.id).select());
+      must(await service.from("profiles").delete().eq("id", owner.profile.id).select());
+      expect((await db.query("select 1 from public.bank_accounts where id = $1", [account.id])).rowCount).toBe(0);
+    } finally {
+      await cleanup(owner);
+      await db.query("delete from public.cards where id = $1", [owner.card.id]);
+    }
   });
 });

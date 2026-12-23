@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { brand } from "@/config/brand";
 import { ActionButton, ActionForm, TextField } from "@/components/form";
 import { Badge } from "@/components/ui/badge";
-import { AccountHistory } from "@/features/bank-accounts/AccountHistory";
+import { AccountReview } from "@/features/bank-accounts/AccountReview";
 import { listBankAccounts } from "@/features/bank-accounts/queries";
 import { assignCardByCode } from "@/features/cards/actions";
 import { listProfileCards } from "@/features/cards/queries";
@@ -18,6 +18,7 @@ import { loadForEdit, missingBlockLabels } from "@/features/profiles/edit";
 import { InviteForm } from "@/features/profiles/InviteForm";
 import { PalettePicker } from "@/features/profiles/PalettePicker";
 import { Preview } from "@/features/profiles/Preview";
+import { deleteProfile } from "@/features/profiles/remove";
 import { getPalette } from "@/sectors/resolve";
 import { PageTitle, Section } from "../../../ui";
 
@@ -77,7 +78,7 @@ export default async function ProfilePage({ params }: PageProps<"/yonetim/profil
 
         {sector.allowedBlocks.includes("iban") && (
           <Section title="IBAN">
-            <AccountHistory profileId={row.id} accounts={bankAccounts} isHidden={row.iban_locked_at !== null} />
+            <AccountReview profileId={row.id} accounts={bankAccounts} isHidden={row.iban_locked_at !== null} />
           </Section>
         )}
 
@@ -108,6 +109,18 @@ export default async function ProfilePage({ params }: PageProps<"/yonetim/profil
               hint="Değişirse eski adres yenisine yönlenir. Kartlar etkilenmez."
             />
             <OrganizationField organizations={organizations} value={row.organization_id} />
+          </ActionForm>
+        </Section>
+
+        <Section
+          title="Kalıcı silme"
+          description="Sayfası, giriş hesabı, IBAN'ı, bırakılan numaralar ve okutma sayıları silinir, geri getirilemez. Kartları boşa çıkar ve kapanır."
+        >
+          <ActionForm action={deleteProfile.bind(null, row.id)} submitLabel="Kalıcı olarak sil" submitVariant="destructive" className="max-w-md space-y-4">
+            <TextField
+              name="confirm_slug" label="Onay" autoComplete="off" autoCapitalize="none" spellCheck={false}
+              hint={`Silmek için sayfa adresini yazın: ${row.slug}`}
+            />
           </ActionForm>
         </Section>
       </div>

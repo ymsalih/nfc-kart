@@ -40,14 +40,13 @@ test("kart sahibi IBAN'ını değiştirir: yanlış şifre reddedilir, doğru ş
     await expect(page.getByText(SECOND.shown)).toBeVisible();
     await confirm(page, "yanlis-sifre");
     await expect(page.getByText("Şifre hatalı.")).toBeVisible();
-    const active = async () => (await db.query("select iban from bank_accounts where profile_id = $1 and is_active", [id])).rows;
-    expect(await active()).toEqual([{ iban: FIRST.iban }]);
+    const stored = async () => (await db.query("select iban from bank_accounts where profile_id = $1", [id])).rows;
+    expect(await stored()).toEqual([{ iban: FIRST.iban }]);
 
     await confirm(page, password);
     await expect(page.getByText("IBAN'ınız kaydedildi.")).toBeVisible();
-    expect(await active()).toEqual([{ iban: SECOND.iban }]);
-    // Eski kayıt silinmez.
-    expect((await db.query("select 1 from bank_accounts where profile_id = $1", [id])).rowCount).toBe(2);
+    // Eski IBAN hiçbir yerde kalmaz.
+    expect(await stored()).toEqual([{ iban: SECOND.iban }]);
     if (inbox) {
       const mail = await inbox.mail;
       expect(mail).toContain("7890");
@@ -72,6 +71,7 @@ test("kart sahibi IBAN'ını değiştirir: yanlış şifre reddedilir, doğru ş
   await page.getByRole("button", { name: /IBAN'ı kaldır$/ }).click();
   await page.getByRole("button", { name: "Evet, kaldır" }).click();
   await expect(page.getByText("Henüz IBAN eklemediniz.")).toBeVisible();
+  expect((await db.query("select 1 from bank_accounts where profile_id = $1", [id])).rowCount).toBe(0);
   expect(await (await request.get(`/${slug}`)).text()).not.toContain("IBAN");
 });
 

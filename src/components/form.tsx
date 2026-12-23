@@ -20,13 +20,14 @@ export function ResultMessage({ result }: { result: ActionResult | null }) {
 }
 
 /** Hata olunca yazılanları silmeyen, sonucu altında gösteren form. */
-export function ActionForm({ action, submitLabel, resetOnSuccess, children, className = "space-y-4", submitClassName, onSuccess }: {
+export function ActionForm({ action, submitLabel, resetOnSuccess, children, className = "space-y-4", submitClassName, submitVariant, onSuccess }: {
   action: (formData: FormData) => Promise<ActionResult>;
   submitLabel: string;
   resetOnSuccess?: boolean;
   children: ReactNode;
   className?: string;
   submitClassName?: string;
+  submitVariant?: ComponentProps<typeof Button>["variant"];
   onSuccess?: () => void;
 }) {
   const [result, setResult] = useState<ActionResult | null>(null);
@@ -59,7 +60,7 @@ export function ActionForm({ action, submitLabel, resetOnSuccess, children, clas
       }}
     >
       <FieldErrors value={(result && !result.ok && result.fields) || {}}>{children}</FieldErrors>
-      <Button type="submit" disabled={isPending} className={submitClassName}>
+      <Button type="submit" variant={submitVariant} disabled={isPending} className={submitClassName}>
         {isPending ? "Bekleyin…" : submitLabel}
       </Button>
       <ResultMessage result={result} />

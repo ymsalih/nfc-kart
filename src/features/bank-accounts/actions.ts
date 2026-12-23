@@ -11,7 +11,7 @@ import { fieldErrors, textValues } from "@/lib/fields";
 import { allow } from "@/lib/rate-limit";
 import { createServiceClient } from "@/lib/supabase/service";
 import { notifyIbanChange } from "./notify";
-import { activeAccounts, listBankAccounts } from "./queries";
+import { listBankAccounts } from "./queries";
 import { bankAccountSchema } from "./schema";
 
 const QUARTER_HOUR = 15 * 60;
@@ -28,7 +28,7 @@ function published({ row }: EditableProfile) {
   refresh();
 }
 
-/** Var olan kayıt güncellenmez: değişiklik yeni kayıttır, eskisi pasif olarak saklanır. */
+/** Var olan kayıt güncellenmez: değişiklik yeni kayıttır, eskisi silinir. */
 export async function addBankAccount(formData: FormData): Promise<ActionResult> {
   const user = await requireUser();
   const profile = await requireOwn();
@@ -45,8 +45,8 @@ export async function addBankAccount(formData: FormData): Promise<ActionResult> 
     return failure("IBAN kaydedilmedi.", { password: "Şifre hatalı." });
   }
 
-  const active = activeAccounts(await listBankAccounts(profile));
-  if (active.some((account) => account.iban === iban)) return failure("Bu IBAN zaten sayfanızda.");
+  const accounts = await listBankAccounts(profile);
+  if (accounts.some((account) => account.iban === iban)) return failure("Bu IBAN zaten sayfanızda.");
 
   // Ekleme yalnızca gizli anahtarla olur, böylece şifre adımı atlanamaz. Sahibi tetikleyici de denetler.
   const { error } = await createServiceClient()
@@ -59,16 +59,16 @@ export async function addBankAccount(formData: FormData): Promise<ActionResult> 
   }
   if (user.email) after(notifyIbanChange.bind(null, user.email, "added", iban));
 
-  const isReplaced = !replaces || (await deactivate(profile, replaces)) !== null;
+  const isReplaced = !replaces || (await deleteAccount(profile, replaces)) !== null;
   published(profile);
   return isReplaced ? { ok: true } : failure("Yeni IBAN eklendi ama eskisi kaldırılamadı. Eskisini listeden kaldırın.");
 }
 
-/** Pasifleştirilen IBAN'ı döndürür. null: böyle bir kayıt yok ya da başkasının. */
-async function deactivate({ client, row }: EditableProfile, id: string): Promise<string | null> {
+/** Silinen IBAN'ı döndürür. null: böyle bir kayıt yok ya da başkasının. */
+async function deleteAccount({ client, row }: EditableProfile, id: string): Promise<string | null> {
   const { data, error } = await client
-    .from("bank_accounts").update({ is_active: false })
-    .eq("id", id).eq("profile_id", row.id).eq("is_active", true)
+    .from("bank_accounts").delete()
+    .eq("id", id).eq("profile_id", row.id)
     .select("iban").maybeSingle();
   if (error) throw new Error(`IBAN kaldırılamadı: ${error.code}`);
   return data?.iban ?? null;
@@ -77,7 +77,7 @@ async function deactivate({ client, row }: EditableProfile, id: string): Promise
 export async function removeBankAccount(id: string): Promise<ActionResult> {
   const user = await requireUser();
   const profile = await requireOwn();
-  const iban = await deactivate(profile, z.uuid().parse(id));
+  const iban = await deleteAccount(profile, z.uuid().parse(id));
   if (!iban) return failure("Bu IBAN zaten kaldırılmış. Sayfayı yenileyin.");
   if (user.email) after(notifyIbanChange.bind(null, user.email, "removed", iban));
   published(profile);

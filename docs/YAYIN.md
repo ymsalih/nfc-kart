@@ -11,7 +11,7 @@ Sırayla yapılır. **KARAR** yazanları yalnızca işletme sahibi verir, diğer
 - [ ] **KARAR: WhatsApp hattı.** `src/config/brand.ts` → `whatsapp` (`+905xxxxxxxxx`). Boşken ana sayfada ve kapalı kart sayfasında iletişim düğmesi çıkmaz.
 - [ ] **KARAR: Barındırma şirketi.** Node.js 22.18 ya da yenisini çalıştırmalı. Ziyaretçinin gerçek IP adresini `x-forwarded-for` başlığının başına kendisi yazmalı (bölüm 4).
 - [ ] **KARAR: E-posta (SMTP) şirketi.** Şifre yenileme, IBAN bildirimi ve hata haberi bununla gider.
-- [ ] **KARAR: Saklama süreleri.** Bırakılan numaralar, okutma kayıtları ve kapanan hesaplar ne kadar durur? Süre dolunca silme işi şu an elle yapılır. Süreler belli olunca otomatik silme eklenir.
+- [ ] **KARAR: Saklama süreleri.** Bırakılan numaralar, okutma kayıtları ve yedekler ne kadar durur? Süre dolunca silme işi şu an elle yapılır. Süreler belli olunca otomatik silme eklenir.
 
 ## 2. Hukuk
 
@@ -20,7 +20,6 @@ Sırayla yapılır. **KARAR** yazanları yalnızca işletme sahibi verir, diğer
 - [ ] Metin değiştiyse `src/features/leads/notice.ts` → `NOTICE_VERSION` artırılır.
 - [ ] Onaydan sonra `legal.ts` → `isDraft: false`. İki sayfada da sarı işaret kalmadığına bakılır.
 - [ ] Hukukçuya ayrıca sorulur: VERBİS kaydı gerekiyor mu, kart sahipleriyle sözleşme gerekiyor mu?
-- [ ] **KARAR: Hesabını sildirmek isteyen kart sahibi.** Hukukçuya sorulur: profil silinince eski IBAN kayıtları dolandırıcılığa karşı saklanabilir mi, ne kadar? Yönetimde kalıcı silme düğmesi henüz yok, cevap gelince eklenir. O zamana kadar talep gelirse profil yayından kaldırılır ve kartı kapatılır; bu **silme değildir**, KVKK başvurusuna 30 gün içinde yanıt vermek gerekir.
 - [ ] **Avukat sektörü kapalı kalır.** Baro görüşü gelirse `OPEN_SECTORS=avukat` yazılıp site yeniden derlenir. Baroya sorulacaklar: sayfa "internet sitesi" mi "elektronik kartvizit" mi sayılır, karttaki kısa adres "yönlendiren kısayol" yasağına girer mi?
 
 ## 3. Canlı veritabanı
@@ -91,7 +90,7 @@ Komut yalnızca boş veritabanına yazar. Kart sahiplerinin şifreleri korunur, 
 
 ## 7. İlk kartı satmadan önce
 
-- [ ] Gerçek telefonlarla denenir: bir iPhone ve bir Android, hem NFC hem QR. Sayfa açılıyor, rehbere Türkçe harflerle kaydediliyor.
+- [ ] Gerçek telefonlarla denenir: bir iPhone ve bir Android, hem NFC hem QR. Sayfa açılıyor, rehbere Türkçe harflerle kaydediliyor, IBAN kopyalanıp banka uygulamasına yapışıyor.
 - [ ] Çipe `https://ALANADI/k/KOD`, QR'a `https://ALANADI/k/KOD?s=q` yazıldığı tek tek kontrol edilir. Çip, denendikten sonra yazmaya karşı kilitlenir (kilit geri alınamaz).
 - [ ] Yönetimden kart kapatılır, başka profile aktarılır, telefon hemen yeni sonucu gösterir.
 - [ ] Kart sahibi gibi davet linkinden girilip fiyat değiştirilir, sayfa hemen güncellenir.
@@ -99,6 +98,10 @@ Komut yalnızca boş veritabanına yazar. Kart sahiplerinin şifreleri korunur, 
 - [ ] Şifre yenileme e-postası gelir ve istenmeyen kutusuna düşmez.
 - [ ] Bir profil sayfasında Lighthouse (mobil) çalıştırılır: Performans en az 90, Erişilebilirlik en az 95. LCP satırı tahminidir ve 2,8 saniyeye kadar yazabilir; yavaşlatılmış bağlantıyla gerçek ölçüm 1 saniye civarıdır.
 - [ ] Deneme kayıtları canlıdan silinir.
+
+## Bilgilerinin silinmesini isteyen kart sahibi
+
+Yönetimde kişinin profili açılır, en alttaki **Kalıcı silme** bölümüne sayfa adresi yazılıp onaylanır. Sayfası, giriş hesabı, IBAN'ı, numaraları ve okutmaları silinir, geri alınamaz. Kartları kapanır, istenirse sonra başka profile bağlanır. Eski yedek dosyalarında bilgisi durur: yeni yedek alınıp eskileri silinir.
 
 ## Sonraki güncellemeler
 
