@@ -1,5 +1,6 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
+import { isValidSlug } from "@/lib/slug";
 import { createServiceClient } from "@/lib/supabase/service";
 import type { ProfileInput } from "@/sectors/types";
 
@@ -15,8 +16,6 @@ export type ProfileLookup =
   | { status: "moved"; slug: string }
   | { status: "missing" };
 
-const SLUG = /^(?=.{2,60}$)[a-z0-9]+(-[a-z0-9]+)*$/;
-
 /** Panel ve yönetim bir şey değiştirince bu etiketleri yeniler. */
 export const profileTags = {
   slug: (slug: string) => `profile-slug:${slug}`,
@@ -30,7 +29,7 @@ export const profileTags = {
  */
 export async function getPublicProfile(slug: string): Promise<ProfileLookup> {
   // Botların uydurduğu adresler veritabanına ve önbelleğe gitmesin.
-  return SLUG.test(slug) ? loadProfile(slug) : { status: "missing" };
+  return isValidSlug(slug) ? loadProfile(slug) : { status: "missing" };
 }
 
 async function loadProfile(slug: string): Promise<ProfileLookup> {
@@ -41,7 +40,7 @@ async function loadProfile(slug: string): Promise<ProfileLookup> {
   const { data: row, error } = await supabase
     .from("profiles")
     .select(
-      `id, sector, palette, full_name, title, company, phone, whatsapp, whatsapp_message,
+      `id, sector, palette, full_name, title, company, phone, whatsapp, whatsapp_message, email,
        organizations (id, name, phone, address, maps_url, website),
        profile_blocks (type, data, schema_version)`,
     )
@@ -87,6 +86,7 @@ async function loadProfile(slug: string): Promise<ProfileLookup> {
         phone: row.phone,
         whatsapp: row.whatsapp,
         whatsappMessage: row.whatsapp_message,
+        email: row.email,
       },
       organization: organization && {
         name: organization.name,

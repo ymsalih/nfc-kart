@@ -48,21 +48,23 @@ describe.each(sectors)("sektör: $id", (sector) => {
 });
 
 const profile: ProfileContent = {
-  fullName: "Şule Işık", title: null, company: null, phone: "+905321234567", whatsapp: null, whatsappMessage: null,
+  fullName: "Şule Işık", title: null, company: null, phone: "+905321234567", whatsapp: null, whatsappMessage: null, email: null,
 };
 const sector = { primaryAction: "whatsapp", whatsappMessage: "Merhaba" } as const;
 
+const noLinks = { leadForm: null, vcard: null };
+
 describe("resolveActions", () => {
   it("WhatsApp numarası boşsa düğmesi yok, arama öne geçer", () => {
-    expect(resolveActions(sector, profile, null)).toEqual([
+    expect(resolveActions(sector, profile, noLinks)).toEqual([
       { kind: "call", label: "Ara", detail: "0532 123 45 67", href: "tel:+905321234567", isPrimary: true },
     ]);
   });
   it("kişinin kendi mesajı sektörünkinin yerine geçer", () => {
     const withWhatsapp = { ...profile, whatsapp: "+905321234567" };
-    expect(resolveActions(sector, withWhatsapp, null)[0]).toMatchObject({ kind: "whatsapp", isPrimary: true });
-    expect(resolveActions(sector, withWhatsapp, null)[0]!.href).toContain("text=Merhaba");
-    expect(resolveActions(sector, { ...withWhatsapp, whatsappMessage: "Selam" }, null)[0]!.href).toContain("text=Selam");
+    expect(resolveActions(sector, withWhatsapp, noLinks)[0]).toMatchObject({ kind: "whatsapp", isPrimary: true });
+    expect(resolveActions(sector, withWhatsapp, noLinks)[0]!.href).toContain("text=Merhaba");
+    expect(resolveActions(sector, { ...withWhatsapp, whatsappMessage: "Selam" }, noLinks)[0]!.href).toContain("text=Selam");
   });
 });
 

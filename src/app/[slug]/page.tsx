@@ -18,7 +18,8 @@ export function generateStaticParams() {
 }
 
 async function loadPage(params: PageProps<"/[slug]">["params"]) {
-  const lookup = await getPublicProfile((await params).slug);
+  const { slug } = await params;
+  const lookup = await getPublicProfile(slug);
   if (lookup.status === "moved") redirect(`/${lookup.slug}`);
   if (lookup.status === "missing") notFound();
 
@@ -27,7 +28,7 @@ async function loadPage(params: PageProps<"/[slug]">["params"]) {
     console.error(`Kayıtlı olmayan sektör: ${lookup.profile.sector}`);
     notFound();
   }
-  return { sector, profile: lookup.profile };
+  return { slug, sector, profile: lookup.profile };
 }
 
 export async function generateMetadata({ params }: PageProps<"/[slug]">): Promise<Metadata> {
@@ -43,7 +44,7 @@ export async function generateMetadata({ params }: PageProps<"/[slug]">): Promis
 }
 
 export default async function ProfilePage({ params }: PageProps<"/[slug]">) {
-  const { sector, profile } = await loadPage(params);
+  const { slug, sector, profile } = await loadPage(params);
   const { id, loadedAt, palette, organization, blocks } = profile;
   return (
     <SectorPage
@@ -54,6 +55,7 @@ export default async function ProfilePage({ params }: PageProps<"/[slug]">) {
       blocks={blocks}
       now={loadedAt}
       leadAction={submitLead.bind(null, id)}
+      vcardHref={`/api/vcard/${slug}`}
     />
   );
 }

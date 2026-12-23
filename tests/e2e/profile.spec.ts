@@ -14,6 +14,7 @@ test.describe("örnek emlak sayfası", () => {
     await expect(page.getByText("Örnek sayfa.")).toBeVisible();
     await expect(page.getByRole("link", { name: "WhatsApp" })).toBeInViewport({ ratio: 1 });
     await expect(page.getByRole("link", { name: /^Ara/ })).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole("link", { name: "Rehbere kaydet" })).toBeInViewport({ ratio: 1 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
   });

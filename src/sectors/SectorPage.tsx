@@ -10,13 +10,15 @@ import type { ProfileInput, SectorDefinition } from "./types";
 interface Props<Type extends string> extends ProfileInput {
   sector: SectorDefinition<Type>;
   leadAction?: LeadAction;
+  /** Rehbere kaydet düğmesinin adresi. */
+  vcardHref?: string;
   now: Date;
   registry?: BlockRegistry;
 }
 
 /** Sektör şablonunu, paleti ve blokları birleştirir. Hangi sektör olduğunu bilmez. */
 export function SectorPage<Type extends string>({
-  sector, palette, profile, organization, blocks, leadAction, now, registry = blockRegistry,
+  sector, palette, profile, organization, blocks, leadAction, vcardHref, now, registry = blockRegistry,
 }: Props<Type>) {
   const { Template } = sector;
   const context: BlockContext = {
@@ -38,7 +40,10 @@ export function SectorPage<Type extends string>({
     <div style={variables} className="min-h-dvh bg-(--bg) text-(--ink)">
       <Template
         profile={content}
-        actions={resolveActions(sector, content, hasLeadForm ? `#${LEAD_FORM_ID}` : null)}
+        actions={resolveActions(sector, content, {
+          leadForm: hasLeadForm ? `#${LEAD_FORM_ID}` : null,
+          vcard: vcardHref ?? null,
+        })}
         blocks={resolved.map(({ definition, data }) => {
           const View = overrides[definition.type] ?? definition.View;
           return { type: definition.type, content: <View data={data} context={context} /> };

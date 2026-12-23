@@ -53,7 +53,7 @@ const fakeSector: SectorDefinition<"about" | "listing_links" | "fake_menu"> = {
   blockOverrides: { about: ({ data }) => <blockquote>{data.text}</blockquote> },
   share: { fonts: [], Image: () => <div /> },
   demo: {
-    profile: { fullName: "Örnek Lokanta", title: null, company: null, phone: null, whatsapp: null, whatsappMessage: null },
+    profile: { fullName: "Örnek Lokanta", title: null, company: null, phone: null, whatsapp: null, whatsappMessage: null, email: null },
     organization: null,
     blocks: [],
   },

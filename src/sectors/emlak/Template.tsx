@@ -39,7 +39,7 @@ export function Template({ profile, actions, blocks, footer }: TemplateProps) {
           {profile.company && <p className="mt-1 text-lg leading-snug">{profile.company}</p>}
           <ActionLinks
             actions={actions}
-            className="mt-7 grid grid-cols-2 gap-3 sm:flex"
+            className="mt-7 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap [&>li:last-child:nth-child(odd)]:col-span-2"
             primaryClass={`${button} bg-(--brass) text-(--hero)`}
             secondaryClass={`${button} border border-(--hero-ink)`}
           />

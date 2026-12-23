@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { test as base } from "@playwright/test";
 import pg from "pg";
+import { generateCardCode } from "@/lib/card-code";
 import { assertTestDatabase, connectionOptions } from "../db/connection";
 
 export interface SeededProfile {
@@ -12,6 +13,8 @@ interface Seed {
   db: pg.Pool;
   /** Deneme veritabanında profil açar, test bitince siler. */
   createProfile: (options?: { published?: boolean; blocks?: [type: string, data: object][] }) => Promise<SeededProfile>;
+  /** Kart açar ve kodunu döndürür. null: hiçbir profile bağlı değil. */
+  createCard: (profileId: string | null) => Promise<string>;
 }
 
 export const test = base.extend<Seed, { pool: pg.Pool }>({
@@ -52,6 +55,25 @@ export const test = base.extend<Seed, { pool: pg.Pool }>({
       await pool.query("delete from profiles where id = $1", [id]);
       await pool.query("delete from organizations where id = $1", [organization]);
       await pool.query("delete from rate_limits where key like $1", [`lead:${id}%`]);
+    }
+  },
+  // createProfile'a bağlı: kart bağlıyken profil silinemez, önce kartlar temizlenir.
+  createCard: async ({ pool, createProfile }, provide) => {
+    void createProfile;
+    const codes: string[] = [];
+    await provide(async (profileId) => {
+      const code = generateCardCode();
+      await pool.query("insert into cards (code, profile_id, status) values ($1, $2, $3)", [
+        code, profileId, profileId ? "active" : "unassigned",
+      ]);
+      codes.push(code);
+      return code;
+    });
+    const { rows } = await pool.query<{ id: string }>("select id from cards where code = any($1)", [codes]);
+    for (const { id } of rows) {
+      await pool.query("delete from scans where card_id = $1", [id]);
+      await pool.query("delete from cards where id = $1", [id]);
+      await pool.query("delete from rate_limits where key like $1", [`scan:${id}:%`]);
     }
   },
 });

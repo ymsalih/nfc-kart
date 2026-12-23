@@ -28,7 +28,13 @@ export default async function DemoPage({ params }: PageProps<"/demo/[sector]">) 
         Örnek sayfa. Kişi ve bilgiler kurgusaldır.
       </p>
       {/* Örnek duyuruların bitiş tarihi yoktur, o anki saate gerek kalmaz. */}
-      <SectorPage sector={sector} {...demoInput(sector)} now={new Date(0)} leadAction={submitDemoLead} />
+      <SectorPage
+        sector={sector}
+        {...demoInput(sector)}
+        now={new Date(0)}
+        leadAction={submitDemoLead}
+        vcardHref={`/demo/${sector.id}/vcard`}
+      />
     </>
   );
 }

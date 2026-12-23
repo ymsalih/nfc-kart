@@ -45,7 +45,7 @@ export function withOrganization(
 export function resolveActions<Type extends string>(
   sector: Pick<SectorDefinition<Type>, "primaryAction" | "whatsappMessage">,
   profile: ProfileContent,
-  leadFormHref: string | null,
+  hrefs: { leadForm: string | null; vcard: string | null },
 ): ProfileAction[] {
   const actions: Omit<ProfileAction, "isPrimary">[] = [];
   if (profile.whatsapp) {
@@ -55,9 +55,10 @@ export function resolveActions<Type extends string>(
   if (profile.phone) {
     actions.push({ kind: "call", label: "Ara", detail: formatPhone(profile.phone), href: `tel:${profile.phone}` });
   }
-  if (sector.primaryAction === "lead" && leadFormHref) {
-    actions.unshift({ kind: "lead", label: "Numara bırak", href: leadFormHref });
+  if (sector.primaryAction === "lead" && hrefs.leadForm) {
+    actions.unshift({ kind: "lead", label: "Numara bırak", href: hrefs.leadForm });
   }
+  if (hrefs.vcard) actions.push({ kind: "save", label: "Rehbere kaydet", href: hrefs.vcard });
   const primary = actions.find((action) => action.kind === sector.primaryAction) ?? actions[0];
   return actions
     .map((action) => ({ ...action, isPrimary: action === primary }))

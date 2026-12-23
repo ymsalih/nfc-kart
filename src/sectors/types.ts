@@ -25,6 +25,8 @@ export interface ProfileContent {
   phone: string | null;
   whatsapp: string | null;
   whatsappMessage: string | null;
+  /** Yalnızca rehbere kaydederken kullanılır. */
+  email: string | null;
 }
 
 export interface StoredBlock {
@@ -54,7 +56,7 @@ export interface TemplateProps {
 }
 
 export interface ProfileAction {
-  kind: "whatsapp" | "call" | "lead";
+  kind: "whatsapp" | "call" | "lead" | "save";
   label: string;
   /** Geniş ekranda etiketin yanında: telefon numarası gibi. */
   detail?: string;
@@ -80,7 +82,7 @@ export interface SectorDefinition<Type extends string = BlockType> {
   defaultBlocks: { type: Type; data?: unknown }[];
   /** Doldurulmadan profil yayına alınamaz. */
   requiredBlocks?: Type[];
-  primaryAction: ProfileAction["kind"];
+  primaryAction: Exclude<ProfileAction["kind"], "save">;
   whatsappMessage: string;
   leadForm?: { title: string; noteLabel: string; submitLabel: string };
   /** Panelde uyarı gösterir. */

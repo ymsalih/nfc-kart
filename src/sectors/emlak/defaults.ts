@@ -23,6 +23,7 @@ export const demo: SectorDefinition["demo"] = {
     phone: "+905000000000",
     whatsapp: "+905000000000",
     whatsappMessage: null,
+    email: null,
   },
   organization: {
     name: "Çınaraltı Gayrimenkul",

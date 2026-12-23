@@ -1,4 +1,4 @@
-import { Phone, PhoneIncoming } from "lucide-react";
+import { Phone, PhoneIncoming, UserRoundPlus } from "lucide-react";
 import type { ProfileAction } from "./types";
 
 const iconClass = "size-5 shrink-0";
@@ -6,6 +6,7 @@ const iconClass = "size-5 shrink-0";
 const ICONS: Record<ProfileAction["kind"], React.ReactNode> = {
   call: <Phone aria-hidden className={iconClass} />,
   lead: <PhoneIncoming aria-hidden className={iconClass} />,
+  save: <UserRoundPlus aria-hidden className={iconClass} />,
   // Kaynak: simple-icons 13 (CC0)
   whatsapp: (
     <svg viewBox="0 0 24 24" aria-hidden="true" className={`${iconClass} fill-current`}>

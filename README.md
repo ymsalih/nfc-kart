@@ -7,7 +7,7 @@ Kişiye özel NFC ve QR kartların açtığı profil sayfaları, kart sahibi pan
 
 ## Kurulum
 
-Node.js 22.13+ (veya 24+), pnpm ve bulutta bir Supabase **deneme** projesi gerekir. Docker gerekmez.
+Node.js 22.18+ (veya 24+), pnpm ve bulutta bir Supabase **deneme** projesi gerekir. Docker gerekmez.
 
 ```bash
 pnpm install
@@ -32,6 +32,7 @@ pnpm dev
 | `pnpm test:db` | Veritabanı yetki testleri (deneme projesine karşı) |
 | `pnpm test:e2e` | Uçtan uca testler (Playwright, üretim derlemesiyle) |
 | `pnpm build` | Üretim derlemesi |
+| `pnpm kart` | Kart kodu üretir, profile bağlar, kapatır (kullanımı yazdırır) |
 | `pnpm db:ping` | Ücretsiz deneme projesi durdurulmasın diye veritabanına küçük istekler atar |
 | `pnpm db:push` | Yeni migration'ları `.env.local` içindeki veritabanına gönderir |
 | `pnpm db:types` | Şemadan TypeScript tiplerini üretir |
