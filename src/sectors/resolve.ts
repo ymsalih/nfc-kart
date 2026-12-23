@@ -8,6 +8,8 @@ export function getPalette(sector: Pick<SectorDefinition, "palettes">, id: strin
   return sector.palettes.find((palette) => palette.id === id) ?? sector.palettes[0];
 }
 
+export const allowsExternalLinks = (sector: Pick<SectorDefinition, "policy">) => sector.policy?.externalLinks ?? true;
+
 /** Sayfada gösterilecek bloklar: sektöre izinli, tanınan, verisi sağlam ve dolu olanlar. */
 export function resolveBlocks<Type extends string>(
   sector: Pick<SectorDefinition<Type>, "allowedBlocks">,
@@ -43,12 +45,12 @@ export function withOrganization(
 }
 
 export function resolveActions<Type extends string>(
-  sector: Pick<SectorDefinition<Type>, "primaryAction" | "whatsappMessage">,
+  sector: Pick<SectorDefinition<Type>, "primaryAction" | "whatsappMessage" | "policy">,
   profile: ProfileContent,
   hrefs: { leadForm: string | null; vcard: string | null },
 ): ProfileAction[] {
   const actions: Omit<ProfileAction, "isPrimary">[] = [];
-  if (profile.whatsapp) {
+  if (profile.whatsapp && allowsExternalLinks(sector)) {
     const message = profile.whatsappMessage || sector.whatsappMessage;
     actions.push({ kind: "whatsapp", label: "WhatsApp", href: whatsappUrl(profile.whatsapp, message) });
   }

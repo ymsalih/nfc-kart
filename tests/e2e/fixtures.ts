@@ -124,14 +124,28 @@ export const test = base.extend<Seed, WorkerSeed>({
       codes.push(code);
       return code;
     });
-    const { rows } = await pool.query<{ id: string }>("select id from cards where code = any($1)", [codes]);
-    for (const { id } of rows) {
-      await pool.query("delete from scans where card_id = $1", [id]);
-      await pool.query("delete from cards where id = $1", [id]);
-      await pool.query("delete from rate_limits where key like $1", [`scan:${id}:%`]);
-    }
+    await deleteCards(pool, "code", codes);
   },
 });
+
+/** Okutma, sayfa açıldıktan sonra kaydedilir. Kartlar kilitlenir ki silinirken araya yeni kayıt girmesin. */
+export async function deleteCards(pool: pg.Pool, column: "code" | "batch", values: string[]) {
+  const client = await pool.connect();
+  try {
+    await client.query("begin");
+    const { rows } = await client.query<{ id: string }>(`select id from cards where ${column} = any($1) for update`, [values]);
+    const ids = rows.map((row) => row.id);
+    await client.query("delete from scans where card_id = any($1)", [ids]);
+    await client.query("delete from cards where id = any($1)", [ids]);
+    await client.query("commit");
+    for (const id of ids) await client.query("delete from rate_limits where key like $1", [`scan:${id}:%`]);
+  } catch (error) {
+    await client.query("rollback");
+    throw error;
+  } finally {
+    client.release();
+  }
+}
 
 export async function signIn(page: Page, email: string, password: string) {
   await page.goto("/giris");

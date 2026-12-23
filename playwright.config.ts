@@ -23,7 +23,7 @@ export default defineConfig({
     command: `pnpm build && pnpm start --port ${PORT}`,
     url: baseURL,
     // E-postalar gerçek sağlayıcıya değil, testin kendi açtığı sunucuya gider.
-    env: { NEXT_PUBLIC_SITE_URL: baseURL, SMTP_HOST: "127.0.0.1", SMTP_PORT: "3125", SMTP_USER: "", SMTP_FROM: "test@example.test" },
+    env: { NEXT_PUBLIC_SITE_URL: baseURL, SMTP_HOST: "127.0.0.1", SMTP_PORT: "3125", SMTP_USER: "", SMTP_FROM: "test@example.test", OPEN_SECTORS: "avukat" },
     timeout: 180_000,
   },
 });

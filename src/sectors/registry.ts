@@ -1,3 +1,5 @@
+import { getOpenSectors } from "@/config/open-sectors";
+import { avukat } from "./avukat";
 import { berber } from "./berber";
 import { emlak } from "./emlak";
 import { galeri } from "./galeri";
@@ -8,8 +10,16 @@ import { toptanci } from "./toptanci";
 import type { SectorDefinition } from "./types";
 
 /** Yeni sektör: src/sectors/<sektor>/ klasörü ve buraya bir satır. */
-const definitions: SectorDefinition[] = [emlak, galeri, guzellik, berber, sporSalonu, toptanci, genel];
+export const allSectors: SectorDefinition[] = [emlak, galeri, avukat, guzellik, berber, sporSalonu, toptanci, genel];
 
+/** Onay bekleyen sektör, bayrakta adı geçmedikçe hiç yokmuş gibi davranır. */
+export function selectOpen(sectors: SectorDefinition[], opened: string[]): SectorDefinition[] {
+  const unknown = opened.find((id) => !sectors.some((sector) => sector.id === id && sector.needsApproval));
+  if (unknown) throw new Error(`OPEN_SECTORS içinde onay bekleyen bir sektör olmayan ad var: ${unknown}`);
+  return sectors.filter((sector) => !sector.needsApproval || opened.includes(sector.id));
+}
+
+const definitions = selectOpen(allSectors, getOpenSectors());
 const registry: ReadonlyMap<string, SectorDefinition> = new Map(definitions.map((s) => [s.id, s]));
 
 export const sectorIds = definitions.map((sector) => sector.id);

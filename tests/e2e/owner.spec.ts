@@ -148,6 +148,43 @@ test("galeri yetki belgesi dolmadan yayına alınamaz", async ({ adminPage, crea
   await expect(adminPage.getByRole("button", { name: "Yayına al" })).toBeDisabled();
 });
 
+test("avukat: uzmanlık ifadesi, serbest unvan ve ad dışı adres kabul edilmez", async ({ adminPage, createProfile, request }) => {
+  const { id } = await createProfile({ sector: "avukat", published: false, blocks: [["lawyer_info", {
+    academicTitle: "", barAssociation: "Örnek Barosu", barNumber: "123", unionNumber: "4567", startedOn: null,
+    university: "", languages: "", areas: "İş hukuku", email: "", kep: "",
+  }]] });
+  await adminPage.goto(`/yonetim/profiller/${id}`);
+  await expect(adminPage.getByLabel("WhatsApp")).toHaveCount(0);
+  await adminPage.getByRole("button", { name: "Yayına al" }).click();
+  await expect(adminPage.getByText(/unvan yalnızca “Avukat” olabilir.*yalnızca kişinin adından/)).toBeVisible();
+
+  await adminPage.getByLabel("Unvan", { exact: true }).fill("Avukat");
+  await adminPage.getByRole("button", { name: "Kaydet", exact: true }).first().click();
+  await expect(adminPage.getByText("Kaydedildi.")).toBeVisible();
+
+  await adminPage.getByRole("button", { name: "Avukat bilgileri: düzenle" }).click();
+  const block = adminPage.locator("li form");
+  await block.getByLabel("Faaliyet alanları").fill("Ceza hukuku uzmanı");
+  await block.getByRole("button", { name: "Kaydet" }).click();
+  await expect(block.getByText("Reklam yasağı nedeniyle “uzman” ifadesi yazılamaz.")).toBeVisible();
+
+  const address = adminPage.getByLabel("Sayfa adresi");
+  const placement = adminPage.locator("form").filter({ has: address });
+  await address.fill("en-iyi-avukat");
+  await placement.getByRole("button", { name: "Kaydet" }).click();
+  await expect(placement.getByText(/yalnızca kişinin adından oluşabilir/)).toBeVisible();
+  const slug = `sule-isikoglu-${Date.now()}`;
+  await address.fill(slug);
+  await placement.getByRole("button", { name: "Kaydet" }).click();
+  await expect(placement.getByText("Kaydedildi.")).toBeVisible();
+
+  await adminPage.getByRole("button", { name: "Yayına al" }).click();
+  await expect(adminPage.getByRole("button", { name: "Yayından kaldır" })).toBeVisible();
+  const html = await (await request.get(`/${slug}`)).text();
+  expect(html).toContain("İş hukuku");
+  expect(html).not.toMatch(/wa\.me|ürünüdür/);
+});
+
 test("özet: okutmaları ve yeni numaraları sayar, taslak sayfada eksiği söyler", async ({ page, accounts, createProfile, createCard, db }) => {
   const { id, slug } = await openAsOwner({ page, accounts, createProfile, db });
   const { rows: [card] } = await db.query("select id from cards where code = $1", [await createCard(id)]);

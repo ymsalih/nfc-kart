@@ -18,6 +18,12 @@ export function slugify(text: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
+/** Adres yalnızca kişinin adındaki kelimelerden mi oluşuyor? Sondaki ayırt edici sayı serbesttir. */
+export function isNameSlug(slug: string, fullName: string): boolean {
+  const words = slugify(fullName).split("-");
+  return slug.replace(/-\d+$/, "").split("-").every((part) => words.includes(part));
+}
+
 export function isValidSlug(slug: string): boolean {
   return /^(?=.{2,60}$)[a-z0-9]+(-[a-z0-9]+)*$/.test(slug) && !RESERVED_SLUGS.has(slug);
 }

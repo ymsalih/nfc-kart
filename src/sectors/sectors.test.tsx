@@ -2,13 +2,13 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { blockRegistry } from "@/blocks/registry";
 import { contrastRatio } from "@/lib/contrast";
-import { getSector, sectorIds } from "./registry";
+import { avukat } from "./avukat";
+import { allSectors, getSector, sectorIds, selectOpen } from "./registry";
 import { resolveActions, resolveBlocks, withOrganization } from "./resolve";
+import { SectorPage } from "./SectorPage";
 import type { ProfileContent } from "./types";
 
-const sectors = sectorIds.map((id) => getSector(id)!);
-
-describe.each(sectors)("sektör: $id", (sector) => {
+describe.each(allSectors)("sektör: $id", (sector) => {
   it.each(sector.palettes)("palet $id: metin kontrastı en az 4,5:1", ({ variables: v }) => {
     const pairs = [
       ["ink", "bg"], ["ink", "surface"], ["muted", "bg"], ["muted", "surface"],
@@ -77,5 +77,45 @@ it("ofis bilgisi yalnızca boş alanları doldurur", () => {
   expect(withOrganization(profile, office)).toMatchObject({ company: "Çınar Ofis", phone: "+905321234567" });
   expect(withOrganization({ ...profile, phone: null, company: "Kendi" }, office)).toMatchObject({
     company: "Kendi", phone: "+902163456789",
+  });
+});
+
+describe("onay bekleyen sektör", () => {
+  it("bayrak yokken hiçbir yerde görünmez", () => {
+    expect(sectorIds).not.toContain("avukat");
+    expect(getSector("avukat")).toBeUndefined();
+  });
+  it("bayrakla açılır, yanlış yazılan ad sessizce geçilmez", () => {
+    expect(selectOpen(allSectors, ["avukat"])).toEqual(allSectors);
+    for (const id of ["Avukat", "emlak"]) expect(() => selectOpen(allSectors, [id])).toThrow("OPEN_SECTORS");
+  });
+});
+
+describe("avukat", () => {
+  const check = (change: object) => Object.keys(avukat.checkProfile!({ fullName: "Şule Işıkoğlu", title: "Avukat", company: "Işıkoğlu Hukuk Bürosu", ...change }));
+
+  it.each([
+    [{}], [{ title: null, company: null }], [{ title: "Av." }], [{ slug: "sule-isikoglu" }],
+    // Uzman ve Uzmanoğlu gerçek soyadlarıdır.
+    [{ fullName: "Ali Uzman", company: "Ali Uzman Hukuk Bürosu", slug: "ali-uzman" }],
+  ])("%j kabul edilir", (change) => expect(check(change)).toEqual([]));
+
+  it.each([
+    [{ title: "Uzman Avukat" }, "title"], [{ title: "Boşanma Avukatı" }, "title"],
+    [{ company: "Uzman Hukuk Bürosu" }, "company"], [{ company: "En İyi Hukuk" }, "company"],
+    [{ fullName: "Boşanma Uzmanı Ali Işık" }, "fullName"], [{ fullName: "Avukat Ali Işık" }, "fullName"],
+    [{ slug: "en-iyi-avukat" }, "slug"],
+  ])("%j reddedilir", (change, field) => expect(check(change)).toEqual([field]));
+
+  it("sayfada dış link, WhatsApp ve platform tanıtımı yok", () => {
+    const { demo } = avukat;
+    const html = renderToStaticMarkup(
+      <SectorPage
+        sector={avukat} palette="bordo" organization={null} now={new Date(0)} vcardHref="/kisi.vcf"
+        profile={{ ...demo.profile, whatsapp: "+905321234567" }}
+        blocks={demo.blocks.map((block) => ({ ...block, schemaVersion: 1 }))}
+      />,
+    );
+    expect([...html.matchAll(/href="([^"]*)"/g)].map((match) => match[1])).toEqual(["tel:+905000000000", "/kisi.vcf", "mailto:bilgi@example.com"]);
   });
 });

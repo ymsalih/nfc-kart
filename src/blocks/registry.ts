@@ -5,6 +5,7 @@ import { classSchedule } from "./class_schedule";
 import { companyInfo } from "./company_info";
 import { googleReview } from "./google_review";
 import { iban } from "./iban";
+import { lawyerInfo } from "./lawyer_info";
 import { leadForm } from "./lead_form";
 import { listingLinks } from "./listing_links";
 import { location } from "./location";
@@ -34,6 +35,7 @@ const definitions = [
   social,
   companyInfo,
   tradeLicense,
+  lawyerInfo,
 ] as const;
 
 export type BlockType = (typeof definitions)[number]["type"];

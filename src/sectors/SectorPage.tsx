@@ -5,7 +5,7 @@ import { LEAD_FORM_ID } from "@/blocks/lead_form/View";
 import { type BlockRegistry, blockRegistry } from "@/blocks/registry";
 import type { BlockContext, BlockViewProps } from "@/blocks/types";
 import { BrandFooter } from "./BrandFooter";
-import { getPalette, resolveActions, resolveBlocks, withOrganization } from "./resolve";
+import { allowsExternalLinks, getPalette, resolveActions, resolveBlocks, withOrganization } from "./resolve";
 import type { ProfileInput, SectorDefinition } from "./types";
 
 interface Props<Type extends string> extends ProfileInput {
@@ -25,9 +25,10 @@ export function SectorPage<Type extends string>({
 }: Props<Type>) {
   const { Template } = sector;
   const content = withOrganization(profile, organization);
+  const externalLinks = allowsExternalLinks(sector);
   const context: BlockContext = {
-    externalLinks: sector.policy?.externalLinks ?? true,
-    whatsapp: content.whatsapp ?? undefined,
+    externalLinks,
+    whatsapp: (externalLinks && content.whatsapp) || undefined,
     leadForm: sector.leadForm && leadAction && { ...sector.leadForm, action: leadAction },
     revealIbans,
   };

@@ -4,6 +4,7 @@ import { blockRegistry } from "@/blocks/registry";
 import { isValidSlug, slugify } from "@/lib/slug";
 import type { Database } from "@/lib/supabase/database.types";
 import { createServiceClient } from "@/lib/supabase/service";
+import { allowsExternalLinks } from "@/sectors/resolve";
 import type { SectorDefinition } from "@/sectors/types";
 
 type ProfileInsert = Database["public"]["Tables"]["profiles"]["Insert"];
@@ -35,7 +36,8 @@ export async function createProfiles(sector: SectorDefinition, profiles: NewProf
   const { data, error } = await supabase
     .from("profiles")
     .insert(profiles.map((profile, index) => ({
-      ...profile, slug: slugs[index]!, sector: sector.id, palette: sector.palettes[0].id,
+      ...profile, whatsapp: allowsExternalLinks(sector) ? profile.whatsapp : null,
+      slug: slugs[index]!, sector: sector.id, palette: sector.palettes[0].id,
     })))
     .select("id");
   if (error) throw new Error(`Profil açılamadı: ${error.message}`);

@@ -6,6 +6,7 @@ import { classSchedule } from "./class_schedule";
 import { companyInfo } from "./company_info";
 import { googleReview } from "./google_review";
 import { iban } from "./iban";
+import { lawyerInfo } from "./lawyer_info";
 import { listingLinks } from "./listing_links";
 import { location } from "./location";
 import { packages } from "./packages";
@@ -99,6 +100,18 @@ it("company_info: T.C. kimlik numarası (11 hane) reddedilir", () => {
   expect(valid(companyInfo, data)).toBe(true);
   expect(valid(companyInfo, { ...data, taxNumber: "1234567890" })).toBe(true);
   expect(valid(companyInfo, { ...data, taxNumber: "12345678901" })).toBe(false);
+});
+
+it("lawyer_info: reklam sayılan ifade reddedilir, sicil bilgisi eksikse boş sayılır", () => {
+  const data = { ...lawyerInfo.defaults, barAssociation: "İzmir Barosu", barNumber: "123", unionNumber: "4567" };
+  expect(lawyerInfo.isEmpty(data, now)).toBe(false);
+  expect(lawyerInfo.isEmpty({ ...data, unionNumber: "" }, now)).toBe(true);
+  expect(valid(lawyerInfo, { ...data, areas: "İş hukuku\nGüven iyileştirme" })).toBe(true);
+  for (const areas of ["Ceza hukuku UZMANI", "Uzmanlık alanı: iş hukuku", "En iyi boşanma", "Müvekkillerimiz", "Referanslar"]) {
+    expect(valid(lawyerInfo, { ...data, areas }), areas).toBe(false);
+  }
+  expect(valid(lawyerInfo, { ...data, barNumber: "12a" })).toBe(false);
+  expect(valid(lawyerInfo, { ...data, kep: "kep" })).toBe(false);
 });
 
 it("class_schedule: günü ya da geçerli saati olmayan ders reddedilir", () => {

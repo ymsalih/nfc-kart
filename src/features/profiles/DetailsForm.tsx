@@ -1,9 +1,11 @@
 import { ActionForm, TextAreaField, TextField } from "@/components/form";
 import { formatPhone } from "@/lib/phone";
+import { allowsExternalLinks } from "@/sectors/resolve";
 import { saveDetails } from "./actions";
 import type { EditableProfile } from "./edit";
 
 export function DetailsForm({ row, organization, sector }: Pick<EditableProfile, "row" | "organization" | "sector">) {
+  const hasWhatsapp = allowsExternalLinks(sector);
   return (
     <ActionForm action={saveDetails.bind(null, row.id)} submitLabel="Kaydet">
       <div className="grid gap-4 sm:grid-cols-2">
@@ -18,12 +20,16 @@ export function DetailsForm({ row, organization, sector }: Pick<EditableProfile,
           hint="Yalnızca rehbere kaydedilen kişi kartında yer alır."
         />
         <TextField name="phone" label="Telefon" type="tel" defaultValue={formatPhone(row.phone ?? "")} />
-        <TextField name="whatsapp" label="WhatsApp" type="tel" defaultValue={formatPhone(row.whatsapp ?? "")} />
+        {hasWhatsapp
+          ? <TextField name="whatsapp" label="WhatsApp" type="tel" defaultValue={formatPhone(row.whatsapp ?? "")} />
+          : <><input type="hidden" name="whatsapp" value="" /><input type="hidden" name="whatsapp_message" value="" /></>}
       </div>
-      <TextAreaField
-        name="whatsapp_message" label="Hazır WhatsApp mesajı" rows={2} maxLength={300} defaultValue={row.whatsapp_message ?? ""}
-        hint={`Boş bırakılırsa: ${sector.whatsappMessage}`}
-      />
+      {hasWhatsapp && (
+        <TextAreaField
+          name="whatsapp_message" label="Hazır WhatsApp mesajı" rows={2} maxLength={300} defaultValue={row.whatsapp_message ?? ""}
+          hint={`Boş bırakılırsa: ${sector.whatsappMessage}`}
+        />
+      )}
     </ActionForm>
   );
 }

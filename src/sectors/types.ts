@@ -70,9 +70,19 @@ export interface SharePreview {
   Image: (props: { profile: ProfileContent; color: ColorOf }) => ReactElement;
 }
 
+/** Sektörün profil bilgisine koyduğu kural için. Adres henüz yoksa `slug` verilmez. */
+export interface CheckedProfile {
+  fullName: string;
+  title: string | null;
+  company: string | null;
+  slug?: string;
+}
+
 export interface SectorDefinition<Type extends string = BlockType> {
   id: string;
   label: string;
+  /** true: OPEN_SECTORS bayrağıyla açılana kadar hiçbir yerde görünmez, sayfası da açılmaz. */
+  needsApproval?: boolean;
   Template: ComponentType<TemplateProps>;
   Background: ComponentType<{ part: "scene" | "texture"; color?: ColorOf }>;
   /** İlki varsayılan. */
@@ -87,7 +97,9 @@ export interface SectorDefinition<Type extends string = BlockType> {
   leadForm?: { title: string; noteLabel: string; submitLabel: string };
   /** Panelde uyarı gösterir. */
   contentWarnings?: { terms: string[]; message: string }[];
-  /** Varsayılanların ikisi de true. */
+  /** Kurala uymayan alanların iletileri. Uymayan bilgi kaydedilmez, profil yayına alınamaz. */
+  checkProfile?: (profile: CheckedProfile) => Partial<Record<keyof CheckedProfile, string>>;
+  /** Varsayılanların ikisi de true. externalLinks kapalıysa WhatsApp düğmesi de yoktur. */
   policy?: { externalLinks?: boolean; brandFooter?: boolean };
   // Bloğun veri tipi burada bilinemez, bu yüzden `any` kaçınılmaz.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any

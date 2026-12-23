@@ -11,6 +11,7 @@ import type { Database, Json } from "@/lib/supabase/database.types";
 import { createServiceClient } from "@/lib/supabase/service";
 import { findContentWarnings } from "@/sectors/content-warnings";
 import { getSector } from "@/sectors/registry";
+import type { CheckedProfile, SectorDefinition } from "@/sectors/types";
 import { createProfiles } from "./create";
 import { type EditableBlock, type EditableProfile, loadForEdit, missingBlockLabels } from "./edit";
 import { profileTags } from "./queries";
@@ -39,6 +40,12 @@ async function updateProfile(profile: EditableProfile, values: ProfileUpdate) {
   published(profile);
 }
 
+/** Sektörün kuralına uymayan alanlar, formdaki adlarıyla. */
+function ruleErrors(sector: SectorDefinition, profile: CheckedProfile): Record<string, string> {
+  const { fullName, ...others } = sector.checkProfile?.(profile) ?? {};
+  return { ...(fullName && { full_name: fullName }), ...others };
+}
+
 const createSchema = z.object({
   sector: z.string().refine((id) => getSector(id), "Bir sektör seçin."),
   organization_id: organizationIdField,
@@ -49,9 +56,12 @@ export async function createProfile(formData: FormData): Promise<ActionResult> {
   await requireAdmin();
   const parsed = createSchema.safeParse(textValues(formData));
   if (!parsed.success) return failure("Profil açılmadı, işaretli alanları düzeltin.", fieldErrors(parsed.error));
-  const { sector, ...details } = parsed.data;
+  const { sector: sectorId, ...details } = parsed.data;
+  const sector = getSector(sectorId)!;
+  const broken = ruleErrors(sector, { fullName: details.full_name, title: details.title, company: null });
+  if (Object.keys(broken).length) return failure("Profil açılmadı, işaretli alanları düzeltin.", broken);
   // Türkiye'de iş telefonu çoğunlukla WhatsApp numarasıdır, sonra değiştirilebilir.
-  const [id] = await createProfiles(getSector(sector)!, [{ ...details, whatsapp: details.phone }]);
+  const [id] = await createProfiles(sector, [{ ...details, whatsapp: details.phone }]);
   redirect(`/yonetim/profiller/${id}`);
 }
 
@@ -59,6 +69,9 @@ export async function saveDetails(profileId: string, formData: FormData): Promis
   const profile = await open(profileId);
   const parsed = detailsSchema.safeParse(textValues(formData));
   if (!parsed.success) return failure("Kaydedilmedi, işaretli alanları düzeltin.", fieldErrors(parsed.error));
+  const { full_name: fullName, title, company } = parsed.data;
+  const broken = ruleErrors(profile.sector, { fullName, title, company });
+  if (Object.keys(broken).length) return failure("Kaydedilmedi, işaretli alanları düzeltin.", broken);
   await updateProfile(profile, parsed.data);
   return SAVED;
 }
@@ -145,6 +158,12 @@ export async function setPublished(profileId: string, isPublished: boolean): Pro
   const profile = await open(profileId);
   const missing = isPublished ? missingBlockLabels(profile, profile.blocks) : [];
   if (missing.length) return failure(`Yayına almak için önce doldurun: ${missing.join(", ")}.`);
+  if (isPublished) {
+    // Toplu aktarım ve ofis adı formlardan geçmez, son denetim burasıdır.
+    const { full_name: fullName, title, company, slug } = profile.row;
+    const broken = Object.values(ruleErrors(profile.sector, { fullName, title, company: company || (profile.organization?.name ?? null), slug }));
+    if (broken.length) return failure(broken.join(" "));
+  }
   await updateProfile(profile, { is_published: isPublished });
   return { ok: true };
 }
@@ -156,6 +175,9 @@ export async function savePlacement(profileId: string, formData: FormData): Prom
   const profile = await open(profileId);
   const parsed = placementSchema.safeParse(textValues(formData));
   if (!parsed.success) return failure("Kaydedilmedi, işaretli alanları düzeltin.", fieldErrors(parsed.error));
+  const { full_name: fullName, title, company } = profile.row;
+  const { slug } = ruleErrors(profile.sector, { fullName, title, company, slug: parsed.data.slug });
+  if (slug) return failure("Kaydedilmedi.", { slug });
   const { error } = await createServiceClient().from("profiles").update(parsed.data).eq("id", profile.row.id);
   // Başkasının şu anki ya da eski adresi (guard_slug tetikleyicisi).
   if (error?.code === "23505") return failure("Kaydedilmedi.", { slug: "Bu adres dolu, başka bir adres yazın." });

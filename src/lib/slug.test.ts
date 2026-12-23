@@ -1,6 +1,6 @@
 import { readdirSync } from "node:fs";
 import { expect, it } from "vitest";
-import { isValidSlug, RESERVED_SLUGS, slugify } from "./slug";
+import { isNameSlug, isValidSlug, RESERVED_SLUGS, slugify } from "./slug";
 
 it.each([
   ["Şule Işıkoğlu", "sule-isikoglu"],
@@ -21,6 +21,11 @@ it("biçimi bozuk ve rezerve adres reddedilir", () => {
     expect(isValidSlug(bad)).toBe(false);
   }
 });
+
+it.each([
+  ["sule-isikoglu", true], ["isikoglu", true], ["sule-isikoglu-482", true],
+  ["en-iyi-avukat", false], ["avukat-sule-isikoglu", false], ["sule-isikoglu-izmir", false], ["482", false],
+])("%s yalnızca Şule Işıkoğlu adından mı oluşuyor: %s", (slug, expected) => expect(isNameSlug(slug, "Şule Işıkoğlu")).toBe(expected));
 
 it("uygulamadaki bütün üst düzey rotalar rezervedir", () => {
   const routes = (dir: string): string[] =>

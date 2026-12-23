@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { unzipSync } from "fflate";
-import { expect, test } from "./fixtures";
+import { deleteCards, expect, test } from "./fixtures";
 
 const unique = (label: string) => `${label} ${randomBytes(4).toString("hex")}`;
 
@@ -145,8 +145,7 @@ test("kart: üretilir, matbaa dosyası iner, bağlanır, kapatılır, aktarılı
     await expect(page.getByLabel("Aktarılacak profilin adresi")).toHaveValue("");
     expect(await target()).toMatch(new RegExp(`/${second.slug}$`));
   } finally {
-    await db.query("delete from scans where card_id in (select id from cards where batch = $1)", [batch]);
-    await db.query("delete from cards where batch = $1", [batch]);
+    await deleteCards(db, "batch", [batch]);
   }
 });
 
