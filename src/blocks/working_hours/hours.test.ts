@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getOpenStatus, groupDays } from "./hours";
-import type { WeekHours } from "./days";
+import { getOpenStatus, groupDays, type WeekHours } from "./hours";
 
 const day = { open: "09:00", close: "18:00" };
 const office: WeekHours = { mon: day, tue: day, wed: day, thu: day, fri: day, sat: { open: "10:00", close: "15:00" }, sun: null };

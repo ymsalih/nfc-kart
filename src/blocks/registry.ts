@@ -1,10 +1,12 @@
 import { about } from "./about";
 import { campaign } from "./campaign";
+import { classSchedule } from "./class_schedule";
 import { googleReview } from "./google_review";
 import { iban } from "./iban";
 import { leadForm } from "./lead_form";
 import { listingLinks } from "./listing_links";
 import { location } from "./location";
+import { packages } from "./packages";
 import { services } from "./services";
 import { social } from "./social";
 import { team } from "./team";
@@ -17,6 +19,8 @@ const definitions = [
   campaign,
   listingLinks,
   services,
+  classSchedule,
+  packages,
   iban,
   leadForm,
   about,

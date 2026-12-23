@@ -16,7 +16,8 @@ describe.each(sectors)("sektör: $id", (sector) => {
       // Doku çizgisinin üstüne denk gelen yazı da okunmalı.
       ...(v.texture ? [["ink", "texture"], ["muted", "texture"]] : []),
       ...(v.board ? [["board-ink", "board"]] : []),
-      ...(v.hero ? [["hero-ink", "hero"], ["brass", "hero"]] : []),
+      ...(v.hero ? [["hero-ink", "hero"]] : []),
+      ...(v.brass ? [["brass", "hero"]] : []),
     ] as [string, string][];
     for (const [text, background] of pairs) {
       expect(contrastRatio(v[text]!, v[background]!), `${text} / ${background}`).toBeGreaterThanOrEqual(4.5);

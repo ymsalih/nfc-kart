@@ -4,9 +4,9 @@ import { useWatch } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { DAY_LABELS, DAYS } from "@/lib/week";
 import { BlockEditor, type EditorForm } from "../editor";
 import type { BlockEditorProps } from "../types";
-import { DAY_LABELS, DAYS } from "./days";
 import { type WorkingHoursData, workingHoursSchema } from "./schema";
 
 const DEFAULT_HOURS = { open: "09:00", close: "18:00" };

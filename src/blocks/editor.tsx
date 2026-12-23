@@ -86,3 +86,4 @@ export const integerValue = {
     return text === "" ? null : /^\d+$/.test(text) ? Number(text) : value;
   },
 };
+export const WHOLE_NUMBER_ERROR = { message: "Yalnızca rakam yazın, örneğin 450." };

@@ -1,6 +1,7 @@
 import { z } from "zod";
+import { TIME_PATTERN } from "@/lib/week";
 
-const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
+const time = z.string().regex(TIME_PATTERN);
 const hours = z.object({ open: time, close: time }).nullable();
 
 export const workingHoursSchema = z.object({

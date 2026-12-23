@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
-import { formatDuration, formatPrice, groupServices } from "./format";
+import { formatPrice } from "@/lib/price";
+import { formatDuration, groupServices } from "./format";
 
 const service = (name: string, category = "") => ({ name, category, minutes: null, price: null });
 

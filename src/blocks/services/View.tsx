@@ -1,6 +1,7 @@
+import { formatPrice } from "@/lib/price";
 import type { BlockViewProps } from "../types";
 import { BlockSection } from "../ui";
-import { formatDuration, formatPrice, groupServices } from "./format";
+import { formatDuration, groupServices } from "./format";
 import type { ServicesData } from "./schema";
 
 export function ServicesView({ data }: BlockViewProps<ServicesData>) {

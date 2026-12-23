@@ -1,6 +1,7 @@
-import { formatDuration, formatPrice, groupServices } from "@/blocks/services/format";
+import { formatDuration, groupServices } from "@/blocks/services/format";
 import type { ServicesData } from "@/blocks/services/schema";
 import type { BlockViewProps } from "@/blocks/types";
+import { formatPrice } from "@/lib/price";
 
 /** Fiyat listesi, eski dükkân tabelası gibi: açık levha, çift çerçeve, noktalı hizalama. */
 export function PriceBoard({ data }: BlockViewProps<ServicesData>) {

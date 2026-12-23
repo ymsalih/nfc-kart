@@ -50,6 +50,56 @@ test("kart sahibi bilgisini, bölümünü ve rengini değiştirir, sayfası heme
   await expect.poll(async () => (await db.query("select palette from profiles where slug = $1", [slug])).rows[0].palette).toBe("bordo");
 });
 
+test("güzellik salonunda tıbbi işlem yazılınca kayıt durmaz, uyarı çıkar ve yönetici görür", async ({ page, adminPage, accounts, createProfile, db }) => {
+  const { id } = await openAsOwner({ page, accounts, createProfile, db }, { sector: "guzellik", blocks: [["services", { items: [] }]] });
+  await menu(page, "Sayfam").click();
+  await page.getByRole("button", { name: "Hizmetler ve fiyatlar: düzenle" }).click();
+  const form = page.locator("li form");
+  await form.getByRole("button", { name: "Hizmet ekle" }).click();
+  await form.getByLabel("Hizmet", { exact: true }).fill("BOTOKS uygulaması");
+  await form.getByRole("button", { name: "Kaydet" }).click();
+  await expect(form.getByText("Kaydedildi. Dikkat (botoks): Güzellik salonları tıbbi işlem tanıtamaz.")).toBeVisible();
+  const { rows: [block] } = await db.query("select data, flagged_terms from profile_blocks where profile_id = $1 and type = 'services'", [id]);
+  expect(block.data.items).toHaveLength(1);
+  expect(block.flagged_terms).toEqual(["botoks"]);
+  await adminPage.goto(`/yonetim/profiller/${id}`);
+  await expect(adminPage.getByText("Sakıncalı ifade: botoks")).toBeVisible();
+});
+
+test("spor salonu sahibi ders ve paket ekler, sayfada görünür", async ({ page, accounts, createProfile, db }) => {
+  const { slug } = await openAsOwner({ page, accounts, createProfile, db }, {
+    sector: "spor-salonu", blocks: [["class_schedule", { classes: [] }], ["packages", { items: [] }]],
+  });
+  await menu(page, "Sayfam").click();
+  await page.getByRole("button", { name: "Ders programı: düzenle" }).click();
+  const form = page.locator("li form");
+  await form.getByRole("button", { name: "Ders ekle" }).click();
+  await form.getByLabel("Ders", { exact: true }).fill("Yüzme");
+  await form.getByLabel("Başlangıç").fill("18:00");
+  await form.getByRole("button", { name: "Kaydet" }).click();
+  await expect(form.getByText("En az bir gün seçin.")).toBeVisible();
+  await form.getByLabel("Salı").check();
+  await form.getByLabel("Perşembe").check();
+  await form.getByRole("button", { name: "Kaydet" }).click();
+  await expect(form.getByText("Kaydedildi.")).toBeVisible();
+  await page.getByRole("button", { name: "Ders programı: formu kapat" }).click();
+
+  await page.getByRole("button", { name: "Paketler: düzenle" }).click();
+  await form.getByRole("button", { name: "Paket ekle" }).click();
+  await form.getByLabel("Paket adı").fill("Aylık");
+  await form.getByLabel("Fiyat (TL)").fill("1800");
+  await form.getByLabel("Neler dahil").fill("Havuz\nSauna");
+  await form.getByRole("button", { name: "Kaydet" }).click();
+  await expect(form.getByText("Kaydedildi.")).toBeVisible();
+
+  // 24 Aralık 2026 perşembe
+  await page.clock.setFixedTime(new Date("2026-12-24T09:00:00Z"));
+  await page.goto(`/${slug}`);
+  await expect(page.getByRole("region", { name: "Perşembe", exact: true }).getByText("Yüzme")).toBeVisible();
+  await expect(page.getByText("1.800 TL")).toBeVisible();
+  await expect(page.getByRole("listitem").filter({ hasText: /^Sauna$/ })).toBeVisible();
+});
+
 test("özet: okutmaları ve yeni numaraları sayar, taslak sayfada eksiği söyler", async ({ page, accounts, createProfile, createCard, db }) => {
   const { id, slug } = await openAsOwner({ page, accounts, createProfile, db });
   const { rows: [card] } = await db.query("select id from cards where code = $1", [await createCard(id)]);

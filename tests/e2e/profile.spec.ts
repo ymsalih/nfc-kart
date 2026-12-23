@@ -7,7 +7,7 @@ async function fillLead(page: Page, name: string, phone: string) {
   await page.getByRole("button", { name: "Numaramı bırak" }).click();
 }
 
-for (const sector of ["emlak", "berber", "genel"]) test.describe(`örnek sayfa: ${sector}`, () => {
+for (const sector of ["emlak", "guzellik", "berber", "spor-salonu", "genel"]) test.describe(`örnek sayfa: ${sector}`, () => {
   test("360 px'te taşmadan, düğmeler kaydırmadan görünür", async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 640 });
     await page.goto(`/demo/${sector}`);
@@ -24,7 +24,7 @@ for (const sector of ["emlak", "berber", "genel"]) test.describe(`örnek sayfa: 
     const small = await page.locator("a, button, input:not([tabindex], [type=hidden]), textarea").evaluateAll((elements) =>
       elements
         // Cümle içindeki linkler WCAG'de bu kuralın dışındadır.
-        .filter((element) => !element.closest("p"))
+        .filter((element) => !element.closest("p") && element.checkVisibility())
         .filter((element) => element.getBoundingClientRect().height < 44)
         .map((element) => element.outerHTML.slice(0, 80)),
     );
@@ -54,6 +54,21 @@ for (const sector of ["emlak", "berber", "genel"]) test.describe(`örnek sayfa: 
     await page.getByRole("button", { name: "IBAN'ı göster" }).click();
     await expect(page.getByText("TR00 0000 0000 0000 0000 0000 00")).toBeVisible();
   });
+});
+
+test("ders programı Türkiye saatine göre bugünle açılır, telefonda başka güne geçilir", async ({ page, isMobile }) => {
+  // İngiltere'de salı 22:30, Türkiye'de çarşamba 01:30
+  await page.clock.setFixedTime(new Date("2026-12-22T22:30:00Z"));
+  await page.goto("/demo/spor-salonu");
+  const day = (name: string) => page.getByRole("region", { name, exact: true });
+  await expect(day("Çarşamba").getByRole("heading", { name: "Çarşamba bugün" })).toBeVisible();
+  await expect(day("Çarşamba").getByText("Sabah yogası")).toBeVisible();
+  if (isMobile) {
+    await expect(day("Salı")).toBeHidden();
+    await page.getByRole("button", { name: "Salı" }).click();
+    await expect(day("Çarşamba")).toBeHidden();
+  }
+  await expect(day("Salı").getByText("Pilates")).toBeVisible();
 });
 
 test("form hatayı alanında gösterir, yazılanı silmez, kayıt yapmaz", async ({ page }) => {

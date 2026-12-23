@@ -1,9 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { campaign } from "./campaign";
+import { classSchedule } from "./class_schedule";
 import { googleReview } from "./google_review";
 import { iban } from "./iban";
 import { listingLinks } from "./listing_links";
 import { location } from "./location";
+import { packages } from "./packages";
 import { readBlockData } from "./read";
 import { blockRegistry } from "./registry";
 import { services } from "./services";
@@ -60,6 +62,22 @@ it("services: fiyat ve süre isteğe bağlı, eksi ya da kuruşlu fiyat reddedil
   expect(valid(services, { items: [item, { ...item, price: 450, minutes: 30 }] })).toBe(true);
   for (const wrong of [{ price: -1 }, { price: 4.5 }, { price: "450" }, { minutes: 0 }, { name: " " }]) {
     expect(valid(services, { items: [{ ...item, ...wrong }] }), JSON.stringify(wrong)).toBe(false);
+  }
+});
+
+it("packages: adsız ya da kuruşlu fiyatlı paket reddedilir, fiyat boş kalabilir", () => {
+  const item = { name: "Aylık", duration: "1 ay", price: null, details: "Salon kullanımı" };
+  expect(valid(packages, { items: [item, { ...item, price: 1800 }] })).toBe(true);
+  for (const wrong of [{ name: " " }, { price: 9.5 }, { price: -1 }]) {
+    expect(valid(packages, { items: [{ ...item, ...wrong }] }), JSON.stringify(wrong)).toBe(false);
+  }
+});
+
+it("class_schedule: günü ya da geçerli saati olmayan ders reddedilir", () => {
+  const lesson = { name: "Boks", days: ["mon"], start: "19:00", end: null, trainer: "" };
+  expect(valid(classSchedule, { classes: [lesson, { ...lesson, end: "20:00" }] })).toBe(true);
+  for (const wrong of [{ days: [] }, { days: ["pzt"] }, { start: "" }, { start: "24:00" }, { end: "9:00" }, { name: "" }]) {
+    expect(valid(classSchedule, { classes: [{ ...lesson, ...wrong }] }), JSON.stringify(wrong)).toBe(false);
   }
 });
 

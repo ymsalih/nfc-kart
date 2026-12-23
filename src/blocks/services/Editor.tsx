@@ -2,7 +2,7 @@
 
 import { useFieldArray } from "react-hook-form";
 import { Button } from "@/components/ui/button";
-import { BlockEditor, type EditorForm, integerValue, TextRow } from "../editor";
+import { BlockEditor, type EditorForm, integerValue, TextRow, WHOLE_NUMBER_ERROR } from "../editor";
 import type { BlockEditorProps } from "../types";
 import { type ServicesData, servicesSchema } from "./schema";
 
@@ -29,8 +29,8 @@ function Items({ form }: { form: EditorForm<typeof servicesSchema> }) {
             <legend className="px-1 text-sm font-medium">{index + 1}. hizmet</legend>
             <TextRow label="Hizmet" maxLength={60} error={error?.name} {...register(`items.${index}.name`)} />
             <div className="grid grid-cols-2 gap-3">
-              <TextRow label="Fiyat (TL)" inputMode="numeric" error={error?.price && WHOLE_NUMBER} {...register(`items.${index}.price`, integerValue)} />
-              <TextRow label="Süre (dakika)" inputMode="numeric" error={error?.minutes && WHOLE_NUMBER} {...register(`items.${index}.minutes`, integerValue)} />
+              <TextRow label="Fiyat (TL)" inputMode="numeric" error={error?.price && WHOLE_NUMBER_ERROR} {...register(`items.${index}.price`, integerValue)} />
+              <TextRow label="Süre (dakika)" inputMode="numeric" error={error?.minutes && WHOLE_NUMBER_ERROR} {...register(`items.${index}.minutes`, integerValue)} />
             </div>
             <TextRow label="Kategori" maxLength={40} error={error?.category} {...register(`items.${index}.category`)} />
             <Button type="button" variant="outline" size="sm" onClick={() => remove(index)}>Hizmeti kaldır</Button>
@@ -43,5 +43,3 @@ function Items({ form }: { form: EditorForm<typeof servicesSchema> }) {
     </>
   );
 }
-
-const WHOLE_NUMBER = { message: "Yalnızca rakam yazın, örneğin 450." };

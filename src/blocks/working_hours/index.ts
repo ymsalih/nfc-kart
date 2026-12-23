@@ -1,6 +1,6 @@
 import { Clock } from "lucide-react";
 import { defineBlock } from "../types";
-import { DAYS } from "./days";
+import { DAYS } from "@/lib/week";
 import { workingHoursSchema } from "./schema";
 import { WorkingHoursView } from "./View";
 

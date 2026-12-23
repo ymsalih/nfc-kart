@@ -1,20 +1,11 @@
-import { type Day, DAY_LABELS, DAYS, type WeekHours } from "./days";
+import { type Day, DAY_LABELS, DAYS, istanbulNow } from "@/lib/week";
+
+/** null = kapalı. Kapanış açılıştan küçükse gece yarısını geçiyor demektir. */
+export type WeekHours = Record<Day, { open: string; close: string } | null>;
 
 const MINUTES_PER_DAY = 24 * 60;
 
 const toMinutes = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
-
-/** Ziyaretçi nerede olursa olsun Türkiye saatine göre. */
-function istanbulNow(now: Date): { day: number; minutes: number } {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: "Europe/Istanbul", weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
-  }).formatToParts(now);
-  const part = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
-  return {
-    day: DAYS.indexOf(part("weekday").toLowerCase() as Day),
-    minutes: Number(part("hour")) * 60 + Number(part("minute")),
-  };
-}
 
 export type OpenStatus =
   | { isOpen: true; closes: string }
