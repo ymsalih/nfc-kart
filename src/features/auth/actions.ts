@@ -123,6 +123,6 @@ export async function setPassword(formData: FormData): Promise<ActionResult> {
     return failure("Şifre kaydedilemedi. Biraz sonra yeniden deneyin.");
   }
   const { error: signOutError } = await auth.signOut({ scope: "others" });
-  if (signOutError) console.error(`Diğer oturumlar kapatılamadı: ${signOutError.code}`);
+  if (signOutError) reportError(signOutError.code ?? signOutError.name, "Diğer oturumları kapatma");
   redirect(homePath(user));
 }

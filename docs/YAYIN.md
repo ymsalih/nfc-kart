@@ -20,6 +20,7 @@ Sırayla yapılır. **KARAR** yazanları yalnızca işletme sahibi verir, diğer
 - [ ] Metin değiştiyse `src/features/leads/notice.ts` → `NOTICE_VERSION` artırılır.
 - [ ] Onaydan sonra `legal.ts` → `isDraft: false`. İki sayfada da sarı işaret kalmadığına bakılır.
 - [ ] Hukukçuya ayrıca sorulur: VERBİS kaydı gerekiyor mu, kart sahipleriyle sözleşme gerekiyor mu?
+- [ ] **KARAR: Hesabını sildirmek isteyen kart sahibi.** Hukukçuya sorulur: profil silinince eski IBAN kayıtları dolandırıcılığa karşı saklanabilir mi, ne kadar? Yönetimde kalıcı silme düğmesi henüz yok, cevap gelince eklenir. O zamana kadar talep gelirse profil yayından kaldırılır ve kartı kapatılır; bu **silme değildir**, KVKK başvurusuna 30 gün içinde yanıt vermek gerekir.
 - [ ] **Avukat sektörü kapalı kalır.** Baro görüşü gelirse `OPEN_SECTORS=avukat` yazılıp site yeniden derlenir. Baroya sorulacaklar: sayfa "internet sitesi" mi "elektronik kartvizit" mi sayılır, karttaki kısa adres "yönlendiren kısayol" yasağına girer mi?
 
 ## 3. Canlı veritabanı
@@ -96,7 +97,7 @@ Komut yalnızca boş veritabanına yazar. Kart sahiplerinin şifreleri korunur, 
 - [ ] Kart sahibi gibi davet linkinden girilip fiyat değiştirilir, sayfa hemen güncellenir.
 - [ ] Numara bırakılır, panelde görünür, silinir.
 - [ ] Şifre yenileme e-postası gelir ve istenmeyen kutusuna düşmez.
-- [ ] Bir profil sayfasında Lighthouse (mobil) çalıştırılır: Performans en az 90, Erişilebilirlik en az 95.
+- [ ] Bir profil sayfasında Lighthouse (mobil) çalıştırılır: Performans en az 90, Erişilebilirlik en az 95. LCP satırı tahminidir ve 2,8 saniyeye kadar yazabilir; yavaşlatılmış bağlantıyla gerçek ölçüm 1 saniye civarıdır.
 - [ ] Deneme kayıtları canlıdan silinir.
 
 ## Sonraki güncellemeler
