@@ -8,6 +8,7 @@ export async function sendMail(message: { to: string; subject: string; text: str
   const port = Number(SMTP_PORT || 587);
   await createTransport({
     host, port, secure: port === 465, auth: user ? { user, pass } : undefined,
+    connectionTimeout: 10_000,
     // Yerel deneme sunucusu dışında şifresiz gönderim yapılmaz.
     requireTLS: port !== 465 && !["localhost", "127.0.0.1"].includes(host),
   }).sendMail({ from, ...message });

@@ -15,7 +15,12 @@
     "yonetici": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/admin.mts",
     "db:ping": "node scripts/keep-alive.mjs",
     "db:push": "node scripts/supabase.mjs db push",
-    "db:types": "node scripts/supabase.mjs gen types --schema public > src/lib/supabase/database.types.ts"
+    "db:types": "node scripts/supabase.mjs gen types --schema public > src/lib/supabase/database.types.ts",
+    "canli:push": "node --env-file=.env.canli scripts/supabase.mjs db push",
+    "canli:yonetici": "node --env-file=.env.canli --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/admin.mts",
+    "canli:yedek": "node --env-file=.env.canli --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/backup.mts al",
+    "canli:yedek-kontrol": "node --env-file=.env.canli --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/backup.mts kontrol",
+    "canli:geri-yukle": "node --env-file=.env.canli --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/backup.mts geri-yukle"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.25",

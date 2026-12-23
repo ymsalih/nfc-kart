@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { NOTICE_VERSION } from "@/features/leads/notice";
 import { expect, test } from "./fixtures";
 
 async function fillLead(page: Page, name: string, phone: string) {
@@ -168,7 +169,7 @@ test("bırakılan numara kaydedilir, bot kaydı atlanır", async ({ page, db, cr
   await expect(page.getByRole("status")).toHaveText("Numaran iletildi, geri aranacaksın.");
 
   const { rows } = await db.query("select name, phone, note, notice_version from leads where profile_id = $1", [id]);
-  expect(rows).toEqual([{ name: "Çağrı Öz", phone: "+905000000005", note: null, notice_version: "taslak-1" }]);
+  expect(rows).toEqual([{ name: "Çağrı Öz", phone: "+905000000005", note: null, notice_version: NOTICE_VERSION }]);
 });
 
 test("aynı ziyaretçi saatte en fazla 5 numara bırakır", async ({ page, db, createProfile }) => {

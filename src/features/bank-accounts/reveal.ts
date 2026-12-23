@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { z } from "zod";
 import type { RevealIbansResult } from "@/blocks/iban/state";
 import { allow } from "@/lib/rate-limit";
+import { reportError } from "@/lib/report-error";
 import { createServiceClient } from "@/lib/supabase/service";
 import { visitorHash } from "@/lib/visitor";
 import { getSector } from "@/sectors/registry";
@@ -44,7 +45,7 @@ export async function revealIbans(profileId: string): Promise<RevealIbansResult>
       })),
     };
   } catch (error) {
-    console.error(error);
+    reportError(error, "IBAN gösterme");
     return { ok: false, message: "IBAN açılamadı. Biraz sonra yeniden dene." };
   }
 }

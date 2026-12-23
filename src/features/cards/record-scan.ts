@@ -1,5 +1,6 @@
 import "server-only";
 import { allow } from "@/lib/rate-limit";
+import { reportError } from "@/lib/report-error";
 import { createServiceClient } from "@/lib/supabase/service";
 import { visitorHash } from "@/lib/visitor";
 import type { Visit } from "./visit";
@@ -18,6 +19,6 @@ export async function recordScan(card: { cardId: string; profileId: string }, vi
       .insert({ card_id: card.cardId, profile_id: card.profileId, visitor_hash: hash, ...visit });
     if (error) throw new Error(`Okutma kaydedilemedi: ${error.message}`);
   } catch (error) {
-    console.error(error);
+    reportError(error, "Okutma sayımı");
   }
 }

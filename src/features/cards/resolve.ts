@@ -1,4 +1,5 @@
 import "server-only";
+import { reportError } from "@/lib/report-error";
 import { createServiceClient } from "@/lib/supabase/service";
 
 export type CardTarget =
@@ -22,7 +23,7 @@ export async function resolveCard(code: string): Promise<CardTarget> {
     }
     return target;
   } catch (error) {
-    console.error(error);
+    reportError(error, "Kart okutma");
     return lastKnown.get(code) ?? { status: "unreachable" };
   }
 }

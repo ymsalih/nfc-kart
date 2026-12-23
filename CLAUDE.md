@@ -49,9 +49,11 @@ Bağımlılık yönü: `app → features → sectors → blocks → lib`. ESLint
 
 **Server action sırası:** oturumu kontrol et → Zod ile doğrula → kullanıcı yetkili istemciyle yaz. Gizli anahtar yalnızca şu yollarda kullanılır: herkese açık profil okuma, ziyaretçi işlemleri (numara, okutma, IBAN gösterme; hepsi `consume_rate_limit` ile sınırlı), şifresi doğrulanmış IBAN ekleme, bloktaki sakıncalı ifade işareti (`flagged_terms`) ve rolü sunucuda denetlenmiş yönetici işlemleri. Düzenleme ekranları ve işlemleri yönetim ile panelde ortaktır; profili `loadForEdit` açar, kart sahibine RLS altında yalnızca kendisininkini verir. Yönetici rolü `app_metadata.role`, asla `user_metadata`.
 
-**Veritabanı:** Uygulanmış migration değiştirilmez, yenisi eklenir. Yeni tablo hiçbir role açık doğmaz: RLS'i ve her yetkiyi migration'da yaz, `tests/db/access.test.ts` listesine ekle, `pnpm db:types` çalıştır. Docker yok: geliştirme ve `pnpm test:db` buluttaki deneme projesini kullanır. Testler yalnızca `private` şemasında `deneme` işareti olan veritabanında çalışır, bu işaret canlıya asla konmaz.
+**Veritabanı:** Uygulanmış migration değiştirilmez, yenisi eklenir. Yeni tablo hiçbir role açık doğmaz: RLS'i ve her yetkiyi migration'da yaz, `tests/db/access.test.ts` ve `scripts/backup-data.mts` listelerine ekle, `pnpm db:types` çalıştır. Docker yok: geliştirme ve `pnpm test:db` buluttaki deneme projesini kullanır. Testler yalnızca `private` şemasında `deneme` işareti olan veritabanında çalışır, bu işaret canlıya asla konmaz.
 
 **Herkese açık profil** yalnızca `server-only` `getPublicProfile(slug)` ile okunur. IBAN ilk HTML'de, meta etiketinde, vCard'da ve loglarda yer almaz. Sayfaya yalnızca `hasIban` gider, IBAN'ı `src/features/bank-accounts/reveal.ts` düğmeye basınca verir.
+
+**Yayın:** Adımlar `docs/YAYIN.md` içindedir. Canlı bilgileri yalnızca `.env.canli` dosyasında durur ve `canli:` komutlarıyla kullanılır; kullanıcı açıkça istemeden bu komutları çalıştırma. Sunucuda yakalanan hata `reportError` ile bildirilir.
 
 ## Kod
 

@@ -10,6 +10,7 @@ import { type ActionResult, failure } from "@/lib/action-result";
 import { getUser, homePath, openedByLink } from "@/lib/auth";
 import { sendMail } from "@/lib/mail";
 import { allow } from "@/lib/rate-limit";
+import { reportError } from "@/lib/report-error";
 import { createSessionClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { privateHash, visitorHash } from "@/lib/visitor";
@@ -33,7 +34,7 @@ export async function signIn(formData: FormData): Promise<ActionResult> {
   const { data, error } = await (await createSessionClient()).auth.signInWithPassword(parsed.data);
   if (error) {
     if (error.code === "invalid_credentials") return failure("E-posta veya şifre hatalı.");
-    console.error(`Giriş yapılamadı: ${error.code}`);
+    reportError(error.code ?? error.name, "Giriş");
     return failure("Şu anda giriş yapılamıyor. Biraz sonra yeniden deneyin.");
   }
 
@@ -60,7 +61,7 @@ export async function requestPasswordReset(formData: FormData): Promise<ActionRe
     try {
       if (await allow(`reset:${privateHash(address)}`, 3, HOUR)) await sendResetLink(address);
     } catch (error) {
-      console.error(error);
+      reportError(error, "Şifre yenileme e-postası");
     }
   });
   return { ok: true, message: "Bu adresle bir hesap varsa, şifre yenileme linkini gönderdik. Gelen kutunuza bakın." };
@@ -75,7 +76,7 @@ async function sendResetLink(address: string) {
     subject: `${brand.name} şifre yenileme`,
     text: `Merhaba,\n\nŞifrenizi yenilemek için bu linki açın:\n${accessLink(getSiteUrl(), "recovery", data.properties.hashed_token)}\n\nBu isteği siz yapmadıysanız bu e-postayı dikkate almayın, şifreniz değişmez.\n\n${brand.name}`,
   });
-  if (!isSent) console.error("Şifre yenileme e-postası gönderilemedi: SMTP ayarları boş (.env.example).");
+  if (!isSent) reportError("SMTP ayarları boş (.env.example).", "Şifre yenileme e-postası");
 }
 
 /** Link ancak "Devam et" düğmesiyle harcanır (SPEC, bölüm 6.5). */
@@ -118,7 +119,7 @@ export async function setPassword(formData: FormData): Promise<ActionResult> {
   }
   // same_password: zaten istediği şifre geçerli.
   if (error && error.code !== "same_password") {
-    console.error(`Şifre kaydedilemedi: ${error.code}`);
+    reportError(error.code ?? error.name, "Şifre kaydı");
     return failure("Şifre kaydedilemedi. Biraz sonra yeniden deneyin.");
   }
   const { error: signOutError } = await auth.signOut({ scope: "others" });

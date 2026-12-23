@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { z } from "zod";
 import { HONEYPOT_FIELD, type LeadState, type LeadValues } from "@/blocks/lead_form/state";
 import { allow } from "@/lib/rate-limit";
+import { reportError } from "@/lib/report-error";
 import { createServiceClient } from "@/lib/supabase/service";
 import { visitorHash } from "@/lib/visitor";
 import { getSector } from "@/sectors/registry";
@@ -76,7 +77,7 @@ export async function submitLead(
     if (insertError) throw new Error(`Numara kaydedilemedi: ${insertError.code}`);
     return { status: "success", message: SUCCESS };
   } catch (error) {
-    console.error(error);
+    reportError(error, "Numara bırakma");
     return { status: "error", values, message: "Numaran gönderilemedi. Biraz sonra yeniden dene." };
   }
 }

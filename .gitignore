@@ -16,6 +16,9 @@ next-env.d.ts
 .env*
 !.env.example
 
+# veritabanı yedekleri
+/yedekler/
+
 # supabase yerel dosyaları
 /supabase/.temp/
 /supabase/.branches/

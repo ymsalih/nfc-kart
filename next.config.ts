@@ -1,4 +1,6 @@
 import type { NextConfig } from "next";
+import { securityHeaders } from "./src/config/security-headers";
+import { getSiteUrl } from "./src/config/site-url";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
@@ -6,12 +8,14 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: ["10.*.*.*", "192.168.*.*"],
   // Next.js geliştirirken işlemlerin girdilerini terminale yazar: şifre ve IBAN loga düşmesin.
   logging: { serverFunctions: false },
+  headers: async () => [{
+    source: "/:path*",
+    headers: securityHeaders({ isHttps: getSiteUrl().startsWith("https://"), isDev: process.env.NODE_ENV === "development" }),
+  }],
+  // Paylaşım görseli bu dosyaları çalışırken okur, sunucuya kopyalanmaları gerekir.
+  outputFileTracingIncludes: { "/**/opengraph-image*": ["./src/sectors/*/fonts/*.woff"] },
   cacheComponents: true,
   partialPrefetching: true,
-  experimental: {
-    // CSS küçük (yaklaşık 6 KB) ve ziyaretlerin çoğu ilk ziyaret: ayrı istek mobilde ilk görüntüyü geciktiriyor.
-    inlineCss: true,
-  },
   turbopack: {
     rules: {
       "*.css": {
