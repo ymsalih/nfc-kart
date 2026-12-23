@@ -45,7 +45,7 @@ Bağımlılık yönü: `app → features → sectors → blocks → lib`. ESLint
 
 **Bloklar:** `View` saf bileşendir, veri çekmez. `Editor` yalnızca panelde, `src/blocks/editors.tsx` üzerinden dinamik import ile yüklenir; blok tanımına konmaz, yoksa herkese açık pakete girer. Veritabanından gelen veri `schema.safeParse` ile okunur; bozuksa blok atlanır, loglanır, sayfa çökmez. Verisi değil sayfası uygun olmayan blok (dış link yasak, IBAN yok) `isAvailable` ile atlanır. Herkese açık sayfa önbellekten gelir: "bugün" ve "şu an" tarayıcıda `src/blocks/use-now.ts` ile, Türkiye saatine göre (`src/lib/week.ts`) hesaplanır. Renk ve font yalnızca CSS değişkenlerinden.
 
-**Sektörler:** Bloğu farklı göstermek için `blockOverrides`. Ad, unvan ve adres kuralı için `checkProfile`. `needsApproval` olan sektör (avukat) `OPEN_SECTORS` ile açılana kadar yok sayılır; bayrağı kullanıcı söylemeden açma. `sector`, `palette` ve blok `type` veritabanında enum değil metindir.
+**Sektörler:** Bloğu farklı göstermek için `blockOverrides`. Ad, unvan ve adres kuralı için `checkProfile`. `needsApproval` olan sektör (avukat) `OPEN_SECTORS` ile açılır, bayrak yoksa sektör yok sayılır. Kullanıcı avukatı 23.12.2026'da açtırdı. `sector`, `palette` ve blok `type` veritabanında enum değil metindir.
 
 **Tasarım (SPEC 12, madde 12):** Bütün sektörler `CardTemplate` düzenini ve tek yazı ailesini kullanır; sektörü rengi (`cardPalette`), deseni (`motif.tsx`) ve `nameStyle` ayırır. `nameStyle` için `src/sectors/fonts/` içinde hazır bir `kart-sans-*` dosyası gerekir. Tek satırlık bilgi bloğu `isRow` ve `InfoRow` ile yazılır.
 

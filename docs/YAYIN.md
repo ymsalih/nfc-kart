@@ -20,7 +20,7 @@ Sırayla yapılır. **KARAR** yazanları yalnızca işletme sahibi verir, diğer
 - [ ] Metin değiştiyse `src/features/leads/notice.ts` → `NOTICE_VERSION` artırılır.
 - [ ] Onaydan sonra `legal.ts` → `isDraft: false`. İki sayfada da sarı işaret kalmadığına bakılır.
 - [ ] Hukukçuya ayrıca sorulur: VERBİS kaydı gerekiyor mu, kart sahipleriyle sözleşme gerekiyor mu?
-- [ ] **Avukat sektörü kapalı kalır.** Baro görüşü gelirse `OPEN_SECTORS=avukat` yazılıp site yeniden derlenir. Baroya sorulacaklar: sayfa "internet sitesi" mi "elektronik kartvizit" mi sayılır, karttaki kısa adres "yönlendiren kısayol" yasağına girer mi?
+- [ ] **Avukat sektörü açık yayınlanır.** Canlı ayarlara `OPEN_SECTORS=avukat` yazılır. Baro görüşü alınmadı; sorun çıkarsa satır boşaltılıp site yeniden derlenir, sektör kapanır. Baroya sorulabilecekler: sayfa "internet sitesi" mi "elektronik kartvizit" mi sayılır, karttaki kısa adres "yönlendiren kısayol" yasağına girer mi?
 
 ## 3. Canlı veritabanı
 

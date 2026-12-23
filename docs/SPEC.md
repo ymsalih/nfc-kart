@@ -476,3 +476,5 @@ Bu bölüm önceki bölümlerin önüne geçer.
     - Palet tek renkten kurulur (`cardPalette`). Renk yalnızca kartta, asıl düğmede ve formun açık zemininde bulunur.
     - Bir asıl düğme vardır, diğerleri altında küçük durur. Saat, adres, Google yorumu ve yetki belgesi tek satırdır (`isRow`), saatler dokununca açılır.
     - Paylaşım görseli aynı kartın yatayıdır.
+
+13. Avukat sektörü baro görüşü beklenmeden açılır (`OPEN_SECTORS=avukat`). Bölüm 7.3'teki bekleme şartı kalkar, aynı bölümdeki içerik kuralları aynen geçerlidir.
