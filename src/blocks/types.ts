@@ -1,0 +1,54 @@
+import type { LucideIcon } from "lucide-react";
+import type { ComponentType } from "react";
+import type { z } from "zod";
+import type { LeadAction } from "./lead_form/state";
+
+/** Bloğun sayfadan aldığı, kendi verisinde olmayan bilgiler. */
+export interface BlockContext {
+  /** false ise blok dış siteye link veremez (sektör kuralı). */
+  externalLinks: boolean;
+  /** Metni sektörden, kaydeden fonksiyonu sayfadan gelir. */
+  leadForm?: { title: string; noteLabel: string; submitLabel: string; action: LeadAction };
+}
+
+export interface BlockViewProps<T> {
+  data: T;
+  context: BlockContext;
+}
+
+/** Bağlı ofisin ortak bilgileri. Profildeki değer doluysa o kazanır. */
+export interface OrganizationContent {
+  name: string;
+  phone: string | null;
+  address: string | null;
+  mapsUrl: string | null;
+  website: string | null;
+}
+
+export interface BlockDefinition<T, Type extends string = string> {
+  type: Type;
+  /** Veri biçimi sürümü. Biçim değişince artırılır ve `migrate` yazılır. */
+  version: number;
+  /** Panelde görünen ad. */
+  label: string;
+  description: string;
+  icon: LucideIcon;
+  schema: z.ZodType<T>;
+  defaults: T;
+  /** Boş blok herkese açık sayfada hiç gösterilmez. */
+  isEmpty: (data: T, now: Date) => boolean;
+  migrate?: (data: unknown, fromVersion: number) => unknown;
+  /** Boş alanları ofis bilgisiyle doldurur. */
+  inherit?: (data: T, organization: OrganizationContent) => T;
+  /** Saf bileşen, veri çekmez: panel önizlemesinde de çalışır. */
+  View: ComponentType<BlockViewProps<T>>;
+}
+
+// Kayıt sistemi farklı veri tiplerindeki blokları tek listede tutar. Tip güvenliği
+// defineBlock'ta ve schema.safeParse'ta sağlanır, burada `any` kaçınılmaz.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type AnyBlockDefinition = BlockDefinition<any>;
+
+export function defineBlock<T, const Type extends string>(definition: BlockDefinition<T, Type>) {
+  return definition;
+}

@@ -1,0 +1,19 @@
+/*
+ * ğ Ğ ş Ş İ için 92 KB'lık latin-ext dosyaları inmesin diye aynı fontların yalnızca bu beş
+ * harfi. latin-ext diğer dillerin harfleri için fonts.ts içinde durur.
+ */
+@font-face {
+  font-family: "Emlak Display TR";
+  src: url("./fonts/dm-serif-display-turkish.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+011E-011F, U+0130, U+015E-015F;
+}
+
+@font-face {
+  font-family: "Emlak Body TR";
+  src: url("./fonts/inter-turkish.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+011E-011F, U+0130, U+015E-015F;
+}

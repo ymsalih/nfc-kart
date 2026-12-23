@@ -1,0 +1,50 @@
+import type { ComponentType, CSSProperties } from "react";
+import type { LeadAction } from "@/blocks/lead_form/state";
+import { LEAD_FORM_ID } from "@/blocks/lead_form/View";
+import { type BlockRegistry, blockRegistry } from "@/blocks/registry";
+import type { BlockContext, BlockViewProps } from "@/blocks/types";
+import { BrandFooter } from "./BrandFooter";
+import { getPalette, resolveActions, resolveBlocks, withOrganization } from "./resolve";
+import type { ProfileInput, SectorDefinition } from "./types";
+
+interface Props<Type extends string> extends ProfileInput {
+  sector: SectorDefinition<Type>;
+  leadAction?: LeadAction;
+  now: Date;
+  registry?: BlockRegistry;
+}
+
+/** Sektör şablonunu, paleti ve blokları birleştirir. Hangi sektör olduğunu bilmez. */
+export function SectorPage<Type extends string>({
+  sector, palette, profile, organization, blocks, leadAction, now, registry = blockRegistry,
+}: Props<Type>) {
+  const { Template } = sector;
+  const context: BlockContext = {
+    externalLinks: sector.policy?.externalLinks ?? true,
+    leadForm: sector.leadForm && leadAction && { ...sector.leadForm, action: leadAction },
+  };
+  const resolved = resolveBlocks(sector, blocks, organization, now, registry);
+  const content = withOrganization(profile, organization);
+  const hasLeadForm = Boolean(context.leadForm) && resolved.some((b) => b.definition.type === "lead_form");
+
+  // Veri bloğun şemasından geçti, tip bilgisi kayıt sisteminde taşınmaz.
+  const overrides: Record<string, ComponentType<BlockViewProps<unknown>> | undefined> =
+    sector.blockOverrides ?? {};
+  const variables = Object.fromEntries(
+    Object.entries(getPalette(sector, palette).variables).map(([name, value]) => [`--${name}`, value]),
+  ) as CSSProperties;
+
+  return (
+    <div style={variables} className="min-h-dvh bg-(--bg) text-(--ink)">
+      <Template
+        profile={content}
+        actions={resolveActions(sector, content, hasLeadForm ? `#${LEAD_FORM_ID}` : null)}
+        blocks={resolved.map(({ definition, data }) => {
+          const View = overrides[definition.type] ?? definition.View;
+          return { type: definition.type, content: <View data={data} context={context} /> };
+        })}
+        footer={(sector.policy?.brandFooter ?? true) && <BrandFooter />}
+      />
+    </div>
+  );
+}

@@ -3,7 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import pg from "pg";
 import { inject } from "vitest";
 import type { Database } from "@/lib/supabase/database.types";
-import { connectionOptions } from "./global-setup";
+import { connectionOptions } from "./connection";
 
 const env = inject("supabase");
 const auth = { persistSession: false, autoRefreshToken: false };

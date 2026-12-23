@@ -1,0 +1,131 @@
+import type { Page } from "@playwright/test";
+import { expect, test } from "./fixtures";
+
+async function fillLead(page: Page, name: string, phone: string) {
+  await page.getByLabel("Ad soyad").fill(name);
+  await page.getByLabel("Telefon", { exact: true }).fill(phone);
+  await page.getByRole("button", { name: "Numaramı bırak" }).click();
+}
+
+test.describe("örnek emlak sayfası", () => {
+  test("360 px'te taşmadan, düğmeler kaydırmadan görünür", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 640 });
+    await page.goto("/demo/emlak");
+    await expect(page.getByText("Örnek sayfa.")).toBeVisible();
+    await expect(page.getByRole("link", { name: "WhatsApp" })).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole("link", { name: /^Ara/ })).toBeInViewport({ ratio: 1 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+  });
+
+  test("dokunma alanları en az 44 px", async ({ page }) => {
+    await page.goto("/demo/emlak");
+    const small = await page.locator("a, button, input:not([tabindex], [type=hidden]), textarea").evaluateAll((elements) =>
+      elements
+        // Cümle içindeki linkler WCAG'de bu kuralın dışındadır.
+        .filter((element) => !element.closest("p"))
+        .filter((element) => element.getBoundingClientRect().height < 44)
+        .map((element) => element.outerHTML.slice(0, 80)),
+    );
+    expect(small).toEqual([]);
+  });
+
+  test("form hatayı alanında gösterir, yazılanı silmez, kayıt yapmaz", async ({ page }) => {
+    await page.goto("/demo/emlak");
+    await fillLead(page, "Ayşe Gül", "123");
+    await expect(page.getByLabel("Telefon", { exact: true })).toBeFocused();
+    await expect(page.getByText("Telefonu 05xx xxx xx xx biçiminde yaz.")).toBeVisible();
+    await expect(page.getByLabel("Ad soyad")).toHaveValue("Ayşe Gül");
+
+    await page.getByLabel("Telefon", { exact: true }).fill("0500 000 00 03");
+    await page.getByRole("button", { name: "Numaramı bırak" }).click();
+    await expect(page.getByRole("status")).toHaveText("Bu bir örnek sayfa, numaran kaydedilmedi.");
+  });
+
+  test("doğrulama kütüphanesi (Zod) tarayıcıya gitmez", async ({ page }) => {
+    const scripts: Promise<string>[] = [];
+    page.on("response", (response) => {
+      if (response.request().resourceType() === "script") scripts.push(response.text());
+    });
+    await page.goto("/demo/emlak", { waitUntil: "networkidle" });
+    expect(scripts.length).toBeGreaterThan(0);
+    expect((await Promise.all(scripts)).join("")).not.toContain("ZodError");
+  });
+
+  test("paylaşım görseli üretilir", async ({ page, request }) => {
+    await page.goto("/demo/emlak");
+    const url = await page.locator('meta[property="og:image"]').getAttribute("content");
+    const image = await request.get(new URL(url!).pathname);
+    expect(image.headers()["content-type"]).toBe("image/png");
+  });
+});
+
+test("yayındaki profil veritabanından açılır, bozuk ve izinsiz bloklar atlanır", async ({ page, createProfile }) => {
+  const { slug } = await createProfile({
+    blocks: [
+      ["about", { text: "Yirmi yıldır buradayım." }],
+      ["listing_links", { links: "bozuk" }],
+      ["iban", { note: "bu sektörde kapalı" }],
+      ["location", { address: "", mapsUrl: null }],
+    ],
+  });
+  const response = await page.goto(`/${slug}`);
+  expect(response?.status()).toBe(200);
+  await expect(page.getByRole("heading", { level: 1, name: "Şule Işıkoğlu" })).toBeVisible();
+  await expect(page).toHaveTitle("Şule Işıkoğlu");
+  await expect(page.getByText("Yirmi yıldır buradayım.")).toBeVisible();
+  await expect(page.getByText("Örnek Sokak No: 1")).toBeVisible();
+  await expect(page.getByText("İlanlarım")).toHaveCount(0);
+  await expect(page.locator("form")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "WhatsApp" })).toHaveAttribute(
+    "href",
+    `https://wa.me/905000000002?text=${encodeURIComponent("Merhaba, kartınızdan ulaşıyorum.")}`,
+  );
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+  expect(await response!.text()).not.toContain("bu sektörde kapalı");
+});
+
+test("yayında olmayan ve hiç olmayan profil 404 verir", async ({ request, createProfile }) => {
+  const { slug } = await createProfile({ published: false });
+  expect((await request.get(`/${slug}`)).status()).toBe(404);
+  expect((await request.get(`/${slug}-yok`)).status()).toBe(404);
+  expect((await request.get("/K%C3%B6t%C3%BC.php")).status()).toBe(404);
+});
+
+test("eski adres yenisine 307 ile yönlenir", async ({ request, db, createProfile }) => {
+  const { id, slug } = await createProfile();
+  await db.query("update profiles set slug = $1 where id = $2", [`${slug}-yeni`, id]);
+  const response = await request.get(`/${slug}`, { maxRedirects: 0 });
+  expect(response.status()).toBe(307);
+  expect(response.headers().location).toBe(`/${slug}-yeni`);
+});
+
+test("bırakılan numara kaydedilir, bot kaydı atlanır", async ({ page, db, createProfile }) => {
+  const { id, slug } = await createProfile({ blocks: [["lead_form", {}]] });
+
+  await page.goto(`/${slug}`);
+  await page.locator('input[name="company_website"]').evaluate((input: HTMLInputElement) => (input.value = "spam"));
+  await fillLead(page, "Bot", "0500 000 00 04");
+  await expect(page.getByRole("status")).toBeVisible();
+
+  await page.reload();
+  await fillLead(page, "Çağrı Öz", "0500 000 00 05");
+  await expect(page.getByRole("status")).toHaveText("Numaran iletildi, geri aranacaksın.");
+
+  const { rows } = await db.query("select name, phone, note, notice_version from leads where profile_id = $1", [id]);
+  expect(rows).toEqual([{ name: "Çağrı Öz", phone: "+905000000005", note: null, notice_version: "taslak-1" }]);
+});
+
+test("aynı ziyaretçi saatte en fazla 5 numara bırakır", async ({ page, db, createProfile }) => {
+  const { id, slug } = await createProfile({ blocks: [["lead_form", {}]] });
+  await page.goto(`/${slug}`);
+  for (let i = 0; i < 5; i++) {
+    await fillLead(page, "Aynı Kişi", "0500 000 00 06");
+    await expect(page.getByRole("status")).toBeVisible();
+    await page.reload();
+  }
+  await fillLead(page, "Aynı Kişi", "0500 000 00 06");
+  await expect(page.getByText("Çok sayıda deneme yapıldı.")).toBeVisible();
+  const { rows } = await db.query("select count(*)::int as count from leads where profile_id = $1", [id]);
+  expect(rows[0].count).toBe(5);
+});

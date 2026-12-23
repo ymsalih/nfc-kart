@@ -1,0 +1,32 @@
+import { about } from "./about";
+import { campaign } from "./campaign";
+import { googleReview } from "./google_review";
+import { leadForm } from "./lead_form";
+import { listingLinks } from "./listing_links";
+import { location } from "./location";
+import { social } from "./social";
+import { tradeLicense } from "./trade_license";
+import type { AnyBlockDefinition } from "./types";
+import { workingHours } from "./working_hours";
+
+/** Yeni blok: src/blocks/<blok>/ klasörü ve buraya bir satır. */
+const definitions = [
+  campaign,
+  listingLinks,
+  leadForm,
+  about,
+  workingHours,
+  location,
+  googleReview,
+  social,
+  tradeLicense,
+] as const;
+
+export type BlockType = (typeof definitions)[number]["type"];
+export type BlockRegistry = ReadonlyMap<string, AnyBlockDefinition>;
+
+export function createBlockRegistry(list: readonly AnyBlockDefinition[]): BlockRegistry {
+  return new Map(list.map((definition) => [definition.type, definition]));
+}
+
+export const blockRegistry = createBlockRegistry(definitions);

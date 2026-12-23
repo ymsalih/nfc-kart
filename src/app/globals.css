@@ -1,1 +1,22 @@
 @import "tailwindcss";
+
+@utility font-display {
+  font-family: var(--font-display), serif;
+}
+
+@utility font-body {
+  font-family: var(--font-body), sans-serif;
+}
+
+@layer base {
+  :focus-visible {
+    outline: 3px solid var(--focus, currentColor);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+}

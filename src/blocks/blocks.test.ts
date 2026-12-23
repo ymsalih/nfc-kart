@@ -1,0 +1,107 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { campaign } from "./campaign";
+import { googleReview } from "./google_review";
+import { listingLinks } from "./listing_links";
+import { location } from "./location";
+import { readBlockData } from "./read";
+import { blockRegistry } from "./registry";
+import { social } from "./social";
+import { tradeLicense } from "./trade_license";
+import { workingHours } from "./working_hours";
+
+const now = new Date("2026-12-23T12:00:00+03:00");
+const valid = (block: { schema: { safeParse: (d: unknown) => { success: boolean } } }, data: unknown) =>
+  block.schema.safeParse(data).success;
+
+describe("her blok", () => {
+  it.each([...blockRegistry.values()])("$type: varsayılan veri şemaya uyar", (block) => {
+    expect(block.schema.parse(block.defaults)).toEqual(block.defaults);
+    // Veritabanındaki `type` kısıtı
+    expect(block.type).toMatch(/^[a-z0-9]+(_[a-z0-9]+)*$/);
+  });
+
+  it.each([...blockRegistry.values()].filter((b) => b.type !== "lead_form"))(
+    "$type: yeni eklenen boş blok sayfada görünmez",
+    (block) => expect(block.isEmpty(block.defaults, now)).toBe(true),
+  );
+});
+
+describe("campaign", () => {
+  const data = { title: "Açık ev", text: "", endsOn: "2026-12-23" };
+  it("son günün bitimine kadar görünür (Türkiye saati)", () => {
+    expect(campaign.isEmpty(data, new Date("2026-12-23T23:59:00+03:00"))).toBe(false);
+    expect(campaign.isEmpty(data, new Date("2026-12-24T00:00:00+03:00"))).toBe(true);
+    expect(campaign.isEmpty({ ...data, endsOn: null }, new Date("2030-01-01"))).toBe(false);
+  });
+  it("olmayan tarih reddedilir", () => {
+    expect(valid(campaign, { ...data, endsOn: "2026-02-30" })).toBe(false);
+  });
+});
+
+describe("listing_links", () => {
+  const link = { title: "Portföyüm", url: "https://example.com" };
+  it("en fazla 6 link, yalnızca https", () => {
+    expect(valid(listingLinks, { links: Array(6).fill(link) })).toBe(true);
+    expect(valid(listingLinks, { links: Array(7).fill(link) })).toBe(false);
+    expect(valid(listingLinks, { links: [{ ...link, url: "http://example.com" }] })).toBe(false);
+    expect(valid(listingLinks, { links: [{ ...link, url: "javascript:alert(1)" }] })).toBe(false);
+    expect(valid(listingLinks, { links: [{ ...link, title: " " }] })).toBe(false);
+  });
+  it("ilan bilgisi (fiyat, fotoğraf) saklanmaz", () => {
+    const parsed = listingLinks.schema.parse({ links: [{ ...link, price: 1, photo: "x" }] });
+    expect(parsed.links[0]).toEqual(link);
+  });
+});
+
+it("google_review yalnızca Google adresi kabul eder", () => {
+  for (const url of ["https://g.page/r/abc/review", "https://maps.app.goo.gl/abc", "https://search.google.com/local/writereview?placeid=x"]) {
+    expect(valid(googleReview, { url })).toBe(true);
+  }
+  for (const url of ["https://google.com.kotu.com/x", "https://kotu.com/google.com", "https://evilgoogle.com"]) {
+    expect(valid(googleReview, { url })).toBe(false);
+  }
+});
+
+it("social: doldurulmayan hesap görünmez, hatalı hesap reddedilir", () => {
+  const parsed = social.schema.parse({ accounts: { instagram: "@ahmet" }, website: null, links: [] });
+  expect(social.isEmpty(parsed, now)).toBe(false);
+  expect(valid(social, { accounts: { instagram: "https://kotu.com/a" }, website: null, links: [] })).toBe(false);
+});
+
+it("trade_license: iki alan da dolmadan tamamlanmış sayılmaz", () => {
+  expect(tradeLicense.isEmpty({ number: "123", businessName: "" }, now)).toBe(true);
+  expect(tradeLicense.isEmpty({ number: "123", businessName: "Ofis" }, now)).toBe(false);
+});
+
+it("working_hours: 25:00 reddedilir", () => {
+  const days = { ...workingHours.defaults.days, mon: { open: "09:00", close: "25:00" } };
+  expect(valid(workingHours, { days })).toBe(false);
+});
+
+it("location: ofis adresi yalnızca boşsa geçer", () => {
+  const office = { name: "Ofis", phone: null, address: "Ofis adresi", mapsUrl: null, website: null };
+  expect(location.inherit?.({ address: "", mapsUrl: null }, office).address).toBe("Ofis adresi");
+  expect(location.inherit?.({ address: "Kendi adresim", mapsUrl: null }, office).address).toBe("Kendi adresim");
+});
+
+describe("readBlockData", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it("bozuk veriyi atlar, değerini değil yalnızca alan adını loglar", () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(readBlockData(tradeLicense, { number: 5551234567, businessName: "x" }, 1)).toBeNull();
+    expect(JSON.stringify(log.mock.calls)).toContain("number");
+    expect(JSON.stringify(log.mock.calls)).not.toContain("5551234567");
+  });
+
+  it("eski sürümü dönüştürür, dönüştürme hata verirse atlar", () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const v2 = {
+      ...tradeLicense,
+      version: 2,
+      migrate: (old: unknown) => ({ number: (old as { no: string }).no.trim(), businessName: "Ofis" }),
+    };
+    expect(readBlockData(v2, { no: " 42 " }, 1)).toEqual({ data: { number: "42", businessName: "Ofis" } });
+    expect(readBlockData(v2, {}, 1)).toBeNull();
+  });
+});

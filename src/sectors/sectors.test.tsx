@@ -1,0 +1,75 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { blockRegistry } from "@/blocks/registry";
+import { contrastRatio } from "@/lib/contrast";
+import { getSector, sectorIds } from "./registry";
+import { resolveActions, resolveBlocks, withOrganization } from "./resolve";
+import type { ProfileContent } from "./types";
+
+const sectors = sectorIds.map((id) => getSector(id)!);
+
+describe.each(sectors)("sektör: $id", (sector) => {
+  it.each(sector.palettes)("palet $id: metin kontrastı en az 4,5:1", ({ variables: v }) => {
+    const pairs = [
+      ["ink", "bg"], ["ink", "surface"], ["muted", "bg"], ["muted", "surface"],
+      ["accent-ink", "accent"], ["field-ink", "field"],
+      // Doku çizgisinin üstüne denk gelen yazı da okunmalı.
+      ...(v.texture ? [["ink", "texture"], ["muted", "texture"]] : []),
+      ...(v.hero ? [["hero-ink", "hero"], ["brass", "hero"]] : []),
+    ] as [string, string][];
+    for (const [text, background] of pairs) {
+      expect(contrastRatio(v[text]!, v[background]!), `${text} / ${background}`).toBeGreaterThanOrEqual(4.5);
+    }
+    // Form alanının kenarı (WCAG 1.4.11)
+    expect(contrastRatio(v["field-line"], v.field)).toBeGreaterThanOrEqual(3);
+  });
+
+  it("bütün paletler aynı değişkenleri tanımlar", () => {
+    const names = sector.palettes.map((p) => Object.keys(p.variables).sort().join());
+    expect(new Set(names).size).toBe(1);
+  });
+
+  it("arka plan 12 KB'ı geçmez ve ekran okuyucudan gizlidir", () => {
+    const { Background } = sector;
+    const markup = (["scene", "texture"] as const).map((part) => renderToStaticMarkup(<Background part={part} />));
+    expect(markup.join("").length).toBeLessThanOrEqual(12 * 1024);
+    for (const svg of markup) expect(svg).toMatch(/^<svg[^>]*aria-hidden="true"/);
+  });
+
+  it("varsayılan, zorunlu ve örnek bloklar izinli ve geçerli", () => {
+    const allowed = new Set<string>(sector.allowedBlocks);
+    for (const { type } of [...sector.defaultBlocks, ...sector.demo.blocks]) expect(allowed).toContain(type);
+    for (const type of sector.requiredBlocks ?? []) expect(sector.defaultBlocks.map((b) => b.type)).toContain(type);
+
+    const stored = sector.demo.blocks.map((b) => ({ ...b, schemaVersion: blockRegistry.get(b.type)!.version }));
+    const shown = resolveBlocks(sector, stored, sector.demo.organization, new Date(0));
+    expect(shown.map((b) => b.definition.type)).toEqual(sector.demo.blocks.map((b) => b.type));
+  });
+});
+
+const profile: ProfileContent = {
+  fullName: "Şule Işık", title: null, company: null, phone: "+905321234567", whatsapp: null, whatsappMessage: null,
+};
+const sector = { primaryAction: "whatsapp", whatsappMessage: "Merhaba" } as const;
+
+describe("resolveActions", () => {
+  it("WhatsApp numarası boşsa düğmesi yok, arama öne geçer", () => {
+    expect(resolveActions(sector, profile, null)).toEqual([
+      { kind: "call", label: "Ara", detail: "0532 123 45 67", href: "tel:+905321234567", isPrimary: true },
+    ]);
+  });
+  it("kişinin kendi mesajı sektörünkinin yerine geçer", () => {
+    const withWhatsapp = { ...profile, whatsapp: "+905321234567" };
+    expect(resolveActions(sector, withWhatsapp, null)[0]).toMatchObject({ kind: "whatsapp", isPrimary: true });
+    expect(resolveActions(sector, withWhatsapp, null)[0]!.href).toContain("text=Merhaba");
+    expect(resolveActions(sector, { ...withWhatsapp, whatsappMessage: "Selam" }, null)[0]!.href).toContain("text=Selam");
+  });
+});
+
+it("ofis bilgisi yalnızca boş alanları doldurur", () => {
+  const office = { name: "Çınar Ofis", phone: "+902163456789", address: null, mapsUrl: null, website: null };
+  expect(withOrganization(profile, office)).toMatchObject({ company: "Çınar Ofis", phone: "+905321234567" });
+  expect(withOrganization({ ...profile, phone: null, company: "Kendi" }, office)).toMatchObject({
+    company: "Kendi", phone: "+902163456789",
+  });
+});
