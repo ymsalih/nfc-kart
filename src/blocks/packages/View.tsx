@@ -7,19 +7,19 @@ import type { PackagesData } from "./schema";
 export function PackagesView({ data }: BlockViewProps<PackagesData>) {
   return (
     <BlockSection title="Paketler">
-      <ul className="grid gap-4 sm:grid-cols-2">
+      <ul className="divide-y divide-(--line) border-y border-(--line) text-(--ink)">
         {data.items.map((item, index) => (
-          <li key={index} className="rounded-(--radius) border border-(--line) p-5 text-(--ink)">
-            <h3 className="text-lg leading-snug font-semibold wrap-break-word">{item.name}</h3>
-            <p className="mt-1 flex flex-wrap items-baseline justify-between gap-x-4">
-              <span className="text-(--muted)">{item.duration}</span>
-              {item.price !== null && <span className="font-semibold tabular-nums">{formatPrice(item.price)}</span>}
-            </p>
-            {item.details && (
-              <ul className="mt-3 list-disc space-y-1 pl-5 marker:text-(--accent)">
-                {detailLines(item.details).map((line, lineIndex) => <li key={lineIndex}>{line}</li>)}
-              </ul>
-            )}
+          <li key={index} className="py-4.5">
+            <div className="flex items-baseline justify-between gap-4 text-lg leading-snug font-semibold">
+              <h3 className="min-w-0 wrap-break-word">
+                {item.name}
+                <span className="ml-2.5 text-sm font-normal whitespace-nowrap text-(--muted)">{item.duration}</span>
+              </h3>
+              {item.price !== null && <p className="shrink-0">{formatPrice(item.price)}</p>}
+            </div>
+            <ul className="mt-1 text-(--muted)">
+              {detailLines(item.details).map((line, lineIndex) => <li key={lineIndex}>{line}</li>)}
+            </ul>
           </li>
         ))}
       </ul>

@@ -466,3 +466,13 @@ Bu bölüm önceki bölümlerin önüne geçer.
 
 10. Eski IBAN saklanmaz. Kart sahibi IBAN'ını kaldırınca ya da değiştirince eski kayıt silinir, yönetici yalnızca sayfadaki IBAN'ı görür. Bölüm 5 ve 7.2'deki "kayıt silinemez" ve "eski kayıtlar pasif olarak saklanır" kuralları kalkar. Şifre sorma, 24 saat kilidi ve e-posta bildirimi aynen durur.
 11. Yönetici, silinmek isteyen kişiyi kalıcı olarak silebilir: profil, giriş hesabı, IBAN, numaralar ve okutmalar gider, kartları boşa çıkıp kapanır.
+
+**23.12.2026, işletme sahibinin "tasarım premium, sade ve anlaşılır olsun" kararı**
+
+12. Bölüm 8 ve 8.1'deki sahneler, dokular, sektöre özel düzenler ve sektöre özel fontlar kalkar. Kontrast, dokunma alanı, klavye odağı, hareket ve "kullanma" listesi aynen geçerlidir. Yeni tasarım:
+    - Sayfa, basılı kartın kendisi gibi açılır: üstte tek renkli kart (iş yeri, ad, unvan, düğmeler), altında beyaz zeminde içerik. 360 px genişlikte bütün düğmeler kaydırmadan görünür. Geniş ekranda kart solda sabit durur.
+    - Bütün sektörler ortak düzeni (`CardTemplate`) kullanır. Sektörü ayıran üç şey vardır: kartın rengi, kartın renginden biraz açık ya da koyu tek bir geometrik desen (`motif.tsx`) ve adın yazılışı (`nameStyle`: genişlik ve kalınlık). Avukatta desen yoktur.
+    - Tek yazı ailesi vardır: Mona Sans. Türkçe harfleri ve paylaşım görseli için türetilen dosyalar lisansı gereği "Kart Sans" adını taşır (`src/sectors/fonts/`).
+    - Palet tek renkten kurulur (`cardPalette`). Renk yalnızca kartta, asıl düğmede ve formun açık zemininde bulunur.
+    - Bir asıl düğme vardır, diğerleri altında küçük durur. Saat, adres, Google yorumu ve yetki belgesi tek satırdır (`isRow`), saatler dokununca açılır.
+    - Paylaşım görseli aynı kartın yatayıdır.

@@ -29,7 +29,7 @@ export function IbanReveal({ reveal }: { reveal: RevealIbans }) {
     return (
       <>
         {result && <p role="alert" className="mb-3 font-medium text-(--ink)">{result.message}</p>}
-        <button type="button" disabled={isPending} onClick={open} className={`${primaryButtonClass} w-full disabled:opacity-70 sm:w-auto`}>
+        <button type="button" disabled={isPending} onClick={open} className={`${secondaryButtonClass} w-full disabled:opacity-70`}>
           {isPending ? "Açılıyor…" : "IBAN'ı göster"}
         </button>
       </>
@@ -40,9 +40,9 @@ export function IbanReveal({ reveal }: { reveal: RevealIbans }) {
     <>
       <ul ref={listRef} tabIndex={-1} aria-label="Hesaplar" className="space-y-4 outline-none">
         {result.accounts.map(({ iban, holderName, bankName }) => (
-          <li key={iban} className="rounded-(--radius) border border-(--line) bg-(--surface) p-5 text-(--ink)">
+          <li key={iban} className="rounded-[1.25rem] bg-(--surface) p-5 text-(--ink)">
             <p className="text-lg leading-snug font-semibold wrap-break-word">{holderName}</p>
-            <p className="mt-1 text-lg leading-relaxed tabular-nums select-all">{formatIban(iban)}</p>
+            <p className="mt-1 text-lg leading-relaxed select-all">{formatIban(iban)}</p>
             {bankName && <p className="text-(--muted)">{bankName}</p>}
             <div className="mt-4 grid gap-2.5 sm:flex">
               <button type="button" className={primaryButtonClass} onClick={() => copy(iban, "IBAN")}>IBAN&apos;ı kopyala</button>

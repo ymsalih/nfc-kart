@@ -54,6 +54,8 @@ export interface BlockDefinition<T, Type extends string = string> {
   migrate?: (data: unknown, fromVersion: number) => unknown;
   /** Boş alanları ofis bilgisiyle doldurur. */
   inherit?: (data: T, organization: OrganizationContent) => T;
+  /** true: başlıklı bölüm değil, `InfoRow` ile çizilen tek satır. */
+  isRow?: boolean;
   /** Saf bileşen, veri çekmez: panel önizlemesinde de çalışır. */
   View: ComponentType<BlockViewProps<T>>;
 }

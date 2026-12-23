@@ -32,12 +32,12 @@
 
 :root {
   --background: #ffffff;
-  --foreground: #1a1d21;
-  --muted: #f1f3f5;
-  --muted-foreground: #59616b;
-  --border: #dde1e6;
-  --input: #8b939d;
-  --primary: #1f4f8f;
+  --foreground: #16181c;
+  --muted: #f2f3f5;
+  --muted-foreground: #5d6269;
+  --border: #e4e5e8;
+  --input: #878c94;
+  --primary: #16181c;
   --primary-foreground: #ffffff;
   --destructive: #b3261e;
   --focus: var(--primary);

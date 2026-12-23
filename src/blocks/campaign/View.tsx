@@ -7,9 +7,9 @@ export function CampaignView({ data }: BlockViewProps<CampaignData>) {
   const notice = (
     <section
       aria-label="Duyuru"
-      className="rounded-(--radius) border-l-4 border-(--accent) bg-(--surface) px-5 py-4 text-(--ink)"
+      className="rounded-[1.25rem] bg-(--surface) p-5 text-(--ink)"
     >
-      {data.title && <h2 className="font-display text-xl leading-snug">{data.title}</h2>}
+      {data.title && <h2 className="text-lg leading-snug font-semibold">{data.title}</h2>}
       {data.text && <p className="mt-1 leading-relaxed">{data.text}</p>}
       {end && (
         <p className="mt-2 text-sm text-(--muted)">

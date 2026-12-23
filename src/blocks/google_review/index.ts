@@ -13,5 +13,6 @@ export const googleReview = defineBlock({
   defaults: { url: null },
   isEmpty: (data) => !data.url,
   isAvailable: (context) => context.externalLinks,
+  isRow: true,
   View: GoogleReviewView,
 });

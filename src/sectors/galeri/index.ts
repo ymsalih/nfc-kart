@@ -1,15 +1,13 @@
 import type { SectorDefinition } from "../types";
-import { Background } from "./Background";
+import { Motif } from "./motif";
 import { defaultBlocks, demo } from "./defaults";
-import { share } from "./share";
-import { Template } from "./Template";
-import { palettes } from "./theme";
+import { nameStyle, palettes } from "./theme";
 
 export const galeri: SectorDefinition = {
   id: "galeri",
   label: "Oto galeri",
-  Template,
-  Background,
+  Motif,
+  nameStyle,
   palettes,
   allowedBlocks: [
     "campaign", "listing_links", "lead_form", "working_hours", "location", "about", "google_review", "social", "trade_license",
@@ -23,6 +21,5 @@ export const galeri: SectorDefinition = {
     noteLabel: "Nasıl bir araç arıyorsun? (isteğe bağlı)",
     submitLabel: "Numaramı bırak",
   },
-  share,
   demo,
 };

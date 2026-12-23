@@ -1,15 +1,13 @@
 import type { SectorDefinition } from "../types";
-import { Background } from "./Background";
+import { Motif } from "./motif";
 import { defaultBlocks, demo } from "./defaults";
-import { share } from "./share";
-import { Template } from "./Template";
-import { palettes } from "./theme";
+import { nameStyle, palettes } from "./theme";
 
 export const emlak: SectorDefinition = {
   id: "emlak",
   label: "Emlak",
-  Template,
-  Background,
+  Motif,
+  nameStyle,
   palettes,
   allowedBlocks: [
     "campaign", "listing_links", "lead_form", "about", "working_hours",
@@ -24,6 +22,5 @@ export const emlak: SectorDefinition = {
     noteLabel: "Nasıl bir yer arıyorsun? (isteğe bağlı)",
     submitLabel: "Numaramı bırak",
   },
-  share,
   demo,
 };

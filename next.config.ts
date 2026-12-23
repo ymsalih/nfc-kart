@@ -13,7 +13,7 @@ const nextConfig: NextConfig = {
     headers: securityHeaders({ isHttps: getSiteUrl().startsWith("https://"), isDev: process.env.NODE_ENV === "development" }),
   }],
   // Paylaşım görseli bu dosyaları çalışırken okur, sunucuya kopyalanmaları gerekir.
-  outputFileTracingIncludes: { "/**/opengraph-image*": ["./src/sectors/*/fonts/*.woff"] },
+  outputFileTracingIncludes: { "/**/opengraph-image*": ["./src/sectors/fonts/*.woff"] },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

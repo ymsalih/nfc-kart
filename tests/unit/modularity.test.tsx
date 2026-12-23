@@ -7,6 +7,7 @@ import { about } from "@/blocks/about";
 import { listingLinks } from "@/blocks/listing_links";
 import { blockRegistry, createBlockRegistry } from "@/blocks/registry";
 import { defineBlock } from "@/blocks/types";
+import { cardPalette } from "@/sectors/palette";
 import { SectorPage } from "@/sectors/SectorPage";
 import type { SectorDefinition } from "@/sectors/types";
 
@@ -28,7 +29,7 @@ it("her bloğun kendi klasöründe bir düzenleme formu vardır", () => {
 
 const registry = createBlockRegistry([about, listingLinks, fakeBlock]);
 
-const color = "#000000";
+const sade = cardPalette("sade", "Sade", "#000000");
 const fakeSector: SectorDefinition<"about" | "listing_links" | "fake_menu"> = {
   id: "lokanta",
   label: "Lokanta",
@@ -39,24 +40,15 @@ const fakeSector: SectorDefinition<"about" | "listing_links" | "fake_menu"> = {
       {footer}
     </main>
   ),
-  Background: () => null,
-  palettes: [
-    {
-      id: "sade",
-      label: "Sade",
-      variables: {
-        bg: "#abcdef", surface: color, ink: color, muted: color, accent: color, "accent-ink": color,
-        line: color, field: color, "field-ink": color, "field-line": color, radius: "0px",
-      },
-    },
-  ],
+  Motif: () => null,
+  nameStyle: { stretch: "100%", weight: 500, tracking: "0em", glyph: 0.6 },
+  palettes: [{ ...sade, variables: { ...sade.variables, bg: "#abcdef" } }],
   allowedBlocks: ["about", "listing_links", "fake_menu"],
   defaultBlocks: [{ type: "fake_menu" }],
   primaryAction: "call",
   whatsappMessage: "",
   policy: { externalLinks: false, brandFooter: false },
   blockOverrides: { about: ({ data }) => <blockquote>{data.text}</blockquote> },
-  share: { fonts: [], Image: () => <div /> },
   demo: {
     profile: { fullName: "Örnek Lokanta", title: null, company: null, phone: null, whatsapp: null, whatsappMessage: null, email: null },
     organization: null,

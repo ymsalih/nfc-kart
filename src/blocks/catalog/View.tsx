@@ -24,7 +24,7 @@ export function CatalogView({ data, context }: BlockViewProps<CatalogData>) {
         </>
       ) : list)}
       {data.catalogUrl && context.externalLinks && (
-        <a href={data.catalogUrl} {...externalLinkProps} className={`${secondaryButtonClass} mt-5`}>
+        <a href={data.catalogUrl} {...externalLinkProps} className={`${secondaryButtonClass} mt-5 w-full`}>
           Kataloğun tamamı
           <span className="font-normal">{displayHost(data.catalogUrl)}</span>
           <ArrowUpRight aria-hidden className="size-5" />
@@ -36,8 +36,8 @@ export function CatalogView({ data, context }: BlockViewProps<CatalogData>) {
 
 function ProductList({ items, canSelect }: { items: Item[]; canSelect: boolean }) {
   return groupByCategory(items).map(({ category, items: products }) => (
-    <div key={category} className="mb-7 last:mb-0">
-      {category && <h3 className="border-b-2 border-(--ink) pb-1.5 font-semibold">{category}</h3>}
+    <div key={category} className="mb-8 last:mb-0">
+      {category && <h3 className="border-b border-(--line) pb-1.5 text-sm text-(--muted)">{category}</h3>}
       <ul className="text-(--ink)">
         {products.map((item, index) => (
           <li key={index} className="relative border-b border-(--line)">
@@ -49,7 +49,7 @@ function ProductList({ items, canSelect }: { items: Item[]; canSelect: boolean }
               />
             )}
             {canSelect && (
-              <span aria-hidden className="pointer-events-none absolute top-3.5 left-2 grid size-5 place-items-center border-2 border-(--field-line) text-transparent peer-checked:border-(--accent) peer-checked:bg-(--accent) peer-checked:text-(--accent-ink)">
+              <span aria-hidden className="pointer-events-none absolute top-3.5 left-2 grid size-5 place-items-center rounded-md border-2 border-(--field-line) text-transparent peer-checked:border-(--accent) peer-checked:bg-(--accent) peer-checked:text-(--accent-ink)">
                 <Check className="size-4" strokeWidth={3} />
               </span>
             )}
@@ -64,12 +64,12 @@ function ProductList({ items, canSelect }: { items: Item[]; canSelect: boolean }
 /** Telefonda ad üstte, sayılar altında üç sütun. Geniş ekranda tek satır. Sütunlar bütün satırlarda hizalı. */
 function Product({ item, className }: { item: Item; className: string }) {
   return (
-    <div className={`grid min-h-12 grid-cols-[4.75rem_minmax(0,1fr)_auto] items-baseline gap-x-2 gap-y-1 py-3 md:grid-cols-[minmax(0,1fr)_7rem_8.5rem_8.5rem] ${className}`}>
-      <p className="col-span-3 leading-snug font-medium wrap-break-word md:col-span-1">{item.name}</p>
-      <p className="font-mono text-xs md:text-[0.8125rem]">{item.packSize !== null && `${count.format(item.packSize)}/koli`}</p>
-      <p className="font-mono text-xs wrap-break-word md:text-[0.8125rem]">{item.minOrder && `en az ${item.minOrder}`}</p>
-      <p className="text-right font-mono text-xs md:text-[0.8125rem] font-medium">
-        {item.price !== null && <>{formatPrice(item.price)}<span className="font-normal">/adet</span></>}
+    <div className={`grid min-h-12 grid-cols-[4.75rem_minmax(0,1fr)_auto] items-baseline gap-x-2 gap-y-1 py-3  ${className}`}>
+      <p className="col-span-3 leading-snug font-medium wrap-break-word ">{item.name}</p>
+      <p className="text-sm text-(--muted)">{item.packSize !== null && `${count.format(item.packSize)}/koli`}</p>
+      <p className="text-sm text-(--muted) wrap-break-word">{item.minOrder && `en az ${item.minOrder}`}</p>
+      <p className="text-right font-semibold text-(--ink)">
+        {item.price !== null && <>{formatPrice(item.price)}<span className="text-sm font-normal text-(--muted)">/adet</span></>}
       </p>
     </div>
   );

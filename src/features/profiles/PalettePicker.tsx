@@ -24,7 +24,7 @@ export function PalettePicker({ profileId, palettes, value }: { profileId: strin
               })}
             />
             <span aria-hidden className="flex overflow-hidden rounded-sm border">
-              {[option.variables.bg, option.variables.surface, option.variables.accent].map((color, index) => <span key={index} className="size-5" style={{ background: color }} />)}
+              {[option.variables.card, option.variables.accent].map((color, index) => <span key={index} className="size-5" style={{ background: color }} />)}
             </span>
             {option.label}
           </label>

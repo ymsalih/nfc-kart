@@ -39,13 +39,15 @@ Ezberden API yazma, kurulu sürümün dokümanına bak: `node_modules/next/dist/
 Bağımlılık yönü: `app → features → sectors → blocks → lib`. ESLint zorlar (`eslint.config.mjs`), `tests/unit/boundaries.test.ts` denetler.
 
 - `src/blocks/<blok>/`: `schema.ts`, `View.tsx`, `Editor.tsx`, `index.ts`
-- `src/sectors/<sektor>/`: `index.ts`, `Template.tsx`, `Background.tsx`, `theme.ts`, `defaults.ts`
+- `src/sectors/<sektor>/`: `index.ts`, `motif.tsx`, `theme.ts`, `defaults.ts`
 - `src/features/<ozellik>/`: `queries.ts`, `actions.ts`, `schema.ts`
 - `src/components/ui/`: shadcn bileşenleri. `src/config/`: marka ve site adresi, her katman okuyabilir.
 
 **Bloklar:** `View` saf bileşendir, veri çekmez. `Editor` yalnızca panelde, `src/blocks/editors.tsx` üzerinden dinamik import ile yüklenir; blok tanımına konmaz, yoksa herkese açık pakete girer. Veritabanından gelen veri `schema.safeParse` ile okunur; bozuksa blok atlanır, loglanır, sayfa çökmez. Verisi değil sayfası uygun olmayan blok (dış link yasak, IBAN yok) `isAvailable` ile atlanır. Herkese açık sayfa önbellekten gelir: "bugün" ve "şu an" tarayıcıda `src/blocks/use-now.ts` ile, Türkiye saatine göre (`src/lib/week.ts`) hesaplanır. Renk ve font yalnızca CSS değişkenlerinden.
 
-**Sektörler:** Bloğu farklı göstermek için `blockOverrides`. Ad, unvan ve adres kuralı için `checkProfile`. `needsApproval` olan sektör (avukat) `OPEN_SECTORS` ile açılana kadar yok sayılır; bayrağı kullanıcı söylemeden açma. Yeni Google fontu `tests/stubs/next-font-google.ts` dosyasına da eklenir. `sector`, `palette` ve blok `type` veritabanında enum değil metindir.
+**Sektörler:** Bloğu farklı göstermek için `blockOverrides`. Ad, unvan ve adres kuralı için `checkProfile`. `needsApproval` olan sektör (avukat) `OPEN_SECTORS` ile açılana kadar yok sayılır; bayrağı kullanıcı söylemeden açma. `sector`, `palette` ve blok `type` veritabanında enum değil metindir.
+
+**Tasarım (SPEC 12, madde 12):** Bütün sektörler `CardTemplate` düzenini ve tek yazı ailesini kullanır; sektörü rengi (`cardPalette`), deseni (`motif.tsx`) ve `nameStyle` ayırır. `nameStyle` için `src/sectors/fonts/` içinde hazır bir `kart-sans-*` dosyası gerekir. Tek satırlık bilgi bloğu `isRow` ve `InfoRow` ile yazılır.
 
 **Server action sırası:** oturumu kontrol et → Zod ile doğrula → kullanıcı yetkili istemciyle yaz. Gizli anahtar yalnızca şu yollarda kullanılır: herkese açık profil okuma, ziyaretçi işlemleri (numara, okutma, IBAN gösterme; hepsi `consume_rate_limit` ile sınırlı), şifresi doğrulanmış IBAN ekleme, bloktaki sakıncalı ifade işareti (`flagged_terms`) ve rolü sunucuda denetlenmiş yönetici işlemleri. Düzenleme ekranları ve işlemleri yönetim ile panelde ortaktır; profili `loadForEdit` açar, kart sahibine RLS altında yalnızca kendisininkini verir. Yönetici rolü `app_metadata.role`, asla `user_metadata`.
 

@@ -1,8 +1,0 @@
-/* ğ Ğ ş Ş İ için bütün latin-ext dosyası inmesin (ayrıntısı: emlak/fonts.css). */
-@font-face {
-  font-family: "Genel TR";
-  src: url("./fonts/bricolage-grotesque-turkish.woff2") format("woff2");
-  font-weight: 200 800;
-  font-display: swap;
-  unicode-range: U+011E-011F, U+0130, U+015E-015F;
-}

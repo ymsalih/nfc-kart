@@ -31,7 +31,7 @@ export default async function DemoPage({ params }: PageProps<"/demo/[sector]">) 
   if (!sector) notFound();
   return (
     <>
-      <p className="bg-white px-4 py-2 text-center font-sans text-sm text-neutral-800">
+      <p className="bg-white px-4 py-2 text-center text-sm text-neutral-800">
         Örnek sayfa. Kişi ve bilgiler kurgusaldır.
       </p>
       {/* Örnek duyuruların bitiş tarihi yoktur, o anki saate gerek kalmaz. */}

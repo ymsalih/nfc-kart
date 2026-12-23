@@ -5,6 +5,7 @@ import { LEAD_FORM_ID } from "@/blocks/lead_form/View";
 import { type BlockRegistry, blockRegistry } from "@/blocks/registry";
 import type { BlockContext, BlockViewProps } from "@/blocks/types";
 import { BrandFooter } from "./BrandFooter";
+import { CardTemplate } from "./CardTemplate";
 import { allowsExternalLinks, getPalette, resolveActions, resolveBlocks, withOrganization } from "./resolve";
 import type { ProfileInput, SectorDefinition } from "./types";
 
@@ -23,7 +24,7 @@ interface Props<Type extends string> extends ProfileInput {
 export function SectorPage<Type extends string>({
   sector, palette, profile, organization, blocks, leadAction, revealIbans, vcardHref, now, registry = blockRegistry,
 }: Props<Type>) {
-  const { Template } = sector;
+  const { Template = CardTemplate } = sector;
   const content = withOrganization(profile, organization);
   const externalLinks = allowsExternalLinks(sector);
   const context: BlockContext = {
@@ -53,8 +54,10 @@ export function SectorPage<Type extends string>({
         })}
         blocks={resolved.map(({ definition, data }) => {
           const View = overrides[definition.type] ?? definition.View;
-          return { type: definition.type, content: <View data={data} context={context} /> };
+          return { type: definition.type, isRow: definition.isRow, content: <View data={data} context={context} /> };
         })}
+        Motif={sector.Motif}
+        nameStyle={sector.nameStyle}
         footer={(sector.policy?.brandFooter ?? true) && <BrandFooter />}
       />
     </div>

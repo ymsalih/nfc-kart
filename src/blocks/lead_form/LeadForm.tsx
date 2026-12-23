@@ -5,12 +5,12 @@ import { primaryButtonClass } from "../ui";
 import { HONEYPOT_FIELD, type LeadAction } from "./state";
 
 const inputClass =
-  "mt-1.5 block w-full rounded-(--radius) border border-(--field-line) bg-(--field) px-4 py-3 text-base text-(--field-ink) placeholder:text-(--field-ink)/70";
+  "mt-1.5 block min-h-12 w-full field-sizing-content resize-none rounded-xl border border-(--field-line) bg-(--field) px-4 py-2.5 text-base text-(--field-ink) placeholder:text-(--field-ink)/70";
 
 function Field({ label, name, error, children }: { label: string; name: string; error?: string; children: ReactNode }) {
   return (
     <div>
-      <label htmlFor={`lead-${name}`} className="font-medium">{label}</label>
+      <label htmlFor={`lead-${name}`} className="text-sm font-medium">{label}</label>
       {children}
       {error && <p id={`lead-${name}-error`} className="mt-1.5 text-sm font-medium">{error}</p>}
     </div>
@@ -54,7 +54,7 @@ export function LeadForm({ action, noteLabel, submitLabel }: { action: LeadActio
         <input {...field("phone")} type="tel" inputMode="tel" autoComplete="tel" maxLength={25} placeholder="05xx xxx xx xx" required />
       </Field>
       <Field label={noteLabel} name="note" error={error?.fields?.note}>
-        <textarea {...field("note")} rows={3} maxLength={500} />
+        <textarea {...field("note")} rows={1} maxLength={500} />
       </Field>
       <div aria-hidden="true" className="absolute left-[-9999px]">
         <label>
@@ -66,7 +66,7 @@ export function LeadForm({ action, noteLabel, submitLabel }: { action: LeadActio
       <button type="submit" disabled={isPending} className={`${primaryButtonClass} w-full disabled:opacity-70`}>
         {isPending ? "Gönderiliyor…" : submitLabel}
       </button>
-      <p className="text-sm leading-relaxed">
+      <p className="text-sm leading-relaxed text-(--muted)">
         Bilgilerin yalnızca seni geri aramak için kaydedilir.{" "}
         {/* Yeni sekme: yazılan bilgiler kaybolmasın. */}
         <a href="/kvkk" target="_blank" className="inline-block py-1 underline underline-offset-4">

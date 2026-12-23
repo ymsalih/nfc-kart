@@ -1,10 +1,11 @@
-import type { ComponentType, ReactElement, ReactNode } from "react";
+import type { ComponentType, ReactNode } from "react";
 import type { BlockType } from "@/blocks/registry";
 import type { BlockViewProps, OrganizationContent } from "@/blocks/types";
 
-/** Blokların kullandığı değişkenler. `line`: ince ayraç, `field*`: form alanları. */
+/** Blokların kullandığı değişkenler. `line`: ince ayraç, `field*`: form alanları, `card*`: üstteki kart. */
 export const BASE_VARIABLES = [
   "bg", "surface", "ink", "muted", "accent", "accent-ink", "line", "field", "field-ink", "field-line", "radius",
+  "card", "card-ink", "card-muted", "card-motif", "card-line",
 ] as const;
 export type BaseVariable = (typeof BASE_VARIABLES)[number];
 
@@ -15,8 +16,19 @@ export interface Palette {
   variables: Record<BaseVariable, string> & Record<string, string>;
 }
 
-/** Sahnenin rengi: sayfada `var(--x)`, paylaşım görselinde paletin hex değeri. */
+/** Desenin rengi: sayfada `var(--x)`, paylaşım görselinde paletin hex değeri. */
 export type ColorOf = (variable: string) => string;
+
+/** Kartın üstündeki kabartma desen: 400 × 480 alana çizilen SVG içeriği. Rengi yalnızca `card-motif`. */
+export type MotifDrawing = (props: { color: ColorOf }) => ReactNode;
+
+/** Kişi adının yazılışı. `glyph`: bir harfin yazı boyutuna oranla en fazla genişliği, uzun ad taşmasın diye. */
+export interface NameStyle {
+  stretch: string;
+  weight: number;
+  tracking: string;
+  glyph: number;
+}
 
 export interface ProfileContent {
   fullName: string;
@@ -45,6 +57,8 @@ export interface ProfileInput {
 
 export interface TemplateBlock {
   type: string;
+  /** Başlıksız, tek satırlık bilgi: saat, adres gibi. Art arda gelenler tek liste olur. */
+  isRow?: boolean;
   content: ReactNode;
 }
 
@@ -53,6 +67,8 @@ export interface TemplateProps {
   actions: ProfileAction[];
   blocks: TemplateBlock[];
   footer: ReactNode;
+  Motif: MotifDrawing;
+  nameStyle: NameStyle;
 }
 
 export interface ProfileAction {
@@ -62,12 +78,6 @@ export interface ProfileAction {
   detail?: string;
   href: string;
   isPrimary: boolean;
-}
-
-export interface SharePreview {
-  /** `src/sectors/<sektor>/fonts/` altındaki woff dosyaları. */
-  fonts: { name: string; file: string; weight: 400 | 600 | 700 }[];
-  Image: (props: { profile: ProfileContent; color: ColorOf }) => ReactElement;
 }
 
 /** Sektörün profil bilgisine koyduğu kural için. Adres henüz yoksa `slug` verilmez. */
@@ -83,8 +93,8 @@ export interface SectorDefinition<Type extends string = BlockType> {
   label: string;
   /** true: OPEN_SECTORS bayrağıyla açılana kadar hiçbir yerde görünmez, sayfası da açılmaz. */
   needsApproval?: boolean;
-  Template: ComponentType<TemplateProps>;
-  Background: ComponentType<{ part: "scene" | "texture"; color?: ColorOf }>;
+  Motif: MotifDrawing;
+  nameStyle: NameStyle;
   /** İlki varsayılan. */
   palettes: [Palette, ...Palette[]];
   allowedBlocks: Type[];
@@ -104,7 +114,8 @@ export interface SectorDefinition<Type extends string = BlockType> {
   // Bloğun veri tipi burada bilinemez, bu yüzden `any` kaçınılmaz.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   blockOverrides?: Partial<Record<Type, ComponentType<BlockViewProps<any>>>>;
-  share: SharePreview;
+  /** Ortak düzen (`CardTemplate`) yetmiyorsa sektörün kendi düzeni. */
+  Template?: ComponentType<TemplateProps>;
   /** /demo/<sektor> için kurgusal veri. */
   demo: Omit<ProfileInput, "palette" | "blocks"> & { blocks: { type: Type; data: unknown }[] };
 }

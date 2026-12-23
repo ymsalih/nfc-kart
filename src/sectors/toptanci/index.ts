@@ -1,15 +1,13 @@
 import type { SectorDefinition } from "../types";
-import { Background } from "./Background";
+import { Motif } from "./motif";
 import { defaultBlocks, demo } from "./defaults";
-import { share } from "./share";
-import { Template } from "./Template";
-import { palettes } from "./theme";
+import { nameStyle, palettes } from "./theme";
 
 export const toptanci: SectorDefinition = {
   id: "toptanci",
   label: "Toptancı",
-  Template,
-  Background,
+  Motif,
+  nameStyle,
   palettes,
   allowedBlocks: [
     "campaign", "catalog", "lead_form", "working_hours", "location", "company_info", "iban", "about", "google_review", "social",
@@ -22,6 +20,5 @@ export const toptanci: SectorDefinition = {
     noteLabel: "Hangi ürünler? (isteğe bağlı)",
     submitLabel: "Numaramı bırak",
   },
-  share,
   demo,
 };

@@ -13,5 +13,6 @@ export const workingHours = defineBlock({
   schema: workingHoursSchema,
   defaults: { days: { mon: null, tue: null, wed: null, thu: null, fri: null, sat: null, sun: null } },
   isEmpty: (data) => DAYS.every((day) => data.days[day] === null),
+  isRow: true,
   View: WorkingHoursView,
 });

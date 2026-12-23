@@ -74,18 +74,16 @@ for (const sector of ["emlak", "galeri", "avukat", "guzellik", "berber", "spor-s
   });
 });
 
-test("ders programı Türkiye saatine göre bugünle açılır, telefonda başka güne geçilir", async ({ page, isMobile }) => {
+test("ders programı Türkiye saatine göre bugünle açılır, başka güne geçilir", async ({ page }) => {
   // İngiltere'de salı 22:30, Türkiye'de çarşamba 01:30
   await page.clock.setFixedTime(new Date("2026-12-22T22:30:00Z"));
   await page.goto("/demo/spor-salonu");
   const day = (name: string) => page.getByRole("region", { name, exact: true });
   await expect(day("Çarşamba").getByRole("heading", { name: "Çarşamba bugün" })).toBeVisible();
   await expect(day("Çarşamba").getByText("Sabah yogası")).toBeVisible();
-  if (isMobile) {
-    await expect(day("Salı")).toBeHidden();
-    await page.getByRole("button", { name: "Salı" }).click();
-    await expect(day("Çarşamba")).toBeHidden();
-  }
+  await expect(day("Salı")).toBeHidden();
+  await page.getByRole("button", { name: "Salı" }).click();
+  await expect(day("Çarşamba")).toBeHidden();
   await expect(day("Salı").getByText("Pilates")).toBeVisible();
 });
 
@@ -184,4 +182,12 @@ test("aynı ziyaretçi saatte en fazla 5 numara bırakır", async ({ page, db, c
   await expect(page.getByText("Çok sayıda deneme yapıldı.")).toBeVisible();
   const { rows } = await db.query("select count(*)::int as count from leads where profile_id = $1", [id]);
   expect(rows[0].count).toBe(5);
+});
+
+test("çalışma saatleri tek satırdır, dokununca bütün hafta açılır", async ({ page }) => {
+  await page.goto("/demo/berber");
+  await expect(page.getByText(/^Şu an (açık|kapalı)/)).toBeVisible();
+  await expect(page.getByText("Pazartesi")).toBeHidden();
+  await page.getByText("Çalışma saatleri").click();
+  await expect(page.getByText("Pazartesi")).toBeVisible();
 });

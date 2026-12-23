@@ -16,5 +16,6 @@ export const location = defineBlock({
     data.address || data.mapsUrl
       ? data
       : { address: organization.address ?? "", mapsUrl: organization.mapsUrl },
+  isRow: true,
   View: LocationView,
 });

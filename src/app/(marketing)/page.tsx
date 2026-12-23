@@ -3,6 +3,7 @@ import Link from "next/link";
 import { brand } from "@/config/brand";
 import { whatsappUrl } from "@/lib/phone";
 import { getSector, sectorIds } from "@/sectors/registry";
+import { PhonePreview } from "./PhonePreview";
 import { SectorCard, Waves } from "./SectorCard";
 import { SiteFooter } from "./SiteFooter";
 
@@ -28,103 +29,88 @@ const QUESTIONS = [
   ["Kartım kaç kez okutuldu, görebilir miyim?", "Evet. Panelinizde haftalık ve aylık okutma sayısı var. Kimin okuttuğu görünmez."],
 ];
 
-const heading = "text-3xl leading-tight font-extrabold tracking-[-0.02em] text-balance sm:text-4xl";
+const container = "mx-auto max-w-[70rem] px-5 sm:px-8";
+const heading = "text-[1.75rem] leading-tight font-semibold tracking-[-0.025em] text-balance sm:text-[2.5rem]";
+const button = "inline-flex min-h-14 items-center justify-center rounded-[14px] bg-[#16181c] px-7 text-lg font-semibold text-white";
 
 export default function HomePage() {
+  const showcase = getSector(sectorIds[0]!)!;
   return (
     <>
-      <div className="bg-[#ffc42e]">
-        <header className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3 sm:px-8">
-          <p className="flex items-center gap-2 text-lg font-bold"><Waves className="size-6" />{brand.name}</p>
-          <Link href="/giris" className="flex min-h-11 items-center font-semibold underline underline-offset-4">Giriş yap</Link>
+      <div className="overflow-hidden bg-[#eff0f2]">
+        <header className={`${container} flex items-center justify-between gap-4 pt-4`}>
+          <p className="flex items-center gap-2 text-lg font-semibold"><Waves className="size-6" />{brand.name}</p>
+          <Link href="/giris" className="flex min-h-11 items-center font-medium">Giriş yap</Link>
         </header>
-        <div className="mx-auto max-w-6xl px-5 pt-8 pb-10 sm:px-8 sm:pt-16 sm:pb-16">
-          <h1 className="text-[clamp(2.5rem,8.2vw,5.75rem)] leading-[0.98] font-black tracking-[-0.035em] text-balance">{HEADLINE}</h1>
-          <p className="mt-5 max-w-xl text-lg leading-relaxed sm:mt-7 sm:text-xl">{SUMMARY}</p>
+        <div className={`${container} grid items-center gap-14 pt-12 lg:h-[42rem] lg:grid-cols-[minmax(0,1fr)_36rem] lg:gap-6 lg:pt-0`}>
+          <div className="lg:pb-16">
+            <h1 className="text-[clamp(2.5rem,11vw,4rem)] leading-[1.02] font-semibold tracking-[-0.04em] text-balance">{HEADLINE}</h1>
+            <p className="mt-5 max-w-md text-lg leading-relaxed text-pretty text-[#4c5158] sm:text-xl sm:leading-relaxed">{SUMMARY}</p>
+            <a href="#ornekler" className={`${button} mt-8`}>Örnek sayfaları görün</a>
+          </div>
+          {/* Dar ekranda kart telefonun üst kenarına, geniş ekranda arkasına yaklaşır. İkisinde de gerçek okutma yeridir. */}
+          <div className="relative mx-auto h-[35rem] w-full max-w-[21rem] sm:h-[34rem] sm:max-w-[36rem] lg:h-full">
+            <PhonePreview sector={showcase} className="absolute top-44 right-0 sm:top-0 sm:z-10 lg:top-14" />
+            <div inert aria-hidden="true" className="absolute top-3 left-0 w-68 -rotate-6 rounded-[4.5%/7.2%] shadow-[0_20px_40px_-12px_rgb(20_24_32/0.45)] sm:top-60 sm:left-2 sm:w-72">
+              <SectorCard sector={showcase} />
+            </div>
+          </div>
         </div>
       </div>
 
       <main>
-        <section aria-labelledby="ornekler" className="bg-[linear-gradient(#ffc42e_7rem,transparent_7rem)] sm:bg-[linear-gradient(#ffc42e_9rem,transparent_9rem)]">
-          <div className="mx-auto max-w-6xl px-5 pb-16 sm:px-8 sm:pb-24">
-            <h2 id="ornekler" className="pb-4 text-xl font-bold sm:text-2xl">Mesleğinizi seçin, örnek sayfayı görün</h2>
-            <ul className="grid grid-cols-2 gap-x-4 gap-y-4 sm:gap-x-6 sm:gap-y-6 md:grid-cols-3 lg:grid-cols-4">
-              {sectorIds.map((id) => <li key={id}><SectorCard sector={getSector(id)!} /></li>)}
-              <li className="max-w-xs text-base leading-relaxed text-pretty text-[#4d4839] sm:pt-2 sm:text-lg">
-                Mesleğiniz burada yok mu? Genel sayfa her işe uyar.
-              </li>
-            </ul>
-          </div>
+        <section aria-labelledby="ornekler" className={`${container} py-20 sm:py-28`}>
+          <h2 id="ornekler" className={`${heading} scroll-mt-8`}>Mesleğinizi seçin, örnek sayfayı görün</h2>
+          <ul className="mt-8 grid grid-cols-2 gap-x-3 gap-y-6 sm:mt-12 sm:gap-x-6 sm:gap-y-9 lg:grid-cols-4">
+            {sectorIds.map((id) => {
+              const sector = getSector(id)!;
+              return (
+                <li key={id}>
+                  <Link href={`/demo/${id}`} className="block rounded-xl font-medium sm:text-lg">
+                    <SectorCard sector={sector} />
+                    <span className="flex min-h-11 items-center pt-1">{sector.label}</span>
+                  </Link>
+                </li>
+              );
+            })}
+            <li className="text-pretty text-[#4c5158] sm:text-lg">Mesleğiniz burada yok mu? Genel sayfa her işe uyar.</li>
+          </ul>
         </section>
 
-        <section className="border-t border-[#16130a]/15">
-          <div className="mx-auto grid max-w-6xl gap-8 px-5 py-16 sm:px-8 sm:py-24 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-16">
+        <section className="bg-[#eff0f2]">
+          <div className={`${container} py-20 sm:py-28`}>
             <h2 className={heading}>Kart bir kez basılır, sayfa hep güncel kalır</h2>
-            <ol className="divide-y divide-[#16130a]/15 border-y border-[#16130a]/15">
+            <ol className="mt-10 grid gap-9 sm:mt-14 md:grid-cols-3 md:gap-10">
               {STEPS.map(([title, text], index) => (
-                <li key={title} className="grid grid-cols-[2.5rem_minmax(0,1fr)] py-5 sm:grid-cols-[4rem_minmax(0,1fr)] sm:py-7">
-                  <span aria-hidden="true" className="text-2xl leading-tight font-black tabular-nums sm:text-3xl">{index + 1}</span>
-                  <div>
-                    <h3 className="text-xl leading-snug font-bold sm:text-2xl">{title}</h3>
-                    <p className="mt-1.5 max-w-prose text-lg leading-relaxed text-[#4d4839]">{text}</p>
-                  </div>
+                <li key={title}>
+                  <p aria-hidden="true" className="text-lg font-medium text-[#5d6269]">{index + 1}</p>
+                  <h3 className="mt-2 text-xl leading-snug font-semibold tracking-[-0.01em]">{title}</h3>
+                  <p className="mt-2 max-w-sm leading-relaxed text-pretty text-[#4c5158]">{text}</p>
                 </li>
               ))}
             </ol>
           </div>
         </section>
 
-        <section className="bg-[#16130a] text-white [--focus:#ffc42e]">
-          <div className="mx-auto grid max-w-6xl gap-10 px-5 py-16 sm:px-8 sm:py-24 md:grid-cols-2 md:gap-16">
-            <div>
-              <h2 className={heading}>Kartı okutan kişi</h2>
-              <ul className="mt-6 space-y-3 text-lg leading-relaxed text-[#ddd8ca]">
-                <li>Sizi rehberine kaydeder, numaranızı elle yazmaz.</li>
-                <li>Arar ya da WhatsApp&apos;tan yazar.</li>
-                <li>Fiyat listenizi, ürünlerinizi ya da portföyünüzü görür.</li>
-                <li>Müsait değilseniz numarasını bırakır.</li>
-              </ul>
-            </div>
-            <div>
-              <h2 className={heading}>Siz</h2>
-              <ul className="mt-6 space-y-3 text-lg leading-relaxed text-[#ddd8ca]">
-                <li>Sayfanızı telefonunuzdan düzenlersiniz.</li>
-                <li>Bırakılan numaraları panelinizde görürsünüz.</li>
-                <li>Kartınızın kaç kez okutulduğunu izlersiniz.</li>
-                <li>Çalışanlarınız için ayrı kartlar alır, ofis bilgisini ortak kullanırsınız.</li>
-              </ul>
-            </div>
-          </div>
-        </section>
-
-        <section>
-          <div className="mx-auto max-w-3xl px-5 py-16 sm:px-8 sm:py-24">
-            <h2 className={heading}>Sık sorulanlar</h2>
-            <div className="mt-6 divide-y divide-[#16130a]/15 border-y border-[#16130a]/15">
-              {QUESTIONS.map(([question, answer]) => (
-                <details key={question} className="group">
-                  <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 text-lg font-semibold [&::-webkit-details-marker]:hidden">
-                    {question}
-                    <span aria-hidden="true" className="text-2xl leading-none font-normal group-open:rotate-45">+</span>
-                  </summary>
-                  <p className="max-w-prose pb-5 text-lg leading-relaxed text-[#4d4839]">{answer}</p>
-                </details>
-              ))}
-            </div>
+        <section className={`${container} grid gap-8 py-20 sm:py-28 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]`}>
+          <h2 className={heading}>Sık sorulanlar</h2>
+          <div className="divide-y divide-[#e4e5e8] border-y border-[#e4e5e8]">
+            {QUESTIONS.map(([question, answer]) => (
+              <details key={question} className="group">
+                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 text-lg leading-snug font-medium [&::-webkit-details-marker]:hidden">
+                  {question}
+                  <span aria-hidden="true" className="text-2xl leading-none font-normal text-[#5d6269] group-open:rotate-45">+</span>
+                </summary>
+                <p className="max-w-prose pb-5 leading-relaxed text-[#4c5158]">{answer}</p>
+              </details>
+            ))}
           </div>
         </section>
 
         {brand.whatsapp && (
-          <section className="bg-[#ffc42e]">
-            <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6 px-5 py-12 sm:px-8 sm:py-16">
-              <h2 className={heading}>Kart almak için bize yazın</h2>
-              <a
-                href={whatsappUrl(brand.whatsapp, "Merhaba, NFC kart hakkında bilgi almak istiyorum.")}
-                className="flex min-h-14 items-center rounded-[0.6rem] bg-[#16130a] px-7 text-lg font-bold text-white"
-              >
-                WhatsApp&apos;tan yazın
-              </a>
-            </div>
+          <section className={`${container} pb-20 sm:pb-28`}>
+            <h2 className={heading}>Kart almak için bize yazın</h2>
+            <a href={whatsappUrl(brand.whatsapp, "Merhaba, NFC kart hakkında bilgi almak istiyorum.")} className={`${button} mt-6`}>WhatsApp&apos;tan yazın</a>
           </section>
         )}
       </main>

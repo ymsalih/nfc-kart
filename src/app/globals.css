@@ -7,12 +7,8 @@
 @source not "../blocks/**/Editor.tsx";
 @source not "../blocks/editor.tsx";
 
-@utility font-display {
-  font-family: var(--font-display), serif;
-}
-
-@utility font-body {
-  font-family: var(--font-body), sans-serif;
+@utility font-kart {
+  font-family: "Kart Sans TR", var(--font-mona), sans-serif;
 }
 
 @layer base {

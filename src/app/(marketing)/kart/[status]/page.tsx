@@ -47,12 +47,12 @@ export default async function CardNoticePage({ params }: PageProps<"/kart/[statu
   const { title, text, hasContact } = await loadNotice(params);
   return (
     <main className="mx-auto grid min-h-dvh max-w-md place-content-center gap-3 p-6">
-      <h1 className="text-3xl leading-tight font-semibold text-balance">{title}</h1>
-      <p className="text-lg leading-relaxed text-neutral-700">{text}</p>
+      <h1 className="text-3xl leading-tight font-semibold tracking-[-0.025em] text-balance">{title}</h1>
+      <p className="text-lg leading-relaxed text-[#4c5158]">{text}</p>
       {hasContact && brand.whatsapp && (
         <a
           href={whatsappUrl(brand.whatsapp, "Merhaba, kartımla ilgili yazıyorum.")}
-          className="mt-3 inline-flex min-h-12 items-center justify-center rounded bg-neutral-900 px-5 py-3 font-semibold text-white"
+          className="mt-3 inline-flex min-h-12 items-center justify-center rounded-[14px] bg-[#16181c] px-5 py-3 font-semibold text-white"
         >
           WhatsApp&apos;tan yaz
         </a>

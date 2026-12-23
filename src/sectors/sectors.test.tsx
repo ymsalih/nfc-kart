@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { blockRegistry } from "@/blocks/registry";
@@ -6,6 +7,7 @@ import { avukat } from "./avukat";
 import { allSectors, getSector, sectorIds, selectOpen } from "./registry";
 import { resolveActions, resolveBlocks, withOrganization } from "./resolve";
 import { SectorPage } from "./SectorPage";
+import { shareFontFiles } from "./share-fonts";
 import type { ProfileContent } from "./types";
 
 describe.each(allSectors)("sektör: $id", (sector) => {
@@ -13,11 +15,9 @@ describe.each(allSectors)("sektör: $id", (sector) => {
     const pairs = [
       ["ink", "bg"], ["ink", "surface"], ["muted", "bg"], ["muted", "surface"],
       ["accent-ink", "accent"], ["field-ink", "field"], ["accent", "bg"],
-      // Doku çizgisinin üstüne denk gelen yazı da okunmalı.
-      ...(v.texture ? [["ink", "texture"], ["muted", "texture"]] : []),
-      ...(v.board ? [["board-ink", "board"]] : []),
-      ...(v.hero ? [["hero-ink", "hero"]] : []),
-      ...(v.brass ? [["brass", "hero"]] : []),
+      ["card-ink", "card"], ["card-muted", "card"], ["card", "card-ink"],
+      // Desenin üstüne denk gelen yazı da okunmalı.
+      ["card-ink", "card-motif"], ["card-muted", "card-motif"],
     ] as [string, string][];
     for (const [text, background] of pairs) {
       expect(contrastRatio(v[text]!, v[background]!), `${text} / ${background}`).toBeGreaterThanOrEqual(4.5);
@@ -31,13 +31,14 @@ describe.each(allSectors)("sektör: $id", (sector) => {
     expect(new Set(names).size).toBe(1);
   });
 
-  it("arka plan 12 KB'ı geçmez ve ekran okuyucudan gizlidir", () => {
-    const { Background } = sector;
-    const [scene, texture] = (["scene", "texture"] as const).map((part) => renderToStaticMarkup(<Background part={part} />));
-    expect(scene!.length + texture!.length).toBeLessThanOrEqual(12 * 1024);
-    expect(scene).toMatch(/^<svg[^>]*aria-hidden="true"/);
-    // Dokusu olmayan sektör vardır (SPEC, bölüm 8.1: genel).
-    if (texture) expect(texture).toMatch(/^<svg[^>]*aria-hidden="true"/);
+  it("desen 12 KB'ı geçmez, rengini yalnızca paletten alır", () => {
+    const svg = renderToStaticMarkup(<svg>{sector.Motif({ color: () => "RENK" })}</svg>);
+    expect(svg.length).toBeLessThanOrEqual(12 * 1024);
+    expect([...svg.matchAll(/(?:fill|stroke)="([^"]+)"/g)].map((match) => match[1]).filter((value) => value !== "none" && value !== "RENK")).toEqual([]);
+  });
+
+  it("paylaşım görselinin yazı tipi dosyaları hazır", () => {
+    for (const { file } of shareFontFiles(sector.nameStyle)) expect(existsSync(`src/sectors/fonts/${file}`), file).toBe(true);
   });
 
   it("varsayılan, zorunlu ve örnek bloklar izinli ve geçerli", () => {

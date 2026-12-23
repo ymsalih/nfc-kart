@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { brand } from "@/config/brand";
 import { getSiteUrl } from "@/config/site-url";
+import { fontClass } from "@/sectors/font";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -9,11 +10,10 @@ export const metadata: Metadata = {
   description: brand.description,
 };
 
-// Font burada yüklenmez: her sektör yalnızca kendi fontunu yükler (SPEC, bölüm 8).
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="tr">
-      <body>{children}</body>
+      <body className={fontClass}>{children}</body>
     </html>
   );
 }

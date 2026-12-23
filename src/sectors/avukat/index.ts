@@ -1,18 +1,16 @@
 import type { SectorDefinition } from "../types";
-import { Background } from "./Background";
+import { Motif } from "./motif";
 import { defaultBlocks, demo } from "./defaults";
 import { checkProfile } from "./rules";
-import { share } from "./share";
-import { Template } from "./Template";
-import { palettes } from "./theme";
+import { nameStyle, palettes } from "./theme";
 
 /** İçeriğini TBB Reklam Yasağı Yönetmeliği sınırlar. Baro görüşü alınana kadar kapalıdır. */
 export const avukat: SectorDefinition = {
   id: "avukat",
   label: "Avukat",
   needsApproval: true,
-  Template,
-  Background,
+  Motif,
+  nameStyle,
   palettes,
   allowedBlocks: ["lawyer_info", "location"],
   defaultBlocks,
@@ -22,6 +20,5 @@ export const avukat: SectorDefinition = {
   whatsappMessage: "",
   policy: { externalLinks: false, brandFooter: false },
   checkProfile,
-  share,
   demo,
 };
