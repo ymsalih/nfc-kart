@@ -1,6 +1,6 @@
 // Ücretsiz Supabase projesi 7 gün hareketsiz kalınca durdurulur. Bu betik veritabanına
 // birkaç küçük okuma isteği atar, hiçbir veriyi değiştirmez ve yazdırmaz: `pnpm db:ping`
-import { existsSync } from "node:fs";
+import { appendFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 // Zamanlayıcı betiği başka klasörden de çalıştırabilir, yol dosyanın yerine göre bulunur.
@@ -9,6 +9,15 @@ if (existsSync(envFile)) process.loadEnvFile(envFile);
 
 const { NEXT_PUBLIC_SUPABASE_URL: url, SUPABASE_SECRET_KEY: key } = process.env;
 const REQUESTS = 5;
+
+// Zamanlayıcı görünmez çalıştığı için --log ile sonuç keep-alive.log dosyasına da yazılır.
+function report(message) {
+  const line = `${new Date().toISOString()} ${message}`;
+  console.log(line);
+  if (process.argv.includes("--log")) {
+    appendFileSync(fileURLToPath(new URL("../keep-alive.log", import.meta.url)), `${line}\n`);
+  }
+}
 
 async function ping() {
   if (!url || !key) throw new Error(".env.local içinde Supabase adresi veya gizli anahtar boş.");
@@ -24,8 +33,8 @@ async function ping() {
 
 try {
   await ping();
-  console.log(`${new Date().toISOString()} veritabanı uyanık (${REQUESTS} istek)`);
+  report(`veritabanı uyanık (${REQUESTS} istek)`);
 } catch (error) {
-  console.error(`${new Date().toISOString()} HATA: ${error instanceof Error ? error.message : error}`);
+  report(`HATA: ${error instanceof Error ? error.message : error}`);
   process.exitCode = 1;
 }

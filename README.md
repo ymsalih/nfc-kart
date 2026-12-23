@@ -18,9 +18,8 @@ pnpm dev
 
 `.env.local` içindeki Supabase değerlerini deneme projesinden doldurun. Yeni bir deneme projesinde bir kez:
 
-1. `pnpm exec supabase login`, ardından `pnpm exec supabase link` ile projeyi seçin.
-2. `pnpm db:push` ile tabloları gönderin.
-3. SQL Editor'de `comment on schema private is 'deneme';` çalıştırın. Testler veri sildiği için yalnızca bu işareti taşıyan veritabanında çalışır. **Canlı veritabanına bu işareti koymayın.**
+1. `pnpm db:push` ile tabloları gönderin.
+2. SQL Editor'de `comment on schema private is 'deneme';` çalıştırın. Testler veri sildiği için yalnızca bu işareti taşıyan veritabanında çalışır. **Canlı veritabanına bu işareti koymayın.**
 
 ## Komutlar
 
@@ -34,5 +33,5 @@ pnpm dev
 | `pnpm test:e2e` | Uçtan uca testler (Playwright, üretim derlemesiyle) |
 | `pnpm build` | Üretim derlemesi |
 | `pnpm db:ping` | Ücretsiz deneme projesi durdurulmasın diye veritabanına küçük istekler atar |
-| `pnpm db:push` | Yeni migration'ları bağlı (link) projeye gönderir |
+| `pnpm db:push` | Yeni migration'ları `.env.local` içindeki veritabanına gönderir |
 | `pnpm db:types` | Şemadan TypeScript tiplerini üretir |
