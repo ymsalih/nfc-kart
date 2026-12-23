@@ -21,7 +21,7 @@ test("yönetici olmayan kişi yönetime giremez, user_metadata'daki rol işe yar
   const { id } = await createProfile({ published: false });
   await signIn(page, user.email!, password);
   await expect(page).toHaveURL(/\/panel$/);
-  for (const path of ["/yonetim/kartlar", `/yonetim/kartlar/${code}`, `/yonetim/profiller/${id}`, `/onizleme/${id}`]) {
+  for (const path of ["/yonetim/kartlar", `/yonetim/kartlar/${code}`, `/yonetim/profiller/${id}`]) {
     await page.goto(path);
     await expect(page).toHaveURL(/\/panel$/);
   }

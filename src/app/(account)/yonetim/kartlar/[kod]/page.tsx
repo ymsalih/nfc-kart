@@ -9,7 +9,8 @@ import { assignCard, detachCard, saveCardNote, setCardEnabled } from "@/features
 import { CARD_STATUS_LABELS, getCard, isCardStatus } from "@/features/cards/queries";
 import { listProfileOptions } from "@/features/profiles/admin-queries";
 import { cardLinks } from "@/lib/card-code";
-import { PageTitle, Section, SiteAddressWarning, TextLink } from "../../ui";
+import { PageTitle, Section, TextLink } from "../../../ui";
+import { SiteAddressWarning } from "../../ui";
 
 export const metadata: Metadata = { title: "Kart" };
 

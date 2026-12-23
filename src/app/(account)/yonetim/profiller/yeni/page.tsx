@@ -4,7 +4,7 @@ import { OrganizationField } from "@/features/organizations/OrganizationField";
 import { listOrganizations } from "@/features/organizations/queries";
 import { createProfile } from "@/features/profiles/actions";
 import { SectorField } from "@/features/profiles/SectorField";
-import { PageTitle } from "../../ui";
+import { PageTitle } from "../../../ui";
 
 export const metadata: Metadata = { title: "Yeni profil" };
 

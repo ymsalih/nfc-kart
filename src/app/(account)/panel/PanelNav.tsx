@@ -1,0 +1,33 @@
+"use client";
+
+import { ChartNoAxesColumn, LayoutList, Palette, PhoneIncoming, UserRound } from "lucide-react";
+import Link from "next/link";
+import { useSelectedLayoutSegment } from "next/navigation";
+
+const ITEMS = [
+  { href: "/panel", label: "Özet", icon: ChartNoAxesColumn },
+  { href: "/panel/bilgilerim", label: "Bilgilerim", icon: UserRound },
+  { href: "/panel/sayfam", label: "Sayfam", icon: LayoutList },
+  { href: "/panel/gorunum", label: "Görünüm", icon: Palette },
+  { href: "/panel/numaralar", label: "Numaralar", icon: PhoneIncoming },
+] as const;
+
+/** Telefonda başparmağın altında, geniş ekranda başlıkta. */
+export function PanelNav({ hasLeadForm }: { hasLeadForm: boolean }) {
+  const segment = useSelectedLayoutSegment();
+  return (
+    <nav aria-label="Panel" className="fixed inset-x-0 bottom-0 z-20 flex border-t bg-background sm:static sm:-ml-3 sm:border-0">
+      {ITEMS.filter((item) => hasLeadForm || item.label !== "Numaralar").map(({ href, label, icon: Icon }) => (
+        <Link
+          key={href}
+          href={href}
+          aria-current={(segment ? `/panel/${segment}` : "/panel") === href ? "page" : undefined}
+          className="-mt-px flex min-w-0 flex-1 flex-col items-center gap-1 border-t-2 border-transparent py-2 text-xs text-muted-foreground hover:text-foreground aria-[current=page]:border-primary aria-[current=page]:font-medium aria-[current=page]:text-foreground sm:mt-0 sm:flex-none sm:border-t-0 sm:border-b-2 sm:px-3 sm:py-3.5 sm:text-base"
+        >
+          <Icon aria-hidden className="size-5 sm:hidden" />
+          {label}
+        </Link>
+      ))}
+    </nav>
+  );
+}

@@ -1,8 +1,10 @@
 import "server-only";
+import { redirect } from "next/navigation";
 import { cache } from "react";
 import { readBlockData } from "@/blocks/read";
 import { blockRegistry } from "@/blocks/registry";
-import { requireAdmin } from "@/lib/auth";
+import { homePath, isAdmin, requireUser } from "@/lib/auth";
+import { createSessionClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { getSector } from "@/sectors/registry";
 import { resolveBlocks } from "@/sectors/resolve";
@@ -18,23 +20,40 @@ export interface EditableBlock {
   flaggedTerms: string[];
 }
 
-/** Düzenleme ekranlarının ve işlemlerinin ortak girişi: yetkiyi denetler, taslak dahil profili okur. */
+/**
+ * Düzenleme ekranlarının ve işlemlerinin ortak girişi: yetkiyi denetler, taslak dahil profili okur.
+ * Yönetici her profili gizli anahtarla, kart sahibi yalnızca kendisininkini RLS altında açar.
+ */
 export const loadForEdit = cache(async (id: string) => {
-  await requireAdmin();
+  const user = await requireUser();
   if (!/^[\da-f-]{36}$/i.test(id)) return null;
-  const client = createServiceClient();
+  return isAdmin(user) ? read(createServiceClient(), { id }) : read(await createSessionClient(), { id, owner_id: user.id });
+});
+export type EditableProfile = NonNullable<Awaited<ReturnType<typeof loadForEdit>>>;
+
+/** Panelin kendi profili. null: hesaba bağlı profil yok. */
+export const loadOwn = cache(async () => {
+  const user = await requireUser();
+  if (isAdmin(user)) redirect(homePath(user));
+  return read(await createSessionClient(), { owner_id: user.id });
+});
+
+/** Panelin alt sayfaları: bağlı profil yoksa açıklaması /panel'dedir. */
+export const requireOwn = async (): Promise<EditableProfile> => (await loadOwn()) ?? redirect("/panel");
+
+type Client = ReturnType<typeof createServiceClient>;
+
+async function read(client: Client, filter: { id?: string; owner_id?: string }) {
   const { data: row, error } = await client
     .from("profiles")
     .select(
       `id, owner_id, organization_id, sector, slug, palette, full_name, title, company, phone, whatsapp,
        whatsapp_message, email, is_published,
        organizations (id, name, phone, address, maps_url, website),
-       profile_blocks (type, data, schema_version, is_visible, position, flagged_terms),
-       cards (id, code, status, written_at)`,
+       profile_blocks (type, data, schema_version, is_visible, position, flagged_terms)`,
     )
-    .eq("id", id)
+    .match(filter)
     .order("position", { referencedTable: "profile_blocks" })
-    .order("created_at", { referencedTable: "cards" })
     .maybeSingle();
   if (error) throw new Error(`Profil okunamadı: ${error.message}`);
   if (!row) return null;
@@ -49,8 +68,7 @@ export const loadForEdit = cache(async (id: string) => {
     website: row.organizations.website,
   };
   return { client, row, sector, organization, blocks: editableBlocks(sector, row.profile_blocks) };
-});
-export type EditableProfile = NonNullable<Awaited<ReturnType<typeof loadForEdit>>>;
+}
 
 interface BlockRow {
   type: string;

@@ -78,6 +78,13 @@ function removesRequired(profile: EditableProfile, blocks: EditableBlock[]): Act
   return missing.length ? failure(`Bu bölüm yayındaki sayfada zorunlu: ${missing.join(", ")}.`) : null;
 }
 
+/** Yöneticinin göreceği işaret. Kart sahibi bu sütunu yazamaz, bu yüzden gizli anahtar kullanılır. */
+async function flagBlock(profile: EditableProfile, type: string, terms: string[]) {
+  const { error } = await createServiceClient()
+    .from("profile_blocks").update({ flagged_terms: terms }).eq("profile_id", profile.row.id).eq("type", type);
+  if (error) throw new Error(`Bölüm işaretlenemedi: ${error.message}`);
+}
+
 /** Yalnızca değişen alanlar yazılır: okunamayan eski veri, blok taşınınca silinmesin. */
 async function changeBlock(profile: EditableProfile, type: string, change: Partial<EditableBlock>): Promise<ActionResult> {
   const blocks = profile.blocks.map((block) => (block.type === type ? { ...block, ...change } : block));
@@ -87,7 +94,7 @@ async function changeBlock(profile: EditableProfile, type: string, change: Parti
   const problem = removesRequired(profile, blocks);
   if (problem) return problem;
 
-  const content = { data: block.data as object as Json & object, schema_version: block.schemaVersion, flagged_terms: block.flaggedTerms };
+  const content = { data: block.data as object as Json & object, schema_version: block.schemaVersion };
   const table = profile.client.from("profile_blocks");
   const { error } = block.isStored
     ? await table
@@ -95,6 +102,7 @@ async function changeBlock(profile: EditableProfile, type: string, change: Parti
         .eq("profile_id", profile.row.id).eq("type", type)
     : await table.insert({ profile_id: profile.row.id, type, position, is_visible: block.isVisible, ...content });
   if (error) throw new Error(`Bölüm kaydedilemedi: ${error.message}`);
+  if (change.flaggedTerms) await flagBlock(profile, type, change.flaggedTerms);
   published(profile);
   return SAVED;
 }

@@ -1,0 +1,162 @@
+import type { Page } from "@playwright/test";
+import type pg from "pg";
+import { expect, signIn, test } from "./fixtures";
+
+type Seeds = Parameters<Parameters<typeof test>[2]>[0];
+
+/** Kart sahibi olarak girilmiş sayfa ve o kişinin profili. */
+async function openAsOwner({ page, accounts, createProfile, db }: Pick<Seeds, "page" | "accounts" | "createProfile" | "db">, options?: Parameters<Seeds["createProfile"]>[0]) {
+  const { user, password } = await accounts.create();
+  const profile = await createProfile(options);
+  await db.query("update profiles set owner_id = $1 where id = $2", [user.id, profile.id]);
+  await signIn(page, user.email!, password);
+  await expect(page).toHaveURL(/\/panel$/);
+  return profile;
+}
+
+const menu = (page: Page, name: string) => page.getByRole("navigation", { name: "Panel" }).getByRole("link", { name });
+
+const addLead = (db: pg.Pool, profileId: string, name: string, note: string | null = null) => db.query(
+  "insert into leads (profile_id, name, phone, note, notice_version) values ($1, $2, '+905000000009', $3, 'test')", [profileId, name, note],
+);
+
+test("kart sahibi bilgisini, bölümünü ve rengini değiştirir, sayfası hemen güncellenir", async ({ page, accounts, createProfile, db, request }) => {
+  const { slug } = await openAsOwner({ page, accounts, createProfile, db }, {
+    blocks: [["trade_license", { number: "1234567", businessName: "Deneme Emlak" }], ["about", { text: "Eski tanıtım" }]],
+  });
+  const publicHtml = async () => (await request.get(`/${slug}`)).text();
+  expect(await publicHtml()).toContain("Eski tanıtım");
+
+  await menu(page, "Bilgilerim").click();
+  await page.getByLabel("Telefon").fill("12");
+  await page.getByLabel("Unvan").fill("Kıdemli Danışman");
+  await page.getByRole("button", { name: "Kaydet" }).click();
+  await expect(page.getByText("Telefonu 05xx xxx xx xx biçiminde yazın.")).toBeVisible();
+  await page.getByLabel("Telefon").fill("0500 000 00 07");
+  await page.getByRole("button", { name: "Kaydet" }).click();
+  await expect(page.getByText("Kaydedildi.")).toBeVisible();
+  expect(await publicHtml()).toContain("Kıdemli Danışman");
+
+  await menu(page, "Sayfam").click();
+  await page.getByRole("button", { name: "Hakkımda: düzenle" }).click();
+  const form = page.locator("li form");
+  await form.getByRole("textbox").fill("Yeni tanıtım");
+  await form.getByRole("button", { name: "Kaydet" }).click();
+  await expect(form.getByText("Kaydedildi.")).toBeVisible();
+  expect(await publicHtml()).toContain("Yeni tanıtım");
+
+  // Hiç eklenmemiş bölüm açılır, bölüm taşınır, zorunlu bölüm kapatılamaz.
+  await page.getByRole("switch", { name: "Duyuru: sayfada göster" }).click();
+  await expect(page.getByRole("switch", { name: "Duyuru: sayfada göster" })).toBeChecked();
+  await expect(page.getByRole("button", { name: "Duyuru: yukarı taşı" })).toBeEnabled();
+  await page.getByRole("button", { name: "Hakkımda: yukarı taşı" }).click();
+  await expect(page.getByRole("listitem").getByRole("heading", { level: 3 }).first()).toHaveText("Hakkımda");
+  await page.getByRole("switch", { name: "Yetki belgesi: sayfada göster" }).click();
+  await expect(page.getByText("Bu bölüm yayındaki sayfada zorunlu: Yetki belgesi.")).toBeVisible();
+
+  // Önizleme telefonda düğmeyle açılır, geniş ekranda yanda durur.
+  const showPreview = page.getByRole("button", { name: "Önizleme" });
+  if (await showPreview.isVisible()) await showPreview.click();
+  await expect(page.frameLocator("iframe").getByText("Yeni tanıtım")).toBeVisible();
+
+  await menu(page, "Görünüm").click();
+  await page.getByText("Bordo").click();
+  await expect(page.getByRole("radio", { name: "Bordo" })).toBeChecked();
+  await expect.poll(async () => (await db.query("select palette from profiles where slug = $1", [slug])).rows[0].palette).toBe("bordo");
+});
+
+test("özet: okutmaları ve yeni numaraları sayar, taslak sayfada eksiği söyler", async ({ page, accounts, createProfile, createCard, db }) => {
+  const { id, slug } = await openAsOwner({ page, accounts, createProfile, db });
+  const { rows: [card] } = await db.query("select id from cards where code = $1", [await createCard(id)]);
+  const scan = (source: string, age: string) => db.query(
+    `insert into scans (card_id, profile_id, source, device, visitor_hash, created_at) values ($1, $2, $3, 'ios', 'test', now() - $4::interval)`,
+    [card.id, id, source, age],
+  );
+  await Promise.all([scan("nfc", "0"), scan("nfc", "0"), scan("qr", "0"), scan("qr", "40 days"), addLead(db, id, "Deneme Kişi")]);
+
+  await page.reload();
+  await expect(page.getByRole("row", { name: /^Toplam/ })).toHaveText(/Toplam33/);
+  await expect(page.getByRole("row", { name: /NFC/ })).toHaveText(/22$/);
+  await expect(page.getByRole("row", { name: /^QR/ })).toHaveText(/11$/);
+  await expect(page.getByRole("link", { name: "1 yeni numara var" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Sayfamı gör" })).toHaveAttribute("href", `/${slug}`);
+
+  await db.query("update profiles set is_published = false where id = $1", [id]);
+  await page.reload();
+  await expect(page.getByText("Yayında değil")).toBeVisible();
+  await expect(page.getByText(/önce şunu doldurun: Yetki belgesi/)).toBeVisible();
+});
+
+test("numara bırakanlar: aranır, işaretlenir, onaydan sonra silinir", async ({ page, accounts, createProfile, db }) => {
+  const { id } = await openAsOwner({ page, accounts, createProfile, db }, { blocks: [["lead_form", {}]] });
+  await menu(page, "Numaralar").click();
+  await expect(page.getByText(/Henüz numara bırakan yok/)).toBeVisible();
+
+  await addLead(db, id, "Gökçe Şahin", "3+1 arıyorum\nKadıköy olsun");
+  await addLead(db, id, "İpek Çağ");
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Aranacaklar" })).toBeVisible();
+  await expect(page.getByText("3+1 arıyorum")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Gökçe Şahin: ara" })).toHaveAttribute("href", "tel:+905000000009");
+  await expect(page.getByRole("link", { name: "Gökçe Şahin: WhatsApp'tan yaz" })).toHaveAttribute("href", /^https:\/\/wa\.me\/905000000009\?text=Merhaba/);
+
+  await page.getByRole("button", { name: "Gökçe Şahin: arandı işaretle" }).click();
+  await expect(page.getByRole("heading", { name: "Arananlar" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Gökçe Şahin: aranmadı işaretle" })).toBeVisible();
+
+  await page.getByRole("button", { name: "İpek Çağ: sil" }).click();
+  await page.getByRole("button", { name: "Vazgeç" }).click();
+  await expect(page.getByRole("heading", { name: "İpek Çağ" })).toBeVisible();
+  await page.getByRole("button", { name: "İpek Çağ: sil" }).click();
+  await page.getByRole("button", { name: "Evet, sil" }).click();
+  await expect(page.getByRole("heading", { name: "İpek Çağ" })).toHaveCount(0);
+  const { rows } = await db.query("select name, status from leads where profile_id = $1", [id]);
+  expect(rows).toEqual([{ name: "Gökçe Şahin", status: "contacted" }]);
+});
+
+test("kart sahibi başkasının sayfasını göremez, isteği değiştirse de düzenleyemez", async ({ page, accounts, createProfile, db }) => {
+  const own = await openAsOwner({ page, accounts, createProfile, db });
+  const other = await createProfile({ published: false });
+  await page.goto(`/onizleme/${other.id}`);
+  await expect(page.getByRole("heading", { name: "Şule Işıkoğlu" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+
+  await page.goto("/panel/gorunum");
+  let changed = 0;
+  await page.route("**/panel/gorunum", (route) => {
+    const body = route.request().postData();
+    if (!body?.includes(own.id)) return route.continue();
+    changed++;
+    return route.continue({ postData: body.replaceAll(own.id, other.id) });
+  });
+  const response = page.waitForResponse((candidate) => candidate.request().method() === "POST");
+  await page.getByText("Bordo").click();
+  await response;
+  expect(changed).toBe(1);
+  const { rows } = await db.query("select palette from profiles where id = any($1)", [[own.id, other.id]]);
+  expect(rows).toEqual([{ palette: "zeytin" }, { palette: "zeytin" }]);
+});
+
+test("bağlı profili olmayan hesap açıklama görür, yönetici panele değil yönetime gider", async ({ page, adminPage, accounts }) => {
+  const { user, password } = await accounts.create();
+  await signIn(page, user.email!, password);
+  await expect(page.getByText(/Hesabınıza bağlı bir sayfa yok/)).toBeVisible();
+  await page.goto("/panel/sayfam");
+  await expect(page).toHaveURL(/\/panel$/);
+  await adminPage.goto("/panel/bilgilerim");
+  await expect(adminPage).toHaveURL(/\/yonetim\/profiller$/);
+});
+
+test("panel 360 px'te taşmaz, düğmeler parmakla basılabilir", async ({ page, accounts, createProfile, db }) => {
+  const { id } = await openAsOwner({ page, accounts, createProfile, db });
+  await addLead(db, id, "Çok Uzun Adlı Bir Ziyaretçi Kişisi", "uzunbirkelime".repeat(8));
+  await page.setViewportSize({ width: 360, height: 740 });
+  for (const path of ["/panel", "/panel/bilgilerim", "/panel/sayfam", "/panel/gorunum", "/panel/numaralar"]) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBe(360);
+    const small = await page.locator("main button:not([role=switch]), main li a, main input:not([type=hidden], .sr-only), nav a").evaluateAll((elements) =>
+      elements.filter((element) => element.getBoundingClientRect().height < 44).map((element) => element.outerHTML.slice(0, 120)));
+    expect(small, path).toEqual([]);
+  }
+});

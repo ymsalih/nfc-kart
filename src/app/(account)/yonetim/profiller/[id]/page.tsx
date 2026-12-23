@@ -5,6 +5,7 @@ import { brand } from "@/config/brand";
 import { ActionButton, ActionForm, TextField } from "@/components/form";
 import { Badge } from "@/components/ui/badge";
 import { assignCardByCode } from "@/features/cards/actions";
+import { listProfileCards } from "@/features/cards/queries";
 import { OrganizationField } from "@/features/organizations/OrganizationField";
 import { listOrganizations } from "@/features/organizations/queries";
 import { savePlacement, setPublished } from "@/features/profiles/actions";
@@ -16,7 +17,7 @@ import { InviteForm } from "@/features/profiles/InviteForm";
 import { PalettePicker } from "@/features/profiles/PalettePicker";
 import { Preview } from "@/features/profiles/Preview";
 import { getPalette } from "@/sectors/resolve";
-import { PageTitle, Section } from "../../ui";
+import { PageTitle, Section } from "../../../ui";
 
 export const metadata: Metadata = { title: "Profil" };
 
@@ -30,7 +31,7 @@ export default async function ProfilePage({ params }: PageProps<"/yonetim/profil
   const profile = await loadForEdit((await params).id);
   if (!profile) notFound();
   const { row, sector, organization, blocks } = profile;
-  const [owner, organizations] = await Promise.all([getOwner(row.owner_id), listOrganizations()]);
+  const [owner, organizations, cards] = await Promise.all([getOwner(row.owner_id), listOrganizations(), listProfileCards(row.id)]);
   const missing = missingBlockLabels(profile, blocks);
 
   return (
@@ -66,14 +67,14 @@ export default async function ProfilePage({ params }: PageProps<"/yonetim/profil
         <Section title="Renk">
           <PalettePicker
             profileId={row.id} value={getPalette(sector, row.palette).id}
-            options={sector.palettes.map(({ id, label, variables }) => ({ id, label, colors: [variables.bg, variables.surface, variables.accent] }))}
+            palettes={sector.palettes}
           />
         </Section>
 
         <Section title="Kartlar">
-          {row.cards.length > 0 && (
+          {cards.length > 0 && (
             <ul className="flex flex-wrap gap-x-6">
-              {row.cards.map((card) => (
+              {cards.map((card) => (
                 <li key={card.id}>
                   <Link href={`/yonetim/kartlar/${card.code}`} className="inline-block py-2 font-mono underline underline-offset-4">{card.code}</Link>
                   {card.status === "disabled" && " (kapalı)"}

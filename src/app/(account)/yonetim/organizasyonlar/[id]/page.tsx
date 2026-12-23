@@ -6,7 +6,7 @@ import { ImportPeople } from "@/features/organizations/ImportPeople";
 import { OrganizationForm } from "@/features/organizations/OrganizationForm";
 import { getOrganization } from "@/features/organizations/queries";
 import { SectorField } from "@/features/profiles/SectorField";
-import { PageTitle, Section, TextLink } from "../../ui";
+import { PageTitle, Section, TextLink } from "../../../ui";
 
 export const metadata: Metadata = { title: "Organizasyon" };
 

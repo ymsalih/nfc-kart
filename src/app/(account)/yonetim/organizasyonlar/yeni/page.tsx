@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { createOrganization } from "@/features/organizations/actions";
 import { OrganizationForm } from "@/features/organizations/OrganizationForm";
 import { requireAdmin } from "@/lib/auth";
-import { PageTitle } from "../../ui";
+import { PageTitle } from "../../../ui";
 
 export const metadata: Metadata = { title: "Yeni organizasyon" };
 

@@ -6,7 +6,8 @@ import { CardTable } from "@/features/cards/CardTable";
 import { generateCards } from "@/features/cards/actions";
 import { CARD_LIST_LIMIT, CARD_STATUS_LABELS, isCardStatus, listCards } from "@/features/cards/queries";
 import { cardLinks } from "@/lib/card-code";
-import { PageTitle, queryText, SearchForm, Section, SiteAddressWarning } from "../ui";
+import { PageTitle, Section } from "../../ui";
+import { queryText, SearchForm, SiteAddressWarning } from "../ui";
 
 export const metadata: Metadata = { title: "Kartlar" };
 

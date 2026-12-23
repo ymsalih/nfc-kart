@@ -5,7 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { listProfiles, type LoginState, PROFILE_LIST_LIMIT } from "@/features/profiles/admin-queries";
 import { getSector } from "@/sectors/registry";
-import { PageTitle, queryText, SearchForm, TextLink } from "../ui";
+import { PageTitle, TextLink } from "../../ui";
+import { queryText, SearchForm } from "../ui";
 
 export const metadata: Metadata = { title: "Profiller" };
 

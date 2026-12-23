@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { listOrganizations } from "@/features/organizations/queries";
-import { PageTitle, TextLink } from "../ui";
+import { PageTitle, TextLink } from "../../ui";
 
 export const metadata: Metadata = { title: "Organizasyonlar" };
 
