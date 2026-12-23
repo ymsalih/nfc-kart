@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
+import { revealIbans } from "@/features/bank-accounts/reveal";
 import { submitLead } from "@/features/leads/actions";
 import { getPublicProfile } from "@/features/profiles/queries";
 import { getSector } from "@/sectors/registry";
@@ -45,7 +46,7 @@ export async function generateMetadata({ params }: PageProps<"/[slug]">): Promis
 
 export default async function ProfilePage({ params }: PageProps<"/[slug]">) {
   const { slug, sector, profile } = await loadPage(params);
-  const { id, loadedAt, palette, organization, blocks } = profile;
+  const { id, loadedAt, palette, organization, blocks, hasIban } = profile;
   return (
     <SectorPage
       sector={sector}
@@ -55,6 +56,7 @@ export default async function ProfilePage({ params }: PageProps<"/[slug]">) {
       blocks={blocks}
       now={loadedAt}
       leadAction={submitLead.bind(null, id)}
+      revealIbans={hasIban ? revealIbans.bind(null, id) : undefined}
       vcardHref={`/api/vcard/${slug}`}
     />
   );

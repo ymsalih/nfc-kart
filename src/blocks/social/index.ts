@@ -17,5 +17,6 @@ export const social = defineBlock({
   },
   isEmpty: (data) => filledAccounts(data).length === 0 && !data.website && data.links.length === 0,
   inherit: (data, organization) => (data.website ? data : { ...data, website: organization.website }),
+  isAvailable: (context) => context.externalLinks,
   View: SocialView,
 });

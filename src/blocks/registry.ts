@@ -1,10 +1,13 @@
 import { about } from "./about";
 import { campaign } from "./campaign";
 import { googleReview } from "./google_review";
+import { iban } from "./iban";
 import { leadForm } from "./lead_form";
 import { listingLinks } from "./listing_links";
 import { location } from "./location";
+import { services } from "./services";
 import { social } from "./social";
+import { team } from "./team";
 import { tradeLicense } from "./trade_license";
 import type { AnyBlockDefinition } from "./types";
 import { workingHours } from "./working_hours";
@@ -13,8 +16,11 @@ import { workingHours } from "./working_hours";
 const definitions = [
   campaign,
   listingLinks,
+  services,
+  iban,
   leadForm,
   about,
+  team,
   workingHours,
   location,
   googleReview,

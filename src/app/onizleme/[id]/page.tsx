@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import type { RevealIbansResult } from "@/blocks/iban/state";
 import type { LeadState } from "@/blocks/lead_form/state";
+import { activeAccounts, listBankAccounts } from "@/features/bank-accounts/queries";
 import { loadForEdit } from "@/features/profiles/edit";
 import { SectorPage } from "@/sectors/SectorPage";
 
@@ -12,11 +14,21 @@ async function previewLead(): Promise<LeadState> {
   return { status: "success", message: "Bu bir önizleme, numara kaydedilmedi." };
 }
 
+/** Yayında olmayan sayfada da çalışır: kart sahibi ve yönetici IBAN kayıtlarını zaten görür. */
+async function previewIbans(id: string): Promise<RevealIbansResult> {
+  "use server";
+  const profile = await loadForEdit(id);
+  if (!profile) return { ok: false, message: "Bu sayfa artık yok." };
+  const accounts = activeAccounts(await listBankAccounts(profile));
+  return { ok: true, accounts: accounts.map((account) => ({ iban: account.iban, holderName: account.holder_name, bankName: account.bank_name })) };
+}
+
 /** Yayına alınmamış profilin de sayfası. Yetkiyi loadForEdit denetler. */
 export default async function PreviewPage({ params }: PageProps<"/onizleme/[id]">) {
   const profile = await loadForEdit((await params).id);
   if (!profile) notFound();
   const { row, sector, organization, blocks } = profile;
+  const hasIban = !row.iban_locked_at && activeAccounts(await listBankAccounts(profile)).length > 0;
   return (
     <SectorPage
       sector={sector}
@@ -28,6 +40,7 @@ export default async function PreviewPage({ params }: PageProps<"/onizleme/[id]"
       organization={organization}
       blocks={blocks.filter((block) => block.isVisible)}
       leadAction={previewLead}
+      revealIbans={hasIban ? previewIbans.bind(null, row.id) : undefined}
       vcardHref={row.is_published ? `/api/vcard/${row.slug}` : "#"}
       now={new Date()}
     />

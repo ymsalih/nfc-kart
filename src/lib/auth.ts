@@ -1,8 +1,9 @@
 import "server-only";
-import type { User } from "@supabase/supabase-js";
+import { createClient, type User } from "@supabase/supabase-js";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { createSessionClient } from "./supabase/server";
+import { supabaseEnv } from "./supabase/session";
 
 /** Oturumu her istekte Supabase'e doğrulatır: kapatılan oturum hemen geçersiz olur. */
 export const getUser = cache(async (): Promise<User | null> => {
@@ -23,6 +24,22 @@ export async function requireUser(): Promise<User> {
 export async function requireAdmin(): Promise<User> {
   const user = await requireUser();
   return isAdmin(user) ? user : redirect("/panel");
+}
+
+/**
+ * Açık kalmış oturumu ele geçiren biri IBAN'ı değiştiremesin diye şifreyi yeniden denetler.
+ * Çerezlere dokunmaz. Deneme sayısını çağıran sınırlar.
+ */
+export async function verifyPassword({ email }: User, password: string): Promise<boolean> {
+  if (!email || !password || password.length > 200) return false;
+  const { url, key } = supabaseEnv();
+  const { auth } = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
+  const { error } = await auth.signInWithPassword({ email, password });
+  if (error?.code === "invalid_credentials") return false;
+  if (error) throw new Error(`Şifre denetlenemedi: ${error.code}`);
+  // Denetim için açılan oturum geride kalmasın, kişinin kendi oturumu sürer.
+  await auth.signOut({ scope: "local" });
+  return true;
 }
 
 const LINK_LIFETIME = 30 * 60;

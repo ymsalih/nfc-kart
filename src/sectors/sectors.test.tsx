@@ -12,9 +12,10 @@ describe.each(sectors)("sektör: $id", (sector) => {
   it.each(sector.palettes)("palet $id: metin kontrastı en az 4,5:1", ({ variables: v }) => {
     const pairs = [
       ["ink", "bg"], ["ink", "surface"], ["muted", "bg"], ["muted", "surface"],
-      ["accent-ink", "accent"], ["field-ink", "field"],
+      ["accent-ink", "accent"], ["field-ink", "field"], ["accent", "bg"],
       // Doku çizgisinin üstüne denk gelen yazı da okunmalı.
       ...(v.texture ? [["ink", "texture"], ["muted", "texture"]] : []),
+      ...(v.board ? [["board-ink", "board"]] : []),
       ...(v.hero ? [["hero-ink", "hero"], ["brass", "hero"]] : []),
     ] as [string, string][];
     for (const [text, background] of pairs) {
@@ -31,9 +32,11 @@ describe.each(sectors)("sektör: $id", (sector) => {
 
   it("arka plan 12 KB'ı geçmez ve ekran okuyucudan gizlidir", () => {
     const { Background } = sector;
-    const markup = (["scene", "texture"] as const).map((part) => renderToStaticMarkup(<Background part={part} />));
-    expect(markup.join("").length).toBeLessThanOrEqual(12 * 1024);
-    for (const svg of markup) expect(svg).toMatch(/^<svg[^>]*aria-hidden="true"/);
+    const [scene, texture] = (["scene", "texture"] as const).map((part) => renderToStaticMarkup(<Background part={part} />));
+    expect(scene!.length + texture!.length).toBeLessThanOrEqual(12 * 1024);
+    expect(scene).toMatch(/^<svg[^>]*aria-hidden="true"/);
+    // Dokusu olmayan sektör vardır (SPEC, bölüm 8.1: genel).
+    if (texture) expect(texture).toMatch(/^<svg[^>]*aria-hidden="true"/);
   });
 
   it("varsayılan, zorunlu ve örnek bloklar izinli ve geçerli", () => {

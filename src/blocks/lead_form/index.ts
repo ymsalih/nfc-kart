@@ -12,5 +12,6 @@ export const leadForm = defineBlock({
   schema: leadFormSchema,
   defaults: {},
   isEmpty: () => false,
+  isAvailable: (context) => Boolean(context.leadForm),
   View: LeadFormView,
 });

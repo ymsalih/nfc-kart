@@ -116,7 +116,7 @@ test("davet: başka profile ya da yöneticiye ait e-posta kabul edilmez", async 
 test("şifremi unuttum: hesap olsun olmasın aynı yanıt, link e-postayla gelir ve çalışır", async ({ page, accounts }, info) => {
   test.skip(info.project.name !== "desktop", "Posta sunucusu tek kapı kullanır, bir projede yeterli.");
   const { user } = await accounts.create();
-  const inbox = await receiveMail();
+  const inbox = await receiveMail(user.email!);
   try {
     const answer = page.getByText("Bu adresle bir hesap varsa, şifre yenileme linkini gönderdik.");
     for (const email of ["kimse-yok@example.test", user.email!]) {
@@ -125,9 +125,9 @@ test("şifremi unuttum: hesap olsun olmasın aynı yanıt, link e-postayla gelir
       await page.getByRole("button", { name: "Link gönder" }).click();
       await expect(answer).toBeVisible();
     }
-    // İlk gelen e-posta hesabı olan kişiye: olmayan adrese hiçbir şey gitmedi.
     const mail = await inbox.mail;
-    expect(mail).toContain(`To: ${user.email}`);
+    // Önce o adres denendi: gidecek olsaydı şimdiye gelmişti.
+    expect(inbox.all.join()).not.toContain("kimse-yok@example.test");
     await page.goto(/http:\/\/localhost:3100\/davet#recovery\.[\w-]+/.exec(mail)![0]);
     await page.getByRole("button", { name: "Devam et" }).click();
     await expect(page).toHaveURL(/\/davet\/sifre$/);

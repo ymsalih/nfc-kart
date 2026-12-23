@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import type { RevealIbansResult } from "@/blocks/iban/state";
 import { submitDemoLead } from "@/features/leads/actions";
 import { getSector, sectorIds } from "@/sectors/registry";
 import { SectorPage } from "@/sectors/SectorPage";
@@ -11,6 +12,12 @@ export const instant = false;
 
 export function generateStaticParams() {
   return sectorIds.map((sector) => ({ sector }));
+}
+
+/** Bilerek geçersiz IBAN: kopyalansa da hiçbir banka kabul etmez. */
+async function revealDemoIban(holderName: string): Promise<RevealIbansResult> {
+  "use server";
+  return { ok: true, accounts: [{ iban: `TR${"0".repeat(24)}`, holderName: holderName.slice(0, 120), bankName: "Örnek banka" }] };
 }
 
 export async function generateMetadata({ params }: PageProps<"/demo/[sector]">): Promise<Metadata> {
@@ -33,6 +40,7 @@ export default async function DemoPage({ params }: PageProps<"/demo/[sector]">) 
         {...demoInput(sector)}
         now={new Date(0)}
         leadAction={submitDemoLead}
+        revealIbans={revealDemoIban.bind(null, sector.demo.profile.fullName)}
         vcardHref={`/demo/${sector.id}/vcard`}
       />
     </>

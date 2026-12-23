@@ -1,20 +1,5 @@
-import type { Page } from "@playwright/test";
 import type pg from "pg";
-import { expect, signIn, test } from "./fixtures";
-
-type Seeds = Parameters<Parameters<typeof test>[2]>[0];
-
-/** Kart sahibi olarak girilmiş sayfa ve o kişinin profili. */
-async function openAsOwner({ page, accounts, createProfile, db }: Pick<Seeds, "page" | "accounts" | "createProfile" | "db">, options?: Parameters<Seeds["createProfile"]>[0]) {
-  const { user, password } = await accounts.create();
-  const profile = await createProfile(options);
-  await db.query("update profiles set owner_id = $1 where id = $2", [user.id, profile.id]);
-  await signIn(page, user.email!, password);
-  await expect(page).toHaveURL(/\/panel$/);
-  return profile;
-}
-
-const menu = (page: Page, name: string) => page.getByRole("navigation", { name: "Panel" }).getByRole("link", { name });
+import { expect, menu, openAsOwner, signIn, test } from "./fixtures";
 
 const addLead = (db: pg.Pool, profileId: string, name: string, note: string | null = null) => db.query(
   "insert into leads (profile_id, name, phone, note, notice_version) values ($1, $2, '+905000000009', $3, 'test')", [profileId, name, note],

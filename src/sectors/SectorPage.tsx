@@ -1,4 +1,5 @@
 import type { ComponentType, CSSProperties } from "react";
+import type { RevealIbans } from "@/blocks/iban/state";
 import type { LeadAction } from "@/blocks/lead_form/state";
 import { LEAD_FORM_ID } from "@/blocks/lead_form/View";
 import { type BlockRegistry, blockRegistry } from "@/blocks/registry";
@@ -10,6 +11,8 @@ import type { ProfileInput, SectorDefinition } from "./types";
 interface Props<Type extends string> extends ProfileInput {
   sector: SectorDefinition<Type>;
   leadAction?: LeadAction;
+  /** Yalnızca profilin yayında bir IBAN'ı varsa verilir. */
+  revealIbans?: RevealIbans;
   /** Rehbere kaydet düğmesinin adresi. */
   vcardHref?: string;
   now: Date;
@@ -18,16 +21,18 @@ interface Props<Type extends string> extends ProfileInput {
 
 /** Sektör şablonunu, paleti ve blokları birleştirir. Hangi sektör olduğunu bilmez. */
 export function SectorPage<Type extends string>({
-  sector, palette, profile, organization, blocks, leadAction, vcardHref, now, registry = blockRegistry,
+  sector, palette, profile, organization, blocks, leadAction, revealIbans, vcardHref, now, registry = blockRegistry,
 }: Props<Type>) {
   const { Template } = sector;
   const context: BlockContext = {
     externalLinks: sector.policy?.externalLinks ?? true,
     leadForm: sector.leadForm && leadAction && { ...sector.leadForm, action: leadAction },
+    revealIbans,
   };
-  const resolved = resolveBlocks(sector, blocks, organization, now, registry);
+  const resolved = resolveBlocks(sector, blocks, organization, now, registry)
+    .filter(({ definition }) => definition.isAvailable?.(context) ?? true);
   const content = withOrganization(profile, organization);
-  const hasLeadForm = Boolean(context.leadForm) && resolved.some((b) => b.definition.type === "lead_form");
+  const hasLeadForm = resolved.some((b) => b.definition.type === "lead_form");
 
   // Veri bloğun şemasından geçti, tip bilgisi kayıt sisteminde taşınmaz.
   const overrides: Record<string, ComponentType<BlockViewProps<unknown>> | undefined> =

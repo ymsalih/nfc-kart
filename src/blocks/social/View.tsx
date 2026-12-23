@@ -21,8 +21,7 @@ function Item({ href, icon, label }: { href: string; icon: ReactNode; label: str
   );
 }
 
-export function SocialView({ data, context }: BlockViewProps<SocialData>) {
-  if (!context.externalLinks) return null;
+export function SocialView({ data }: BlockViewProps<SocialData>) {
   return (
     <BlockSection title="Beni takip edin">
       <ul className="grid grid-cols-2 gap-2.5">

@@ -1,23 +1,25 @@
 "use client";
 
-import { ChartNoAxesColumn, LayoutList, Palette, PhoneIncoming, UserRound } from "lucide-react";
+import { ChartNoAxesColumn, Landmark, LayoutList, Palette, PhoneIncoming, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useSelectedLayoutSegment } from "next/navigation";
 
+/** block: bölüm yalnızca sektör bu bloğa izin veriyorsa görünür. */
 const ITEMS = [
-  { href: "/panel", label: "Özet", icon: ChartNoAxesColumn },
-  { href: "/panel/bilgilerim", label: "Bilgilerim", icon: UserRound },
-  { href: "/panel/sayfam", label: "Sayfam", icon: LayoutList },
-  { href: "/panel/gorunum", label: "Görünüm", icon: Palette },
-  { href: "/panel/numaralar", label: "Numaralar", icon: PhoneIncoming },
+  { href: "/panel", label: "Özet", icon: ChartNoAxesColumn, block: null },
+  { href: "/panel/bilgilerim", label: "Bilgilerim", icon: UserRound, block: null },
+  { href: "/panel/sayfam", label: "Sayfam", icon: LayoutList, block: null },
+  { href: "/panel/gorunum", label: "Görünüm", icon: Palette, block: null },
+  { href: "/panel/numaralar", label: "Numaralar", icon: PhoneIncoming, block: "lead_form" },
+  { href: "/panel/iban", label: "IBAN", icon: Landmark, block: "iban" },
 ] as const;
 
 /** Telefonda başparmağın altında, geniş ekranda başlıkta. */
-export function PanelNav({ hasLeadForm }: { hasLeadForm: boolean }) {
+export function PanelNav({ allowedBlocks }: { allowedBlocks: readonly string[] }) {
   const segment = useSelectedLayoutSegment();
   return (
     <nav aria-label="Panel" className="fixed inset-x-0 bottom-0 z-20 flex border-t bg-background sm:static sm:-ml-3 sm:border-0">
-      {ITEMS.filter((item) => hasLeadForm || item.label !== "Numaralar").map(({ href, label, icon: Icon }) => (
+      {ITEMS.filter((item) => !item.block || allowedBlocks.includes(item.block)).map(({ href, label, icon: Icon }) => (
         <Link
           key={href}
           href={href}

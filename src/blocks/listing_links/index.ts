@@ -12,5 +12,6 @@ export const listingLinks = defineBlock({
   schema: listingLinksSchema,
   defaults: { links: [] },
   isEmpty: (data) => data.links.length === 0,
+  isAvailable: (context) => context.externalLinks,
   View: ListingLinksView,
 });

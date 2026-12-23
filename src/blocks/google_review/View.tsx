@@ -3,8 +3,8 @@ import type { BlockViewProps } from "../types";
 import { BlockSection, externalLinkProps, secondaryButtonClass } from "../ui";
 import type { GoogleReviewData } from "./schema";
 
-export function GoogleReviewView({ data, context }: BlockViewProps<GoogleReviewData>) {
-  if (!data.url || !context.externalLinks) return null;
+export function GoogleReviewView({ data }: BlockViewProps<GoogleReviewData>) {
+  if (!data.url) return null;
   return (
     <BlockSection title="Memnun kaldınız mı?">
       <p className="max-w-prose leading-relaxed text-(--ink)">

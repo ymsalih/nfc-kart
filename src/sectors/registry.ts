@@ -1,8 +1,10 @@
+import { berber } from "./berber";
 import { emlak } from "./emlak";
+import { genel } from "./genel";
 import type { SectorDefinition } from "./types";
 
 /** Yeni sektör: src/sectors/<sektor>/ klasörü ve buraya bir satır. */
-const definitions: SectorDefinition[] = [emlak];
+const definitions: SectorDefinition[] = [emlak, berber, genel];
 
 const registry: ReadonlyMap<string, SectorDefinition> = new Map(definitions.map((s) => [s.id, s]));
 

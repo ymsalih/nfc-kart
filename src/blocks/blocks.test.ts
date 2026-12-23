@@ -1,10 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { campaign } from "./campaign";
 import { googleReview } from "./google_review";
+import { iban } from "./iban";
 import { listingLinks } from "./listing_links";
 import { location } from "./location";
 import { readBlockData } from "./read";
 import { blockRegistry } from "./registry";
+import { services } from "./services";
 import { social } from "./social";
 import { tradeLicense } from "./trade_license";
 import { workingHours } from "./working_hours";
@@ -20,7 +22,7 @@ describe("her blok", () => {
     expect(block.type).toMatch(/^[a-z0-9]+(_[a-z0-9]+)*$/);
   });
 
-  it.each([...blockRegistry.values()].filter((b) => b.type !== "lead_form"))(
+  it.each([...blockRegistry.values()].filter((b) => !["lead_form", "iban"].includes(b.type)))(
     "$type: yeni eklenen boş blok sayfada görünmez",
     (block) => expect(block.isEmpty(block.defaults, now)).toBe(true),
   );
@@ -51,6 +53,20 @@ describe("listing_links", () => {
     const parsed = listingLinks.schema.parse({ links: [{ ...link, price: 1, photo: "x" }] });
     expect(parsed.links[0]).toEqual(link);
   });
+});
+
+it("services: fiyat ve süre isteğe bağlı, eksi ya da kuruşlu fiyat reddedilir", () => {
+  const item = { name: "Saç kesimi", category: "", minutes: null, price: null };
+  expect(valid(services, { items: [item, { ...item, price: 450, minutes: 30 }] })).toBe(true);
+  for (const wrong of [{ price: -1 }, { price: 4.5 }, { price: "450" }, { minutes: 0 }, { name: " " }]) {
+    expect(valid(services, { items: [{ ...item, ...wrong }] }), JSON.stringify(wrong)).toBe(false);
+  }
+});
+
+it("iban: numara blok verisine yazılamaz, IBAN'ı olmayan sayfada bölüm açılmaz", () => {
+  expect(iban.schema.parse({ iban: "TR330006100519786457841326" })).toEqual({});
+  expect(iban.isAvailable?.({ externalLinks: true })).toBe(false);
+  expect(iban.isAvailable?.({ externalLinks: true, revealIbans: async () => ({ ok: true, accounts: [] }) })).toBe(true);
 });
 
 it("google_review yalnızca Google adresi kabul eder", () => {

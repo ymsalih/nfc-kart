@@ -4,6 +4,8 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Geliştirme sunucusu aynı ağdaki telefondan açılabilsin.
   allowedDevOrigins: ["10.*.*.*", "192.168.*.*"],
+  // Next.js geliştirirken işlemlerin girdilerini terminale yazar: şifre ve IBAN loga düşmesin.
+  logging: { serverFunctions: false },
   cacheComponents: true,
   partialPrefetching: true,
   experimental: {

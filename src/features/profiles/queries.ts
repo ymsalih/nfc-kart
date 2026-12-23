@@ -9,6 +9,8 @@ export interface PublicProfile extends ProfileInput {
   sector: string;
   /** Verinin okunduğu an. Süresi dolan duyuru buna göre ayıklanır. */
   loadedAt: Date;
+  /** Yalnızca var ya da yok bilgisi. IBAN'ın kendisini ziyaretçi düğmeye basınca revealIbans verir. */
+  hasIban: boolean;
 }
 
 export type ProfileLookup =
@@ -40,13 +42,15 @@ async function loadProfile(slug: string): Promise<ProfileLookup> {
   const { data: row, error } = await supabase
     .from("profiles")
     .select(
-      `id, sector, palette, full_name, title, company, phone, whatsapp, whatsapp_message, email,
+      `id, sector, palette, full_name, title, company, phone, whatsapp, whatsapp_message, email, iban_locked_at,
        organizations (id, name, phone, address, maps_url, website),
-       profile_blocks (type, data, schema_version)`,
+       profile_blocks (type, data, schema_version),
+       bank_accounts (id)`,
     )
     .eq("slug", slug)
     .eq("is_published", true)
     .eq("profile_blocks.is_visible", true)
+    .eq("bank_accounts.is_active", true)
     .order("position", { referencedTable: "profile_blocks" })
     .maybeSingle();
   // Hata önbelleğe girmez: önceki sayfa varsa o gösterilmeye devam eder.
@@ -79,6 +83,7 @@ async function loadProfile(slug: string): Promise<ProfileLookup> {
       sector: row.sector,
       palette: row.palette,
       loadedAt: new Date(),
+      hasIban: row.iban_locked_at === null && row.bank_accounts.length > 0,
       profile: {
         fullName: row.full_name,
         title: row.title,

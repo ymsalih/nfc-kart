@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: { default: "Panelim", template: "%s |
 
 async function OwnNav() {
   const profile = await loadOwn();
-  return profile && <PanelNav hasLeadForm={profile.sector.allowedBlocks.includes("lead_form")} />;
+  return profile && <PanelNav allowedBlocks={profile.sector.allowedBlocks} />;
 }
 
 export default function PanelLayout({ children }: LayoutProps<"/panel">) {

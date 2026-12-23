@@ -2,6 +2,7 @@ import type { LucideIcon } from "lucide-react";
 import type { ComponentType } from "react";
 import type { z } from "zod";
 import type { ActionResult } from "@/lib/action-result";
+import type { RevealIbans } from "./iban/state";
 import type { LeadAction } from "./lead_form/state";
 
 /** Bloğun sayfadan aldığı, kendi verisinde olmayan bilgiler. */
@@ -10,6 +11,8 @@ export interface BlockContext {
   externalLinks: boolean;
   /** Metni sektörden, kaydeden fonksiyonu sayfadan gelir. */
   leadForm?: { title: string; noteLabel: string; submitLabel: string; action: LeadAction };
+  /** Yalnızca profilin yayında bir IBAN'ı varsa dolu. IBAN'ın kendisi burada yoktur, düğmeye basınca gelir. */
+  revealIbans?: RevealIbans;
 }
 
 export interface BlockViewProps<T> {
@@ -44,6 +47,8 @@ export interface BlockDefinition<T, Type extends string = string> {
   defaults: T;
   /** Boş blok herkese açık sayfada hiç gösterilmez. */
   isEmpty: (data: T, now: Date) => boolean;
+  /** Verisi dolu olsa da bu sayfada gösterilemeyen blok atlanır: sektörde dış link yasak, IBAN yok. */
+  isAvailable?: (context: BlockContext) => boolean;
   migrate?: (data: unknown, fromVersion: number) => unknown;
   /** Boş alanları ofis bilgisiyle doldurur. */
   inherit?: (data: T, organization: OrganizationContent) => T;

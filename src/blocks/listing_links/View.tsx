@@ -4,8 +4,7 @@ import type { BlockViewProps } from "../types";
 import { BlockSection, externalLinkProps } from "../ui";
 import type { ListingLinksData } from "./schema";
 
-export function ListingLinksView({ data, context }: BlockViewProps<ListingLinksData>) {
-  if (!context.externalLinks) return null;
+export function ListingLinksView({ data }: BlockViewProps<ListingLinksData>) {
   return (
     <BlockSection title="İlanlarım">
       <ul className="border-b border-(--line)">

@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { brand } from "@/config/brand";
 import { ActionButton, ActionForm, TextField } from "@/components/form";
 import { Badge } from "@/components/ui/badge";
+import { AccountHistory } from "@/features/bank-accounts/AccountHistory";
+import { listBankAccounts } from "@/features/bank-accounts/queries";
 import { assignCardByCode } from "@/features/cards/actions";
 import { listProfileCards } from "@/features/cards/queries";
 import { OrganizationField } from "@/features/organizations/OrganizationField";
@@ -31,7 +33,9 @@ export default async function ProfilePage({ params }: PageProps<"/yonetim/profil
   const profile = await loadForEdit((await params).id);
   if (!profile) notFound();
   const { row, sector, organization, blocks } = profile;
-  const [owner, organizations, cards] = await Promise.all([getOwner(row.owner_id), listOrganizations(), listProfileCards(row.id)]);
+  const [owner, organizations, cards, bankAccounts] = await Promise.all([
+    getOwner(row.owner_id), listOrganizations(), listProfileCards(row.id), listBankAccounts(profile),
+  ]);
   const missing = missingBlockLabels(profile, blocks);
 
   return (
@@ -71,6 +75,12 @@ export default async function ProfilePage({ params }: PageProps<"/yonetim/profil
           />
         </Section>
 
+        {sector.allowedBlocks.includes("iban") && (
+          <Section title="IBAN">
+            <AccountHistory profileId={row.id} accounts={bankAccounts} isHidden={row.iban_locked_at !== null} />
+          </Section>
+        )}
+
         <Section title="Kartlar">
           {cards.length > 0 && (
             <ul className="flex flex-wrap gap-x-6">
@@ -103,7 +113,7 @@ export default async function ProfilePage({ params }: PageProps<"/yonetim/profil
       </div>
 
       <aside className="hidden lg:block">
-        <div className="sticky top-6"><Preview profileId={row.id} version={JSON.stringify([row, blocks])} /></div>
+        <div className="sticky top-6"><Preview profileId={row.id} version={JSON.stringify([row, blocks, bankAccounts])} /></div>
       </aside>
     </div>
   );

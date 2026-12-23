@@ -7,10 +7,10 @@ async function fillLead(page: Page, name: string, phone: string) {
   await page.getByRole("button", { name: "Numaramı bırak" }).click();
 }
 
-test.describe("örnek emlak sayfası", () => {
+for (const sector of ["emlak", "berber", "genel"]) test.describe(`örnek sayfa: ${sector}`, () => {
   test("360 px'te taşmadan, düğmeler kaydırmadan görünür", async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 640 });
-    await page.goto("/demo/emlak");
+    await page.goto(`/demo/${sector}`);
     await expect(page.getByText("Örnek sayfa.")).toBeVisible();
     await expect(page.getByRole("link", { name: "WhatsApp" })).toBeInViewport({ ratio: 1 });
     await expect(page.getByRole("link", { name: /^Ara/ })).toBeInViewport({ ratio: 1 });
@@ -20,7 +20,7 @@ test.describe("örnek emlak sayfası", () => {
   });
 
   test("dokunma alanları en az 44 px", async ({ page }) => {
-    await page.goto("/demo/emlak");
+    await page.goto(`/demo/${sector}`);
     const small = await page.locator("a, button, input:not([tabindex], [type=hidden]), textarea").evaluateAll((elements) =>
       elements
         // Cümle içindeki linkler WCAG'de bu kuralın dışındadır.
@@ -31,34 +31,41 @@ test.describe("örnek emlak sayfası", () => {
     expect(small).toEqual([]);
   });
 
-  test("form hatayı alanında gösterir, yazılanı silmez, kayıt yapmaz", async ({ page }) => {
-    await page.goto("/demo/emlak");
-    await fillLead(page, "Ayşe Gül", "123");
-    await expect(page.getByLabel("Telefon", { exact: true })).toBeFocused();
-    await expect(page.getByText("Telefonu 05xx xxx xx xx biçiminde yaz.")).toBeVisible();
-    await expect(page.getByLabel("Ad soyad")).toHaveValue("Ayşe Gül");
-
-    await page.getByLabel("Telefon", { exact: true }).fill("0500 000 00 03");
-    await page.getByRole("button", { name: "Numaramı bırak" }).click();
-    await expect(page.getByRole("status")).toHaveText("Bu bir örnek sayfa, numaran kaydedilmedi.");
-  });
-
   test("doğrulama kütüphanesi (Zod) tarayıcıya gitmez", async ({ page }) => {
     const scripts: Promise<string>[] = [];
     page.on("response", (response) => {
       if (response.request().resourceType() === "script") scripts.push(response.text());
     });
-    await page.goto("/demo/emlak", { waitUntil: "networkidle" });
+    await page.goto(`/demo/${sector}`, { waitUntil: "networkidle" });
     expect(scripts.length).toBeGreaterThan(0);
     expect((await Promise.all(scripts)).join("").includes("ZodError")).toBe(false);
   });
 
   test("paylaşım görseli üretilir", async ({ page, request }) => {
-    await page.goto("/demo/emlak");
+    await page.goto(`/demo/${sector}`);
     const url = await page.locator('meta[property="og:image"]').getAttribute("content");
     const image = await request.get(new URL(url!).pathname);
     expect(image.headers()["content-type"]).toBe("image/png");
   });
+
+  test("kopyalanan örnek IBAN geçersizdir", async ({ page }) => {
+    test.skip(sector === "emlak", "Bu sektörde IBAN yok.");
+    await page.goto(`/demo/${sector}`);
+    await page.getByRole("button", { name: "IBAN'ı göster" }).click();
+    await expect(page.getByText("TR00 0000 0000 0000 0000 0000 00")).toBeVisible();
+  });
+});
+
+test("form hatayı alanında gösterir, yazılanı silmez, kayıt yapmaz", async ({ page }) => {
+  await page.goto("/demo/emlak");
+  await fillLead(page, "Ayşe Gül", "123");
+  await expect(page.getByLabel("Telefon", { exact: true })).toBeFocused();
+  await expect(page.getByText("Telefonu 05xx xxx xx xx biçiminde yaz.")).toBeVisible();
+  await expect(page.getByLabel("Ad soyad")).toHaveValue("Ayşe Gül");
+
+  await page.getByLabel("Telefon", { exact: true }).fill("0500 000 00 03");
+  await page.getByRole("button", { name: "Numaramı bırak" }).click();
+  await expect(page.getByRole("status")).toHaveText("Bu bir örnek sayfa, numaran kaydedilmedi.");
 });
 
 test("yayındaki profil veritabanından açılır, bozuk ve izinsiz bloklar atlanır", async ({ page, createProfile }) => {

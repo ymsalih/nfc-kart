@@ -79,3 +79,10 @@ export function TextAreaRow({ label, hint, error, ...props }: RowProps & Compone
 export const urlValue = { setValueAs: (value: string | null) => (value ? (toHttpsUrl(value) ?? value) : null) };
 /** Listelerdeki zorunlu linkler için: boş kalırsa şema hata verir. */
 export const requiredUrlValue = { setValueAs: (value: string) => toHttpsUrl(value) ?? value };
+/** Boş alan null, "1.250" 1250 olur. Sayıya benzemeyen yazı olduğu gibi kalır, şema hata verir. */
+export const integerValue = {
+  setValueAs: (value: string | number | null) => {
+    const text = String(value ?? "").replace(/[\s.]/g, "");
+    return text === "" ? null : /^\d+$/.test(text) ? Number(text) : value;
+  },
+};
