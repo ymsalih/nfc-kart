@@ -1,0 +1,109 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { brand } from "@/config/brand";
+import { ActionButton, ActionForm, TextField } from "@/components/form";
+import { Badge } from "@/components/ui/badge";
+import { assignCardByCode } from "@/features/cards/actions";
+import { OrganizationField } from "@/features/organizations/OrganizationField";
+import { listOrganizations } from "@/features/organizations/queries";
+import { savePlacement, setPublished } from "@/features/profiles/actions";
+import { getOwner } from "@/features/profiles/admin-queries";
+import { BlockList } from "@/features/profiles/BlockList";
+import { DetailsForm } from "@/features/profiles/DetailsForm";
+import { loadForEdit, missingBlockLabels } from "@/features/profiles/edit";
+import { InviteForm } from "@/features/profiles/InviteForm";
+import { PalettePicker } from "@/features/profiles/PalettePicker";
+import { Preview } from "@/features/profiles/Preview";
+import { getPalette } from "@/sectors/resolve";
+import { PageTitle, Section } from "../../ui";
+
+export const metadata: Metadata = { title: "Profil" };
+
+const LOGIN_NOTES = {
+  none: "Henüz davet edilmedi. Sayfası ve kartı davetsiz de çalışır.",
+  pending: "Şifre belirlenmedi. Link süresi dolduysa yenisini oluşturun.",
+  ready: "Şifresini belirledi. Şifresini unutursa buradan yenileme linki oluşturun.",
+};
+
+export default async function ProfilePage({ params }: PageProps<"/yonetim/profiller/[id]">) {
+  const profile = await loadForEdit((await params).id);
+  if (!profile) notFound();
+  const { row, sector, organization, blocks } = profile;
+  const [owner, organizations] = await Promise.all([getOwner(row.owner_id), listOrganizations()]);
+  const missing = missingBlockLabels(profile, blocks);
+
+  return (
+    <div className="grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_375px]">
+      <div className="space-y-10">
+        <div className="space-y-4">
+          <PageTitle action={<Badge variant={row.is_published ? "default" : "outline"}>{row.is_published ? "Yayında" : "Taslak"}</Badge>}>
+            {row.full_name}
+          </PageTitle>
+          {missing.length > 0 && <p>Yayına almak için önce doldurun: <strong>{missing.join(", ")}</strong></p>}
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <ActionButton
+              variant={row.is_published ? "outline" : "default"} disabled={!row.is_published && missing.length > 0}
+              action={setPublished.bind(null, row.id, !row.is_published)}
+            >
+              {row.is_published ? "Yayından kaldır" : "Yayına al"}
+            </ActionButton>
+            <a
+              href={row.is_published ? `/${row.slug}` : `/onizleme/${row.id}`} target="_blank"
+              className="py-2 font-medium underline underline-offset-4"
+            >
+              {row.is_published ? "Sayfayı aç" : "Önizlemeyi aç"}
+            </a>
+          </div>
+        </div>
+
+        <Section title="Bilgiler"><DetailsForm row={row} organization={organization} sector={sector} /></Section>
+
+        <Section title="Bölümler" description="Boş bölümler sayfada görünmez.">
+          <BlockList profileId={row.id} blocks={blocks} requiredTypes={sector.requiredBlocks ?? []} />
+        </Section>
+
+        <Section title="Renk">
+          <PalettePicker
+            profileId={row.id} value={getPalette(sector, row.palette).id}
+            options={sector.palettes.map(({ id, label, variables }) => ({ id, label, colors: [variables.bg, variables.surface, variables.accent] }))}
+          />
+        </Section>
+
+        <Section title="Kartlar">
+          {row.cards.length > 0 && (
+            <ul className="flex flex-wrap gap-x-6">
+              {row.cards.map((card) => (
+                <li key={card.id}>
+                  <Link href={`/yonetim/kartlar/${card.code}`} className="inline-block py-2 font-mono underline underline-offset-4">{card.code}</Link>
+                  {card.status === "disabled" && " (kapalı)"}
+                </li>
+              ))}
+            </ul>
+          )}
+          <ActionForm action={assignCardByCode.bind(null, row.id)} submitLabel="Kart bağla" resetOnSuccess className="max-w-sm space-y-4">
+            <TextField name="code" label="Kart kodu" className="font-mono uppercase" autoComplete="off" spellCheck={false} maxLength={8} />
+          </ActionForm>
+        </Section>
+
+        <Section title="Kart sahibinin girişi" description={LOGIN_NOTES[owner.login]}>
+          <InviteForm profileId={row.id} email={owner.email ?? row.email ?? ""} whatsapp={row.whatsapp ?? row.phone} brandName={brand.name} />
+        </Section>
+
+        <Section title="Adres ve organizasyon">
+          <ActionForm action={savePlacement.bind(null, row.id)} submitLabel="Kaydet" className="max-w-md space-y-4">
+            <TextField
+              key={row.slug} name="slug" label="Sayfa adresi" defaultValue={row.slug} maxLength={60} autoCapitalize="none" spellCheck={false}
+              hint="Değişirse eski adres yenisine yönlenir. Kartlar etkilenmez."
+            />
+            <OrganizationField organizations={organizations} value={row.organization_id} />
+          </ActionForm>
+        </Section>
+      </div>
+
+      <aside className="hidden lg:block">
+        <div className="sticky top-6"><Preview profileId={row.id} version={JSON.stringify([row, blocks])} /></div>
+      </aside>
+    </div>
+  );
+}

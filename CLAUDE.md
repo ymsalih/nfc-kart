@@ -43,7 +43,7 @@ Bağımlılık yönü: `app → features → sectors → blocks → lib`. ESLint
 - `src/features/<ozellik>/`: `queries.ts`, `actions.ts`, `schema.ts`
 - `src/components/ui/`: shadcn bileşenleri. `src/config/`: marka ve site adresi, her katman okuyabilir.
 
-**Bloklar:** `View` saf bileşendir, veri çekmez. `Editor` yalnızca panelde ve dinamik import ile yüklenir, herkese açık pakete girmez. Veritabanından gelen veri `schema.safeParse` ile okunur; bozuksa blok atlanır, loglanır, sayfa çökmez. Renk ve font yalnızca CSS değişkenlerinden.
+**Bloklar:** `View` saf bileşendir, veri çekmez. `Editor` yalnızca panelde, `src/blocks/editors.tsx` üzerinden dinamik import ile yüklenir; blok tanımına konmaz, yoksa herkese açık pakete girer. Veritabanından gelen veri `schema.safeParse` ile okunur; bozuksa blok atlanır, loglanır, sayfa çökmez. Renk ve font yalnızca CSS değişkenlerinden.
 
 **Sektörler:** Bloğu farklı göstermek için `blockOverrides`. `sector`, `palette` ve blok `type` veritabanında enum değil metindir.
 

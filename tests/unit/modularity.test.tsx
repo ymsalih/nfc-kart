@@ -1,10 +1,11 @@
+import { existsSync } from "node:fs";
 import { Star } from "lucide-react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { about } from "@/blocks/about";
 import { listingLinks } from "@/blocks/listing_links";
-import { createBlockRegistry } from "@/blocks/registry";
+import { blockRegistry, createBlockRegistry } from "@/blocks/registry";
 import { defineBlock } from "@/blocks/types";
 import { SectorPage } from "@/sectors/SectorPage";
 import type { SectorDefinition } from "@/sectors/types";
@@ -21,6 +22,10 @@ const fakeBlock = defineBlock({
   isEmpty: (data) => !data.dish,
   View: ({ data }) => <p>Günün yemeği: {data.dish}</p>,
 });
+it("her bloğun kendi klasöründe bir düzenleme formu vardır", () => {
+  for (const type of blockRegistry.keys()) expect(existsSync(`src/blocks/${type}/Editor.tsx`), type).toBe(true);
+});
+
 const registry = createBlockRegistry([about, listingLinks, fakeBlock]);
 
 const color = "#000000";

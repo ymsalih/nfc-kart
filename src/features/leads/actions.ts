@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 import { z } from "zod";
 import { HONEYPOT_FIELD, type LeadState, type LeadValues } from "@/blocks/lead_form/state";
+import { allow } from "@/lib/rate-limit";
 import { createServiceClient } from "@/lib/supabase/service";
 import { visitorHash } from "@/lib/visitor";
 import { getSector } from "@/sectors/registry";
@@ -48,18 +49,10 @@ export async function submitLead(
   try {
     const id = z.uuid().parse(profileId);
     const supabase = createServiceClient();
-
-    const isAllowed = async (key: string, limit: number) => {
-      const { data, error } = await supabase.rpc("consume_rate_limit", {
-        p_key: key, p_limit: limit, p_window_seconds: HOUR,
-      });
-      if (error) throw new Error(`Hız sınırı okunamadı: ${error.message}`);
-      return data;
-    };
     // İkinci sınır, çok sayıda adresten gelen toplu gönderim içindir.
     const allowed =
-      (await isAllowed(`lead:${id}:${visitorHash(await headers())}`, 5)) &&
-      (await isAllowed(`lead:${id}`, 60));
+      (await allow(`lead:${id}:${visitorHash(await headers())}`, 5, HOUR)) &&
+      (await allow(`lead:${id}`, 60, HOUR));
     if (!allowed) {
       return { status: "error", values, message: "Çok sayıda deneme yapıldı. Bir saat sonra yeniden dene." };
     }

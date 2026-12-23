@@ -9,6 +9,9 @@ const baseURL = `http://localhost:${PORT}`;
 export default defineConfig({
   testDir: "./tests/e2e",
   fullyParallel: true,
+  // Veritabanı bulutta: yavaş ağda çok adımlı akışlar varsayılan süreye sığmıyor.
+  timeout: 90_000,
+  expect: { timeout: 15_000 },
   forbidOnly: Boolean(process.env.CI),
   reporter: process.env.CI ? "github" : "list",
   use: { baseURL, locale: "tr-TR", timezoneId: "Europe/Istanbul" },
@@ -19,7 +22,8 @@ export default defineConfig({
   webServer: {
     command: `pnpm build && pnpm start --port ${PORT}`,
     url: baseURL,
-    env: { NEXT_PUBLIC_SITE_URL: baseURL },
+    // E-postalar gerçek sağlayıcıya değil, testin kendi açtığı sunucuya gider.
+    env: { NEXT_PUBLIC_SITE_URL: baseURL, SMTP_HOST: "127.0.0.1", SMTP_PORT: "3125", SMTP_USER: "", SMTP_FROM: "test@example.test" },
     timeout: 180_000,
   },
 });

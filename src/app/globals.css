@@ -1,4 +1,11 @@
-@import "tailwindcss";
+/* Herkese açık sayfaların stili. Panelin sınıfları admin.css'te kalır, profil sayfasına gömülmez. */
+@import "tailwindcss" source(none);
+@source "../app";
+@source "../blocks";
+@source "../sectors";
+@source not "../app/(account)";
+@source not "../blocks/**/Editor.tsx";
+@source not "../blocks/editor.tsx";
 
 @utility font-display {
   font-family: var(--font-display), serif;

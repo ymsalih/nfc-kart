@@ -32,7 +32,7 @@ pnpm dev
 | `pnpm test:db` | Veritabanı yetki testleri (deneme projesine karşı) |
 | `pnpm test:e2e` | Uçtan uca testler (Playwright, üretim derlemesiyle) |
 | `pnpm build` | Üretim derlemesi |
-| `pnpm kart` | Kart kodu üretir, profile bağlar, kapatır (kullanımı yazdırır) |
+| `pnpm yonetici <e-posta>` | Yönetici hesabı açar, şifre belirleme linkini yazdırır |
 | `pnpm db:ping` | Ücretsiz deneme projesi durdurulmasın diye veritabanına küçük istekler atar |
 | `pnpm db:push` | Yeni migration'ları `.env.local` içindeki veritabanına gönderir |
 | `pnpm db:types` | Şemadan TypeScript tiplerini üretir |

@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
-import { test as base } from "@playwright/test";
+import { type BrowserContext, type Page, test as base } from "@playwright/test";
+import { createClient, type User } from "@supabase/supabase-js";
 import pg from "pg";
 import { generateCardCode } from "@/lib/card-code";
 import { assertTestDatabase, connectionOptions } from "../db/connection";
@@ -9,7 +10,20 @@ export interface SeededProfile {
   slug: string;
 }
 
+interface Account {
+  user: User;
+  password: string;
+}
+
+interface WorkerSeed {
+  pool: pg.Pool;
+  accounts: { create: (role?: "admin") => Promise<Account> };
+  adminState: Awaited<ReturnType<BrowserContext["storageState"]>>;
+}
+
 interface Seed {
+  /** Yönetici olarak girilmiş sayfa. */
+  adminPage: Page;
   db: pg.Pool;
   /** Deneme veritabanında profil açar, test bitince siler. */
   createProfile: (options?: { published?: boolean; blocks?: [type: string, data: object][] }) => Promise<SeededProfile>;
@@ -17,7 +31,7 @@ interface Seed {
   createCard: (profileId: string | null) => Promise<string>;
 }
 
-export const test = base.extend<Seed, { pool: pg.Pool }>({
+export const test = base.extend<Seed, WorkerSeed>({
   pool: [
     async ({}, provide) => {
       const url = process.env.SUPABASE_DB_URL;
@@ -29,6 +43,45 @@ export const test = base.extend<Seed, { pool: pg.Pool }>({
     },
     { scope: "worker" },
   ],
+  accounts: [
+    async ({ pool }, provide) => {
+      const { NEXT_PUBLIC_SUPABASE_URL: url, SUPABASE_SECRET_KEY: key } = process.env;
+      const { auth } = createClient(url!, key!, { auth: { persistSession: false, autoRefreshToken: false } });
+      const ids: string[] = [];
+      await provide({
+        create: async (role) => {
+          const password = randomBytes(18).toString("base64url");
+          const { data, error } = await auth.admin.createUser({
+            email: `e2e-${randomBytes(6).toString("hex")}@example.test`, password, email_confirm: true,
+            // Kullanıcının kendi değiştirebildiği alandaki rol hiçbir yetki vermemeli.
+            user_metadata: { role: "admin" }, app_metadata: role ? { role } : {},
+          });
+          if (error) throw error;
+          ids.push(data.user.id);
+          return { user: data.user, password };
+        },
+      });
+      await pool.query("delete from auth.users where id = any($1)", [ids]);
+    },
+    { scope: "worker" },
+  ],
+  adminState: [
+    async ({ accounts, browser, pool }, provide) => {
+      const { user, password } = await accounts.create("admin");
+      await pool.query("delete from rate_limits where key like 'login:%' or key like 'reset:%'");
+      const page = await browser.newPage({ baseURL: "http://localhost:3100" });
+      await signIn(page, user.email!, password);
+      await page.waitForURL("**/yonetim/profiller");
+      await provide(await page.context().storageState());
+      await page.context().close();
+    },
+    { scope: "worker" },
+  ],
+  adminPage: async ({ adminState, browser, contextOptions }, provide) => {
+    const context = await browser.newContext({ ...contextOptions, storageState: adminState });
+    await provide(await context.newPage());
+    await context.close();
+  },
   db: async ({ pool }, provide) => provide(pool),
   createProfile: async ({ pool }, provide) => {
     const created: { id: string; organization: string }[] = [];
@@ -77,5 +130,12 @@ export const test = base.extend<Seed, { pool: pg.Pool }>({
     }
   },
 });
+
+export async function signIn(page: Page, email: string, password: string) {
+  await page.goto("/giris");
+  await page.getByLabel("E-posta").fill(email);
+  await page.getByLabel("Şifre", { exact: true }).fill(password);
+  await page.getByRole("button", { name: "Giriş yap" }).click();
+}
 
 export { expect } from "@playwright/test";

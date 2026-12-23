@@ -1,6 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import type { ComponentType } from "react";
 import type { z } from "zod";
+import type { ActionResult } from "@/lib/action-result";
 import type { LeadAction } from "./lead_form/state";
 
 /** Bloğun sayfadan aldığı, kendi verisinde olmayan bilgiler. */
@@ -14,6 +15,12 @@ export interface BlockContext {
 export interface BlockViewProps<T> {
   data: T;
   context: BlockContext;
+}
+
+/** `Editor.tsx` dosyalarının aldığı özellikler (editors.ts). */
+export interface BlockEditorProps<T> {
+  value: T;
+  onSave: (data: T) => Promise<ActionResult>;
 }
 
 /** Bağlı ofisin ortak bilgileri. Profildeki değer doluysa o kazanır. */

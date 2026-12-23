@@ -1,0 +1,55 @@
+/* Giriş, kart sahibi paneli ve yönetim. globals.css'ten sonra yüklenir. */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@source "./(account)";
+@source "../components";
+@source "../features";
+@source "../blocks/**/Editor.tsx";
+@source "../blocks/editor.tsx";
+
+/* Yalnızca açık tema var: shadcn'in koyu tema sınıfları telefon koyu moddayken devreye girmesin. */
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-popover: var(--background);
+  --color-popover-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--muted);
+  --color-secondary-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--muted);
+  --color-accent-foreground: var(--foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--primary);
+}
+
+:root {
+  --background: #ffffff;
+  --foreground: #1a1d21;
+  --muted: #f1f3f5;
+  --muted-foreground: #59616b;
+  --border: #dde1e6;
+  --input: #8b939d;
+  --primary: #1f4f8f;
+  --primary-foreground: #ffffff;
+  --destructive: #b3261e;
+  --focus: var(--primary);
+}
+
+/* Tailwind 4 çizgileri yazı renginde çizer; panelde varsayılan açık gri. */
+@layer base {
+  .panel, .panel * { border-color: var(--border); }
+}
+
+.panel {
+  min-height: 100dvh;
+  background: var(--background);
+  color: var(--foreground);
+}

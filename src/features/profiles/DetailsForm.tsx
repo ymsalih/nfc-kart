@@ -1,0 +1,29 @@
+import { ActionForm, TextAreaField, TextField } from "@/components/form";
+import { formatPhone } from "@/lib/phone";
+import { saveDetails } from "./actions";
+import type { EditableProfile } from "./edit";
+
+export function DetailsForm({ row, organization, sector }: Pick<EditableProfile, "row" | "organization" | "sector">) {
+  return (
+    <ActionForm action={saveDetails.bind(null, row.id)} submitLabel="Kaydet">
+      <div className="grid gap-4 sm:grid-cols-2">
+        <TextField name="full_name" label="Ad soyad" maxLength={80} defaultValue={row.full_name} />
+        <TextField name="title" label="Unvan" maxLength={80} defaultValue={row.title ?? ""} />
+        <TextField
+          name="company" label="İşletme adı" maxLength={120} defaultValue={row.company ?? ""}
+          hint={organization ? `Boş bırakılırsa ${organization.name} yazar.` : undefined}
+        />
+        <TextField
+          name="email" label="E-posta" type="email" defaultValue={row.email ?? ""}
+          hint="Yalnızca rehbere kaydedilen kişi kartında yer alır."
+        />
+        <TextField name="phone" label="Telefon" type="tel" defaultValue={formatPhone(row.phone ?? "")} />
+        <TextField name="whatsapp" label="WhatsApp" type="tel" defaultValue={formatPhone(row.whatsapp ?? "")} />
+      </div>
+      <TextAreaField
+        name="whatsapp_message" label="Hazır WhatsApp mesajı" rows={2} maxLength={300} defaultValue={row.whatsapp_message ?? ""}
+        hint={`Boş bırakılırsa: ${sector.whatsappMessage}`}
+      />
+    </ActionForm>
+  );
+}

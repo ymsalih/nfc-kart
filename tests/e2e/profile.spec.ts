@@ -50,7 +50,7 @@ test.describe("örnek emlak sayfası", () => {
     });
     await page.goto("/demo/emlak", { waitUntil: "networkidle" });
     expect(scripts.length).toBeGreaterThan(0);
-    expect((await Promise.all(scripts)).join("")).not.toContain("ZodError");
+    expect((await Promise.all(scripts)).join("").includes("ZodError")).toBe(false);
   });
 
   test("paylaşım görseli üretilir", async ({ page, request }) => {
