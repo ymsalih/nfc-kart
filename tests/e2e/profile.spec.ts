@@ -192,3 +192,22 @@ test("çalışma saatleri tek satırdır, dokununca bütün hafta açılır", as
   await page.getByText("Çalışma saatleri").click();
   await expect(page.getByText("Pazartesi")).toBeVisible();
 });
+
+test("Türkçe harfler kelimenin kalanıyla aynı yazı tipi dosyasından gelir", async ({ page }) => {
+  const files: string[] = [];
+  page.on("request", (request) => { if (/\.woff2?(\?|$)/.test(request.url())) files.push(request.url()); });
+  await page.goto("/demo/kuyumcu", { waitUntil: "networkidle" });
+  expect(new Set(files).size).toBe(1);
+
+  // Dosya inmiş olsa da harf içinde yoksa tarayıcı onu sessizce başka yazı tipiyle çizer.
+  await page.evaluate(() => { document.body.innerHTML = '<p id="harfler">çğıöşü ÇĞİÖŞÜ âîû Işık Şahinoğlu</p>'; });
+  const devtools = await page.context().newCDPSession(page);
+  await devtools.send("DOM.enable");
+  await devtools.send("CSS.enable");
+  const { root } = await devtools.send("DOM.getDocument");
+  const { nodeId } = await devtools.send("DOM.querySelector", { nodeId: root.nodeId, selector: "#harfler" });
+  await expect.poll(async () => {
+    const { fonts } = await devtools.send("CSS.getPlatformFontsForNode", { nodeId });
+    return fonts.map((font) => [font.familyName, font.isCustomFont]);
+  }).toEqual([["Kart Sans", true]]);
+});

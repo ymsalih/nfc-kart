@@ -1,12 +1,13 @@
 /*
- * ğ Ğ ş Ş İ için bütün latin-ext dosyası inmesin diye aynı fontun yalnızca bu beş harfi.
- * latin-ext diğer dillerin harfleri için font.ts içinde durur.
+ * Diğer dillerin harfleri (ł, ő, č): yalnızca adında bu harfler geçen sayfada iner.
+ * Türkçe harfler (ğ Ğ ı İ ş Ş) aralıkta yoktur, onlar font.ts içindeki ana dosyadan gelir.
  */
 @font-face {
-  font-family: "Kart Sans TR";
-  src: url("./fonts/kart-sans-turkish.woff2") format("woff2");
+  font-family: "Kart Sans Ext";
+  src: url("./fonts/kart-sans-ext.woff2") format("woff2");
   font-weight: 200 900;
   font-stretch: 75% 125%;
   font-display: swap;
-  unicode-range: U+011E-011F, U+0130, U+015E-015F;
+  unicode-range: U+0100-011D, U+0120-012F, U+0132-0151, U+0154-015D, U+0160-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7,
+    U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }

@@ -8,7 +8,7 @@
 @source not "../blocks/editor.tsx";
 
 @utility font-kart {
-  font-family: "Kart Sans TR", var(--font-mona), sans-serif;
+  font-family: "Kart Sans Ext", var(--font-sans-tr), sans-serif;
 }
 
 @layer base {
