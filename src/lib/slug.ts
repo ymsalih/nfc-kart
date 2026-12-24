@@ -1,7 +1,7 @@
 /** Uygulamanın kendi adresleri. Yeni bir üst düzey rota eklenince buraya da eklenir (testi var). */
 export const RESERVED_SLUGS: ReadonlySet<string> = new Set([
   "k", "kart", "panel", "yonetim", "giris", "cikis", "demo", "api", "davet", "kvkk", "gizlilik",
-  "onizleme", "sifre", "iletisim", "hakkimizda", "destek", "admin", "www",
+  "onizleme", "sifre", "iletisim", "hakkimizda", "destek", "siparis", "admin", "www",
 ]);
 
 const LETTERS: Record<string, string> = { ı: "i", ğ: "g", ş: "s", ç: "c", ö: "o", ü: "u" };

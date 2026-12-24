@@ -5,7 +5,8 @@ import { type BlockRegistry, blockRegistry } from "@/blocks/registry";
 import type { BlockContext, BlockViewProps } from "@/blocks/types";
 import { BrandFooter } from "./BrandFooter";
 import { CardTemplate } from "./CardTemplate";
-import { allowsExternalLinks, getPalette, initials, resolveActions, resolveBlocks, withOrganization } from "./resolve";
+import { initials } from "@/lib/initials";
+import { allowsExternalLinks, getPalette, resolveActions, resolveBlocks, withOrganization } from "./resolve";
 import type { ProfileInput, SectorDefinition } from "./types";
 
 interface Props<Type extends string> extends ProfileInput {

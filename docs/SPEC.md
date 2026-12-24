@@ -534,3 +534,11 @@ Bu bölüm önceki bölümlerin önüne geçer.
     - Yönetimde profilin üstünde "Sırada ne var?" adımları durur: bölümler, yayın, kart, baskı ve çip, davet. Zorunlu adımlar bitince kaybolur.
     - Şifre alanlarında yazılan gösterilebilir. Formda hata olunca ilk hatalı alana gidilir.
     - Sayfa bulunamadı, hata ve kart uyarısı ekranlarında marka ve çıkış yolu vardır.
+
+**25.12.2026, işletme sahibinin "WhatsApp'tan sipariş verilecek bir sayfa olsun" isteği**
+
+26. Sipariş sayfası: `/siparis` meslek seçtirir, `/siparis/<sektor>` kartı canlı gösterir.
+    - Yazılan ad ve unvan, seçilen renk anında kartın ön yüzünde görünür. Yazıların yeri baskı dosyasıyla aynı hesaptan gelir (`src/sectors/print/front.ts`).
+    - "WhatsApp'tan fiyat al" düğmesi hazır mesajla `brand.whatsapp` numarasına açılır. Hiçbir alan zorunlu değildir, boş alan mesaja yazılmaz.
+    - Sipariş veritabanına kaydedilmez, sitede fiyat yazmaz, ödeme alınmaz.
+    - Numara girilene kadar ana sayfada ve örnek sayfalarda sipariş düğmesi görünmez.

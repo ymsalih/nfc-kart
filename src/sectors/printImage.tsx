@@ -1,15 +1,15 @@
 import "server-only";
 import { ImageResponse } from "next/og";
 import type { ReactNode } from "react";
+import { initials } from "@/lib/initials";
 import { withDpi } from "@/lib/png";
 import { qrShape } from "@/lib/qr";
-import { colorsOf, getPalette, initials } from "./resolve";
+import { frontText, HEIGHT, printNameStyle, TAP_WAVES, WIDTH } from "./print/front";
+import { colorsOf, getPalette } from "./resolve";
 import { loadFonts } from "./share-fonts";
 import type { ColorOf, PrintSide, ProfileContent, SectorDefinition } from "./types";
 
 const DPI = 600;
-/** Kart 85,6 × 54 mm. Her kenarda 3 mm taşma payı vardır, matbaa keserken gider. Birim: 0,1 mm. */
-const [WIDTH, HEIGHT] = [916, 600];
 const PX = DPI / 254;
 const px = (units: number) => Math.round(units * PX);
 /** `module`: QR karesi tam piksel olsun ki kenarları bulanıklaşmasın. */
@@ -17,23 +17,6 @@ const DEFAULT_QR: { top: number; module: number; hasPlate?: boolean } = { top: 9
 
 /** Arka yüzdeki baş harflerin sol üst köşeleri. */
 const PATTERN = [0, 1, 2, 3].flatMap((row) => [0, 1, 2].map((column) => [52 + column * 118 + (row % 2) * 40, 56 + row * 104] as const)).filter(([x]) => x < 220);
-
-const DEFAULT_TEXT = { width: 540, name: [250, 58], title: [322, 27], tap: [398, 24] } as const;
-
-const upper = (text: string) => text.toLocaleUpperCase("tr-TR");
-/** Uzun ad ve unvan süslemelerin üstüne taşmasın diye küçülür. `glyph`: büyük harfin ortalama genişliği. */
-const fit = (text: string, size: number, glyph: number, width: number) => Math.min(size, width / (text.length * glyph));
-
-/** Tek satırda okunmayacak kadar küçülen ad, satırları en dengeli olacak yerden ikiye bölünür. */
-function fitName(name: string, size: number, width: number): { lines: string[]; size: number } {
-  const single = fit(name, size, 0.72, width);
-  const words = name.split(" ");
-  if (single >= size * 0.6 || words.length < 2) return { lines: [name], size: single };
-  const longest = (lines: string[]) => Math.max(...lines.map((line) => line.length));
-  const lines = words.slice(1).map((_, i) => [words.slice(0, i + 1).join(" "), words.slice(i + 1).join(" ")])
-    .reduce((best, next) => (longest(next) < longest(best) ? next : best));
-  return { lines, size: Math.min(size * 0.55, ...lines.map((line) => fit(line, size, 0.72, width))) };
-}
 
 function Center({ top, children }: { top: number; children: ReactNode }) {
   return <div style={{ position: "absolute", top: px(top), left: 0, width: px(WIDTH), display: "flex", justifyContent: "center", alignItems: "center" }}>{children}</div>;
@@ -50,7 +33,8 @@ export async function createPrintImage(
   const overrides = print.colors?.[getPalette({ palettes }, palette).id];
   const color: ColorOf = (name) => overrides?.[name] ?? pageColor(name);
   const ink = color("card-ink");
-  const { hasBand = true, text = DEFAULT_TEXT, qr: qrBox = DEFAULT_QR, nameStyle = pageNameStyle } = print;
+  const { hasBand = true, qr: qrBox = DEFAULT_QR } = print;
+  const nameStyle = printNameStyle({ print, nameStyle: pageNameStyle });
   const { hasPlate = false } = qrBox;
 
   const letters = initials(profile.fullName);
@@ -59,10 +43,8 @@ export async function createPrintImage(
   const strong = hasPlate ? { fontFamily: nameFont } : {};
 
   const front = () => {
-    const name = upper(profile.fullName);
-    const title = upper(profile.title ?? "");
-    const { lines, size } = fitName(name, text.name[1], text.width);
-    const nameSize = px(size);
+    const { name, title, tap } = frontText(print.text, profile);
+    const nameSize = px(name.size);
     return (
       <>
         {monogram && (
@@ -72,17 +54,17 @@ export async function createPrintImage(
             </div>
           </Center>
         )}
-        <Center top={text.name[0]}>
-          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", height: px(text.name[1] * 1.15), fontFamily: nameFont, color: overrides?.name ?? ink, fontSize: nameSize, lineHeight: 1.14, letterSpacing: parseFloat(nameStyle.tracking) * nameSize }}>
-            {lines.map((line) => <div key={line}>{line}</div>)}
+        <Center top={name.top}>
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", height: px(name.height), fontFamily: nameFont, color: overrides?.name ?? ink, fontSize: nameSize, lineHeight: 1.14, letterSpacing: parseFloat(nameStyle.tracking) * nameSize }}>
+            {name.lines.map((line) => <div key={line}>{line}</div>)}
           </div>
         </Center>
-        {title && <Center top={text.title[0]}><div style={{ fontSize: Math.min(px(fit(title, text.title[1], 0.64, text.width)), nameSize * 0.75), lineHeight: 1.2, color: color("card-muted") }}>{title}</div></Center>}
-        <Center top={text.tap[0]}>
-          <svg width={px(text.tap[1] * 1.4)} height={px(text.tap[1] * 1.4)} viewBox="0 0 24 24" fill="none" stroke={ink} strokeWidth="2.2" strokeLinecap="round">
-            <path d="M6 9.2a5.2 5.2 0 0 1 0 5.6M10 6.6a10 10 0 0 1 0 10.8M14 4a15 15 0 0 1 0 16" />
+        {title && <Center top={title.top}><div style={{ fontSize: px(title.size), lineHeight: 1.2, color: color("card-muted") }}>{title.text}</div></Center>}
+        <Center top={tap.top}>
+          <svg width={px(tap.size * 1.4)} height={px(tap.size * 1.4)} viewBox="0 0 24 24" fill="none" stroke={ink} strokeWidth="2.2" strokeLinecap="round">
+            <path d={TAP_WAVES} />
           </svg>
-          <div style={{ marginLeft: px(6), fontSize: px(text.tap[1]), ...strong }}>+ TELEFONLA OKUT</div>
+          <div style={{ marginLeft: px(6), fontSize: px(tap.size), ...strong }}>+ TELEFONLA OKUT</div>
         </Center>
       </>
     );

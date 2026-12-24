@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { RevealIbansResult } from "@/blocks/iban/state";
+import { brand } from "@/config/brand";
 import { submitDemoLead } from "@/features/leads/actions";
 import { getSector, sectorIds } from "@/sectors/registry";
 import { SectorPage } from "@/sectors/SectorPage";
@@ -31,8 +33,9 @@ export default async function DemoPage({ params }: PageProps<"/demo/[sector]">) 
   if (!sector) notFound();
   return (
     <>
-      <p className="bg-white px-4 py-2 text-center text-sm text-neutral-800">
-        Örnek sayfa. Kişi ve bilgiler kurgusaldır.
+      <p className="flex min-h-11 items-center justify-center gap-4 bg-white px-4 text-sm text-neutral-800">
+        Örnek sayfa. Kişi kurgusaldır.
+        {brand.whatsapp && <Link href={`/siparis/${sector.id}`} className="flex min-h-11 items-center font-semibold underline underline-offset-4">Bu karttan istiyorum</Link>}
       </p>
       {/* Örnek duyuruların bitiş tarihi yoktur, o anki saate gerek kalmaz. */}
       <SectorPage

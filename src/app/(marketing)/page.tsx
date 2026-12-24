@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { brand } from "@/config/brand";
-import { whatsappUrl } from "@/lib/phone";
 import { getSector, sectorIds } from "@/sectors/registry";
 import { Waves } from "../BrandLink";
 import { PhonePreview } from "./PhonePreview";
 import { SectorCard } from "./SectorCard";
+import { SectorGrid } from "./SectorGrid";
 import { SiteFooter } from "./SiteFooter";
 
 const HEADLINE = "Kartınızı yaklaştırın, sayfanız açılsın.";
@@ -33,6 +33,7 @@ const QUESTIONS = [
 const container = "mx-auto max-w-[70rem] px-5 sm:px-8";
 const heading = "text-[1.75rem] leading-tight font-semibold tracking-[-0.025em] text-balance sm:text-[2.5rem]";
 const button = "inline-flex min-h-14 items-center justify-center rounded-[14px] bg-[#16181c] px-7 text-lg font-semibold text-white";
+const secondaryButton = "inline-flex min-h-14 items-center justify-center rounded-[14px] border border-[#878c94] px-7 text-lg font-semibold";
 
 export default function HomePage() {
   const showcase = getSector(sectorIds[0]!)!;
@@ -47,7 +48,10 @@ export default function HomePage() {
           <div className="lg:pb-16">
             <h1 className="text-[clamp(2.5rem,11vw,4rem)] leading-[1.02] font-semibold tracking-[-0.04em] text-balance">{HEADLINE}</h1>
             <p className="mt-5 max-w-md text-lg leading-relaxed text-pretty text-[#4c5158] sm:text-xl sm:leading-relaxed">{SUMMARY}</p>
-            <a href="#ornekler" className={`${button} mt-8`}>Örnek sayfaları görün</a>
+            <div className="mt-8 flex flex-wrap gap-3">
+              {brand.whatsapp && <Link href="/siparis" className={button}>Kart siparişi verin</Link>}
+              <a href="#ornekler" className={brand.whatsapp ? secondaryButton : button}>Örnek sayfaları görün</a>
+            </div>
           </div>
           {/* Dar ekranda kart telefonun üst kenarına, geniş ekranda arkasına yaklaşır. İkisinde de gerçek okutma yeridir. */}
           <div className="relative mx-auto h-[35rem] w-full max-w-[21rem] sm:h-[34rem] sm:max-w-[36rem] lg:h-full">
@@ -62,20 +66,7 @@ export default function HomePage() {
       <main>
         <section aria-labelledby="ornekler" className={`${container} py-20 sm:py-28`}>
           <h2 id="ornekler" className={`${heading} scroll-mt-8`}>Mesleğinizi seçin, örnek sayfayı görün</h2>
-          <ul className="mt-8 grid grid-cols-2 gap-x-3 gap-y-6 sm:mt-12 sm:gap-x-6 sm:gap-y-9 lg:grid-cols-4">
-            {sectorIds.map((id) => {
-              const sector = getSector(id)!;
-              return (
-                <li key={id}>
-                  <Link href={`/demo/${id}`} className="block rounded-xl font-medium sm:text-lg">
-                    <SectorCard sector={sector} />
-                    <span className="flex min-h-11 items-center pt-1">{sector.label}</span>
-                  </Link>
-                </li>
-              );
-            })}
-            <li className="text-pretty text-[#4c5158] sm:text-lg">Mesleğiniz burada yok mu? Genel sayfa her işe uyar.</li>
-          </ul>
+          <SectorGrid hrefPrefix="/demo" className="mt-8 sm:mt-12" />
         </section>
 
         <section className="bg-[#eff0f2]">
@@ -110,8 +101,8 @@ export default function HomePage() {
 
         {brand.whatsapp && (
           <section className={`${container} pb-20 sm:pb-28`}>
-            <h2 className={heading}>Kart almak için bize yazın</h2>
-            <a href={whatsappUrl(brand.whatsapp, "Merhaba, NFC kart hakkında bilgi almak istiyorum.")} className={`${button} mt-6`}>WhatsApp&apos;tan yazın</a>
+            <h2 className={heading}>Kartınızı adınızla görün, fiyat alın</h2>
+            <Link href="/siparis" className={`${button} mt-6`}>Kart siparişi verin</Link>
           </section>
         )}
       </main>
