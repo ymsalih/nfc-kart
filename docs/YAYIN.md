@@ -18,7 +18,7 @@ pnpm deneme:ayarlar https://DENEME-ADRESİ
 
 ## 1. Karar verilecekler
 
-- [ ] **KARAR: Marka adı.** `src/config/brand.ts` → `name`
+- [x] **KARAR: Marka adı.** Dijiprofil (`src/config/brand.ts` → `name`). Marka tescili ayrıca sorgulanır.
 - [ ] **KARAR: Alan adı.** Satın alınır, otomatik yenileme açılır. Süresi dolarsa bütün kartlar ölür.
 - [ ] **KARAR: WhatsApp hattı.** `src/config/brand.ts` → `whatsapp` (`+905xxxxxxxxx`). Boşken ana sayfada ve kapalı kart sayfasında iletişim düğmesi çıkmaz.
 - [ ] **KARAR: Barındırma şirketi.** Node.js 22.18 ya da yenisini çalıştırmalı. Ziyaretçinin gerçek IP adresini `x-forwarded-for` başlığının başına kendisi yazmalı (bölüm 4).
