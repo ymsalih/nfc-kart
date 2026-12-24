@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 import { securityHeaders } from "./src/config/security-headers";
-import { getSiteUrl } from "./src/config/site-url";
+import { getSiteUrl, isTrialSite } from "./src/config/site-url";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
@@ -10,7 +10,9 @@ const nextConfig: NextConfig = {
   logging: { serverFunctions: false },
   headers: async () => [{
     source: "/:path*",
-    headers: securityHeaders({ isHttps: getSiteUrl().startsWith("https://"), isDev: process.env.NODE_ENV === "development" }),
+    headers: securityHeaders({
+      isHttps: getSiteUrl().startsWith("https://"), isDev: process.env.NODE_ENV === "development", isTrial: isTrialSite(),
+    }),
   }],
   // Paylaşım görseli bu dosyaları çalışırken okur, sunucuya kopyalanmaları gerekir.
   outputFileTracingIncludes: { "/**/opengraph-image*": ["./src/sectors/fonts/*.woff"] },

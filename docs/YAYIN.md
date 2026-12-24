@@ -4,6 +4,21 @@ Sırayla yapılır. **KARAR** yazanları yalnızca işletme sahibi verir, diğer
 
 > **En önemli kural:** Alan adı ve `/k/KOD` yolu kartların içine kalıcı yazılır. 1. bölüm bitmeden tek kart bile basılmaz.
 
+## 0. İnternetteki deneme sitesi
+
+Siteyi telefondan görmek içindir, satış için değildir. Vercel'de çalışır, **deneme veritabanını** kullanır ve adresi hiçbir karta basılmaz. `TRIAL_SITE=1` olduğu için kart ekranlarında uyarı durur ve sayfalar arama motoruna girmez. Vercel'in ücretsiz planı ticari kullanıma kapalıdır: satışa başlarken ücretli plana ya da başka bir şirkete geçilir.
+
+Ayarları gönderir (değerler ekrana yazılmaz), sonra siteyi günceller:
+
+```powershell
+pnpm deneme:ayarlar https://DENEME-ADRESİ
+```
+```powershell
+vercel --prod
+```
+
+`vercel.json` yalnızca Vercel'e sunucunun Frankfurt'ta, veritabanının yanında çalışacağını söyler. Başka şirkete geçilirse silinir.
+
 ## 1. Karar verilecekler
 
 - [ ] **KARAR: Marka adı.** `src/config/brand.ts` → `name`
@@ -44,7 +59,7 @@ Deneme projesi canlı için kullanılmaz.
 ## 4. Siteyi yayına koyma
 
 - [ ] Kod, gizli (private) bir Git deposuna gönderilir. Depoda `.env` dosyası olmadığı görülür.
-- [ ] Barındırma paneline şu değişkenler girilir: `NEXT_PUBLIC_SITE_URL` (https ile), `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `VISITOR_HASH_SECRET`, `SMTP_*`, `ALERT_EMAIL`.
+- [ ] Barındırma paneline şu değişkenler girilir: `NEXT_PUBLIC_SITE_URL` (https ile), `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `VISITOR_HASH_SECRET`, `OPEN_SECTORS`, `SMTP_*`, `ALERT_EMAIL`. `TRIAL_SITE` canlıya **girilmez**.
 - [ ] `SUPABASE_DB_URL` ve `BACKUP_PASSWORD` barındırmaya **girilmez**, yalnızca bilgisayarda durur.
 - [ ] Derleme komutu `pnpm build`, çalıştırma `pnpm start`.
 - [ ] Alan adı bağlanır, `www` ile yazan da aynı siteye gelir, https çalışır.

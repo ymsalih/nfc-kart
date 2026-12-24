@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { getSiteUrl } from "@/config/site-url";
+import { getSiteUrl, isTrialSite } from "@/config/site-url";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -15,11 +15,10 @@ export function SearchForm({ label, value, children }: { label: string; value: s
 
 /** Kart adresi kalıcıdır: yanlış adresle basılan kart kurtarılamaz. */
 export function SiteAddressWarning() {
-  const siteUrl = getSiteUrl();
-  if (siteUrl.startsWith("https://")) return null;
+  if (!isTrialSite()) return null;
   return (
     <p role="note" className="rounded-md border border-destructive p-3 text-sm">
-      <strong className="text-destructive">Deneme adresi:</strong> Linkler ve QR kodları şu an {siteUrl} adresini açar.
+      <strong className="text-destructive">Deneme adresi:</strong> Linkler ve QR kodları şu an {getSiteUrl()} adresini açar.
       Bunları satılacak karta yazmayın, matbaaya göndermeyin.
     </p>
   );

@@ -3,7 +3,7 @@
  * Sayfalar önbellekten geldiği için istek başına nonce üretilemez, bu yüzden Next.js'in satır içi
  * betiklerine izin verilir. Dışarıdan betik, stil ya da çerçeve yüklenemez; form ve istekler yalnızca bize gider.
  */
-export function securityHeaders({ isHttps, isDev }: { isHttps: boolean; isDev: boolean }): { key: string; value: string }[] {
+export function securityHeaders({ isHttps, isDev, isTrial }: { isHttps: boolean; isDev: boolean; isTrial: boolean }): { key: string; value: string }[] {
   const policy = [
     "default-src 'self'",
     `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
@@ -26,5 +26,6 @@ export function securityHeaders({ isHttps, isDev }: { isHttps: boolean; isDev: b
     { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
     // Alt alan adları bilerek dışarıda: orada https olmayan başka bir hizmet olabilir.
     ...(isHttps ? [{ key: "Strict-Transport-Security", value: "max-age=31536000" }] : []),
+    ...(isTrial ? [{ key: "X-Robots-Tag", value: "noindex" }] : []),
   ];
 }
