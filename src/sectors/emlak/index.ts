@@ -14,7 +14,6 @@ export const emlak: SectorDefinition = {
     "location", "google_review", "social", "trade_license",
   ],
   defaultBlocks,
-  requiredBlocks: ["trade_license"],
   primaryAction: "whatsapp",
   whatsappMessage: "Merhaba, kartınızdan ulaşıyorum.",
   leadForm: {

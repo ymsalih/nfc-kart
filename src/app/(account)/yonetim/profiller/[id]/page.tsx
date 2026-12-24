@@ -14,7 +14,7 @@ import { savePlacement, setPublished } from "@/features/profiles/actions";
 import { getOwner } from "@/features/profiles/admin-queries";
 import { BlockList } from "@/features/profiles/BlockList";
 import { DetailsForm } from "@/features/profiles/DetailsForm";
-import { loadForEdit, missingBlockLabels } from "@/features/profiles/edit";
+import { loadForEdit } from "@/features/profiles/edit";
 import { InviteForm } from "@/features/profiles/InviteForm";
 import { PalettePicker } from "@/features/profiles/PalettePicker";
 import { Preview } from "@/features/profiles/Preview";
@@ -37,7 +37,6 @@ export default async function ProfilePage({ params }: PageProps<"/yonetim/profil
   const [owner, organizations, cards, bankAccounts] = await Promise.all([
     getOwner(row.owner_id), listOrganizations(), listProfileCards(row.id), listBankAccounts(profile),
   ]);
-  const missing = missingBlockLabels(profile, blocks);
 
   return (
     <div className="grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_375px]">
@@ -46,10 +45,9 @@ export default async function ProfilePage({ params }: PageProps<"/yonetim/profil
           <PageTitle action={<Badge variant={row.is_published ? "default" : "outline"}>{row.is_published ? "Yayında" : "Taslak"}</Badge>}>
             {row.full_name}
           </PageTitle>
-          {missing.length > 0 && <p>Yayına almak için önce doldurun: <strong>{missing.join(", ")}</strong></p>}
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <ActionButton
-              variant={row.is_published ? "outline" : "default"} disabled={!row.is_published && missing.length > 0}
+              variant={row.is_published ? "outline" : "default"}
               action={setPublished.bind(null, row.id, !row.is_published)}
             >
               {row.is_published ? "Yayından kaldır" : "Yayına al"}
@@ -65,8 +63,8 @@ export default async function ProfilePage({ params }: PageProps<"/yonetim/profil
 
         <Section title="Bilgiler"><DetailsForm row={row} organization={organization} sector={sector} /></Section>
 
-        <Section title="Bölümler" description="Boş bölümler sayfada görünmez.">
-          <BlockList profileId={row.id} blocks={blocks} requiredTypes={sector.requiredBlocks ?? []} />
+        <Section title="Bölümler" description="Hiçbiri zorunlu değil. Boş bölümler sayfada görünmez.">
+          <BlockList profileId={row.id} blocks={blocks} />
         </Section>
 
         <Section title="Renk">

@@ -1,7 +1,7 @@
 import { Badge } from "@/components/ui/badge";
 import { getScanSummary } from "@/features/analytics/queries";
 import { countNewLeads } from "@/features/leads/queries";
-import { type EditableProfile, loadOwn, missingBlockLabels } from "@/features/profiles/edit";
+import { loadOwn } from "@/features/profiles/edit";
 import { PageTitle, Section, TextLink } from "../ui";
 
 export default async function SummaryPage() {
@@ -29,7 +29,7 @@ export default async function SummaryPage() {
         </PageTitle>
         {row.is_published
           ? <a href={`/${row.slug}`} target="_blank" className="inline-block py-2 font-medium underline underline-offset-4">Sayfamı gör</a>
-          : <DraftNote profile={profile} />}
+          : <p>Sayfanızı biz yayına alıyoruz, sonra kartınız sayfanızı açacak.</p>}
       </div>
 
       {newLeads !== null && (
@@ -69,16 +69,5 @@ export default async function SummaryPage() {
         </table>
       </Section>
     </>
-  );
-}
-
-function DraftNote({ profile }: { profile: EditableProfile }) {
-  const missing = missingBlockLabels(profile, profile.blocks);
-  if (!missing.length) return <p>Sayfanızda eksik yok. Yayına biz alıyoruz, sonra kartınız sayfanızı açacak.</p>;
-  return (
-    <p>
-      Yayına alınabilmesi için önce şunu doldurun: <strong>{missing.join(", ")}</strong>.{" "}
-      <TextLink href="/panel/sayfam">Sayfam bölümünden doldurun</TextLink>
-    </p>
   );
 }

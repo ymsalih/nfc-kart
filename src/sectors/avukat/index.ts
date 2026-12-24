@@ -4,7 +4,7 @@ import { defaultBlocks, demo } from "./defaults";
 import { checkProfile } from "./rules";
 import { nameStyle, palettes } from "./theme";
 
-/** İçeriğini TBB Reklam Yasağı Yönetmeliği sınırlar. Baro görüşü alınana kadar kapalıdır. */
+/** İçeriğini TBB Reklam Yasağı Yönetmeliği sınırlar. OPEN_SECTORS ile açılır. */
 export const avukat: SectorDefinition = {
   id: "avukat",
   label: "Avukat",
@@ -14,7 +14,6 @@ export const avukat: SectorDefinition = {
   palettes,
   allowedBlocks: ["lawyer_info", "location"],
   defaultBlocks,
-  requiredBlocks: ["lawyer_info"],
   primaryAction: "call",
   // Dış link yok, WhatsApp düğmesi de hiç görünmez.
   whatsappMessage: "",

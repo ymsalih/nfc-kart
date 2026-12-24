@@ -7,7 +7,6 @@ import { homePath, isAdmin, requireUser } from "@/lib/auth";
 import { createSessionClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { getSector } from "@/sectors/registry";
-import { resolveBlocks } from "@/sectors/resolve";
 import type { SectorDefinition } from "@/sectors/types";
 
 export interface EditableBlock {
@@ -100,13 +99,4 @@ function editableBlocks(sector: SectorDefinition, rows: BlockRow[]): EditableBlo
       return { type, data: definition.defaults, isVisible: false, isStored: false, schemaVersion: definition.version, flaggedTerms: [] };
     }),
   ];
-}
-
-/** Yayına engel olan bloklar: sektörde zorunlu ama kapalı ya da boş. */
-export function missingBlockLabels({ sector, organization }: Pick<EditableProfile, "sector" | "organization">, blocks: EditableBlock[]): string[] {
-  const shown = new Set(
-    resolveBlocks(sector, blocks.filter((block) => block.isVisible), organization, new Date())
-      .map(({ definition }) => definition.type),
-  );
-  return (sector.requiredBlocks ?? []).filter((type) => !shown.has(type)).map((type) => blockRegistry.get(type)!.label);
 }

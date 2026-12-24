@@ -478,3 +478,5 @@ Bu bölüm önceki bölümlerin önüne geçer.
     - Paylaşım görseli aynı kartın yatayıdır.
 
 13. Avukat sektörü baro görüşü beklenmeden açılır (`OPEN_SECTORS=avukat`). Bölüm 7.3'teki bekleme şartı kalkar, aynı bölümdeki içerik kuralları aynen geçerlidir.
+
+14. Hiçbir bölüm zorunlu değildir (`requiredBlocks` kalkar). Sayfa kartvizit gibidir: yetki belgesi ve avukat bilgileri dahil boş bırakılan yer görünmez, yayına engel olmaz. Yalnızca ad soyad gerekir. IBAN'ın hesap sahibi ve onay kutusu kuralları ile avukatın içerik yasakları aynen geçerlidir.

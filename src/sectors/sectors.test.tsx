@@ -41,10 +41,9 @@ describe.each(allSectors)("sektör: $id", (sector) => {
     for (const { file } of shareFontFiles(sector.nameStyle)) expect(existsSync(`src/sectors/fonts/${file}`), file).toBe(true);
   });
 
-  it("varsayılan, zorunlu ve örnek bloklar izinli ve geçerli", () => {
+  it("varsayılan ve örnek bloklar izinli ve geçerli", () => {
     const allowed = new Set<string>(sector.allowedBlocks);
     for (const { type } of [...sector.defaultBlocks, ...sector.demo.blocks]) expect(allowed).toContain(type);
-    for (const type of sector.requiredBlocks ?? []) expect(sector.defaultBlocks.map((b) => b.type)).toContain(type);
 
     const stored = sector.demo.blocks.map((b) => ({ ...b, schemaVersion: blockRegistry.get(b.type)!.version }));
     const shown = resolveBlocks(sector, stored, sector.demo.organization, new Date(0));

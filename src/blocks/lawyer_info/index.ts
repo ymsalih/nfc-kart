@@ -7,14 +7,13 @@ export const lawyerInfo = defineBlock({
   type: "lawyer_info",
   version: 1,
   label: "Avukat bilgileri",
-  description: "Baro, baro sicil ve TBB sicil numarası gerekli, diğerleri isteğe bağlı.",
+  description: "Baro, sicil numaraları, faaliyet alanları ve yazışma adresi.",
   icon: Scale,
   schema: lawyerInfoSchema,
   defaults: {
     academicTitle: "", barAssociation: "", barNumber: "", unionNumber: "", startedOn: null,
     university: "", languages: "", areas: "", email: "", kep: "",
   },
-  // Üçü dolu değilse eksik sayılır, sayfa yayına alınamaz.
-  isEmpty: (data) => !data.barAssociation || !data.barNumber || !data.unionNumber,
+  isEmpty: (data) => !Object.values(data).some(Boolean),
   View: LawyerInfoView,
 });

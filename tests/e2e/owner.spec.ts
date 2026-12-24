@@ -30,14 +30,14 @@ test("kart sahibi bilgisini, bölümünü ve rengini değiştirir, sayfası heme
   await expect(form.getByText("Kaydedildi.")).toBeVisible();
   expect(await publicHtml()).toContain("Yeni tanıtım");
 
-  // Hiç eklenmemiş bölüm açılır, bölüm taşınır, zorunlu bölüm kapatılamaz.
+  // Hiç eklenmemiş bölüm açılır, bölüm taşınır, her bölüm kapatılabilir.
   await page.getByRole("switch", { name: "Duyuru: sayfada göster" }).click();
   await expect(page.getByRole("switch", { name: "Duyuru: sayfada göster" })).toBeChecked();
   await expect(page.getByRole("button", { name: "Duyuru: yukarı taşı" })).toBeEnabled();
   await page.getByRole("button", { name: "Hakkımda: yukarı taşı" }).click();
   await expect(page.getByRole("listitem").getByRole("heading", { level: 3 }).first()).toHaveText("Hakkımda");
   await page.getByRole("switch", { name: "Yetki belgesi: sayfada göster" }).click();
-  await expect(page.getByText("Bu bölüm yayındaki sayfada zorunlu: Yetki belgesi.")).toBeVisible();
+  await expect(page.getByRole("switch", { name: "Yetki belgesi: sayfada göster" })).not.toBeChecked();
 
   // Önizleme telefonda düğmeyle açılır, geniş ekranda yanda durur.
   const showPreview = page.getByRole("button", { name: "Önizleme" });
@@ -141,11 +141,12 @@ test("toptancı ürün ve firma bilgisi ekler, WhatsApp'ı yoksa ürün seçilem
   await expect(page.getByRole("checkbox")).toHaveCount(0);
 });
 
-test("galeri yetki belgesi dolmadan yayına alınamaz", async ({ adminPage, createProfile }) => {
-  const { id } = await createProfile({ sector: "galeri", published: false });
+test("galeri hiçbir bölüm dolmadan yayına alınır", async ({ adminPage, createProfile, request }) => {
+  const { id, slug } = await createProfile({ sector: "galeri", published: false });
   await adminPage.goto(`/yonetim/profiller/${id}`);
-  await expect(adminPage.getByText("Yayına almak için önce doldurun: Yetki belgesi")).toBeVisible();
-  await expect(adminPage.getByRole("button", { name: "Yayına al" })).toBeDisabled();
+  await adminPage.getByRole("button", { name: "Yayına al" }).click();
+  await expect(adminPage.getByRole("button", { name: "Yayından kaldır" })).toBeVisible();
+  expect((await request.get(`/${slug}`)).status()).toBe(200);
 });
 
 test("avukat: uzmanlık ifadesi, serbest unvan ve ad dışı adres kabul edilmez", async ({ adminPage, createProfile, request }) => {
@@ -185,7 +186,7 @@ test("avukat: uzmanlık ifadesi, serbest unvan ve ad dışı adres kabul edilmez
   expect(html).not.toMatch(/wa\.me|ürünüdür/);
 });
 
-test("özet: okutmaları ve yeni numaraları sayar, taslak sayfada eksiği söyler", async ({ page, accounts, createProfile, createCard, db }) => {
+test("özet: okutmaları ve yeni numaraları sayar, taslak sayfada yayını bizim alacağımızı söyler", async ({ page, accounts, createProfile, createCard, db }) => {
   const { id, slug } = await openAsOwner({ page, accounts, createProfile, db });
   const { rows: [card] } = await db.query("select id from cards where code = $1", [await createCard(id)]);
   const scan = (source: string, age: string) => db.query(
@@ -204,7 +205,7 @@ test("özet: okutmaları ve yeni numaraları sayar, taslak sayfada eksiği söyl
   await db.query("update profiles set is_published = false where id = $1", [id]);
   await page.reload();
   await expect(page.getByText("Yayında değil")).toBeVisible();
-  await expect(page.getByText(/önce şunu doldurun: Yetki belgesi/)).toBeVisible();
+  await expect(page.getByText(/Sayfanızı biz yayına alıyoruz/)).toBeVisible();
 });
 
 test("numara bırakanlar: aranır, işaretlenir, onaydan sonra silinir", async ({ page, accounts, createProfile, db }) => {

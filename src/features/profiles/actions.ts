@@ -13,7 +13,7 @@ import { findContentWarnings } from "@/sectors/content-warnings";
 import { getSector } from "@/sectors/registry";
 import type { CheckedProfile, SectorDefinition } from "@/sectors/types";
 import { createProfiles } from "./create";
-import { type EditableBlock, type EditableProfile, loadForEdit, missingBlockLabels } from "./edit";
+import { type EditableBlock, type EditableProfile, loadForEdit } from "./edit";
 import { profileTags } from "./queries";
 import { detailsSchema, organizationIdField, slugField } from "./schema";
 
@@ -83,14 +83,6 @@ export async function savePalette(profileId: string, palette: string): Promise<A
   return SAVED;
 }
 
-/** Yayındaki sayfada zorunlu bilgi silinemez ya da kapatılamaz. Başka bölümü düzenlemeye engel olmaz. */
-function removesRequired(profile: EditableProfile, blocks: EditableBlock[]): ActionResult | null {
-  if (!profile.row.is_published) return null;
-  const before = missingBlockLabels(profile, profile.blocks);
-  const missing = missingBlockLabels(profile, blocks).filter((label) => !before.includes(label));
-  return missing.length ? failure(`Bu bölüm yayındaki sayfada zorunlu: ${missing.join(", ")}.`) : null;
-}
-
 /** Yöneticinin göreceği işaret. Kart sahibi bu sütunu yazamaz, bu yüzden gizli anahtar kullanılır. */
 async function flagBlock(profile: EditableProfile, type: string, terms: string[]) {
   const { error } = await createServiceClient()
@@ -104,8 +96,6 @@ async function changeBlock(profile: EditableProfile, type: string, change: Parti
   const position = blocks.findIndex((block) => block.type === type);
   const block = blocks[position];
   if (!block) return failure("Bu bölüm bu sektörde yok.");
-  const problem = removesRequired(profile, blocks);
-  if (problem) return problem;
 
   const content = { data: block.data as object as Json & object, schema_version: block.schemaVersion };
   const table = profile.client.from("profile_blocks");
@@ -156,8 +146,6 @@ export async function moveBlock(profileId: string, type: string, direction: "up"
 export async function setPublished(profileId: string, isPublished: boolean): Promise<ActionResult> {
   await requireAdmin();
   const profile = await open(profileId);
-  const missing = isPublished ? missingBlockLabels(profile, profile.blocks) : [];
-  if (missing.length) return failure(`Yayına almak için önce doldurun: ${missing.join(", ")}.`);
   if (isPublished) {
     // Toplu aktarım ve ofis adı formlardan geçmez, son denetim burasıdır.
     const { full_name: fullName, title, company, slug } = profile.row;

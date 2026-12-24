@@ -102,10 +102,11 @@ it("company_info: T.C. kimlik numarası (11 hane) reddedilir", () => {
   expect(valid(companyInfo, { ...data, taxNumber: "12345678901" })).toBe(false);
 });
 
-it("lawyer_info: reklam sayılan ifade reddedilir, sicil bilgisi eksikse boş sayılır", () => {
+it("lawyer_info: reklam sayılan ifade reddedilir, tek bilgi yazılması yeter", () => {
   const data = { ...lawyerInfo.defaults, barAssociation: "İzmir Barosu", barNumber: "123", unionNumber: "4567" };
   expect(lawyerInfo.isEmpty(data, now)).toBe(false);
-  expect(lawyerInfo.isEmpty({ ...data, unionNumber: "" }, now)).toBe(true);
+  expect(lawyerInfo.isEmpty({ ...lawyerInfo.defaults, areas: "İş hukuku" }, now)).toBe(false);
+  expect(lawyerInfo.isEmpty(lawyerInfo.defaults, now)).toBe(true);
   expect(valid(lawyerInfo, { ...data, areas: "İş hukuku\nGüven iyileştirme" })).toBe(true);
   for (const areas of ["Ceza hukuku UZMANI", "Uzmanlık alanı: iş hukuku", "En iyi boşanma", "Müvekkillerimiz", "Referanslar"]) {
     expect(valid(lawyerInfo, { ...data, areas }), areas).toBe(false);
@@ -143,9 +144,9 @@ it("social: doldurulmayan hesap görünmez, hatalı hesap reddedilir", () => {
   expect(valid(social, { accounts: { instagram: "https://kotu.com/a" }, website: null, links: [] })).toBe(false);
 });
 
-it("trade_license: iki alan da dolmadan tamamlanmış sayılmaz", () => {
-  expect(tradeLicense.isEmpty({ number: "123", businessName: "" }, now)).toBe(true);
-  expect(tradeLicense.isEmpty({ number: "123", businessName: "Ofis" }, now)).toBe(false);
+it("trade_license: alanlardan birinin yazılması yeter", () => {
+  expect(tradeLicense.isEmpty({ number: "123", businessName: "" }, now)).toBe(false);
+  expect(tradeLicense.isEmpty({ number: "", businessName: "" }, now)).toBe(true);
 });
 
 it("working_hours: 25:00 reddedilir", () => {

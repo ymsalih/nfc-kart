@@ -13,7 +13,6 @@ export const galeri: SectorDefinition = {
     "campaign", "listing_links", "lead_form", "working_hours", "location", "about", "google_review", "social", "trade_license",
   ],
   defaultBlocks,
-  requiredBlocks: ["trade_license"],
   primaryAction: "call",
   whatsappMessage: "Merhaba, kartınızdan ulaşıyorum.",
   leadForm: {

@@ -100,8 +100,6 @@ export interface SectorDefinition<Type extends string = BlockType> {
   allowedBlocks: Type[];
   /** Yeni profil açılınca eklenen bloklar, sıralı. */
   defaultBlocks: { type: Type; data?: unknown }[];
-  /** Doldurulmadan profil yayına alınamaz. */
-  requiredBlocks?: Type[];
   primaryAction: Exclude<ProfileAction["kind"], "save">;
   whatsappMessage: string;
   leadForm?: { title: string; noteLabel: string; submitLabel: string };

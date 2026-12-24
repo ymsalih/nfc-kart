@@ -5,7 +5,7 @@ import { deleteCards, expect, test } from "./fixtures";
 
 const unique = (label: string) => `${label} ${randomBytes(4).toString("hex")}`;
 
-test("profil açılır, zorunlu bölüm dolmadan yayınlanmaz, düzenlenen sayfa hemen güncellenir", async ({ adminPage: page, db }) => {
+test("profil açılır, hiçbir bölüm dolmadan yayınlanır, düzenlenen sayfa hemen güncellenir", async ({ adminPage: page, db }) => {
   const name = unique("Işıl Çağrı");
   try {
     await page.goto("/yonetim/profiller/yeni");
@@ -18,27 +18,28 @@ test("profil açılır, zorunlu bölüm dolmadan yayınlanmaz, düzenlenen sayfa
     await page.getByRole("button", { name: "Profili aç" }).click();
 
     await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Yayına al" })).toBeDisabled();
     const slug = await page.getByLabel("Sayfa adresi").inputValue();
     expect(slug).toMatch(/^isil-cagri-/);
     expect((await page.request.get(`/${slug}`)).status()).toBe(404);
 
-    await page.getByRole("button", { name: "Yetki belgesi: düzenle" }).click();
-    await page.getByLabel("Belge numarası").fill("1234567");
-    await page.getByLabel("Belgedeki işletme adı").fill("Deneme Emlak");
-    await page.getByRole("button", { name: "Kaydet", exact: true }).nth(1).click();
-    await expect(page.getByText("Kaydedildi.")).toBeVisible();
     await page.getByRole("button", { name: "Yayına al" }).click();
     await expect(page.getByRole("button", { name: "Yayından kaldır" })).toBeVisible();
+
+    await page.getByRole("button", { name: "Yetki belgesi: düzenle" }).click();
+    await page.getByLabel("Belge numarası").fill("1234567");
+    await page.getByRole("button", { name: "Kaydet", exact: true }).nth(1).click();
+    await expect(page.getByText("Kaydedildi.")).toBeVisible();
 
     const publicPage = await page.context().newPage();
     await publicPage.goto(`/${slug}`);
     await expect(publicPage.getByRole("heading", { level: 1 })).toHaveText(new RegExp(name.split(" ")[0]!));
     await expect(publicPage.getByText("1234567")).toBeVisible();
 
-    // Yayındaki sayfada zorunlu bölüm kapatılamaz.
+    // Yayındaki sayfada her bölüm kapatılabilir.
     await page.getByRole("switch", { name: "Yetki belgesi: sayfada göster" }).click();
-    await expect(page.getByText("Bu bölüm yayındaki sayfada zorunlu: Yetki belgesi.")).toBeVisible();
+    await expect(page.getByRole("switch", { name: "Yetki belgesi: sayfada göster" })).not.toBeChecked();
+    await publicPage.reload();
+    await expect(publicPage.getByText("1234567")).toHaveCount(0);
 
     await page.getByRole("textbox", { name: "Unvan" }).fill("Kıdemli Danışman");
     const details = page.locator("form").filter({ has: page.getByLabel("Hazır WhatsApp mesajı") });

@@ -8,7 +8,7 @@ const formatDate = (date: string) =>
 /** Yalnızca bilgi: meslek kuralları nedeniyle vurgu, simge ve dış link yok. */
 export function LawyerInfoView({ data }: BlockViewProps<LawyerInfoData>) {
   const areas = data.areas.split("\n").map((area) => area.trim()).filter(Boolean);
-  const registration = [
+  const registration = ([
     ["Akademik unvan", data.academicTitle],
     ["Baro", data.barAssociation],
     ["Baro sicil numarası", data.barNumber],
@@ -16,15 +16,17 @@ export function LawyerInfoView({ data }: BlockViewProps<LawyerInfoData>) {
     ["Mesleğe başlama", data.startedOn && formatDate(data.startedOn)],
     ["Üniversite", data.university],
     ["Yabancı dil", data.languages],
-  ] as const;
+  ] as const).filter(([, value]) => value);
   const mails = [["E-posta", data.email], ["KEP", data.kep]].filter(([, value]) => value) as [string, string][];
   return (
     <div className="flex flex-col gap-10">
-      <BlockSection title="Meslek bilgileri">
-        <dl>
-          {registration.filter(([, value]) => value).map(([label, value]) => <Row key={label} label={label}>{value}</Row>)}
-        </dl>
-      </BlockSection>
+      {registration.length > 0 && (
+        <BlockSection title="Meslek bilgileri">
+          <dl>
+            {registration.map(([label, value]) => <Row key={label} label={label}>{value}</Row>)}
+          </dl>
+        </BlockSection>
+      )}
       {areas.length > 0 && (
         <BlockSection title="Faaliyet alanları">
           <ul className="gap-x-8 leading-relaxed text-(--ink) sm:columns-2">

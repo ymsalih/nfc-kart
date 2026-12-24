@@ -12,13 +12,13 @@ import { moveBlock, saveBlock, setBlockVisible } from "./actions";
 import type { EditableBlock } from "./edit";
 
 /** Sayfanın bölümleri: aç/kapat, taşı, düzenle. Her bloğun formu kendi klasöründen gelir. */
-export function BlockList({ profileId, blocks, requiredTypes }: { profileId: string; blocks: EditableBlock[]; requiredTypes: string[] }) {
+export function BlockList({ profileId, blocks }: { profileId: string; blocks: EditableBlock[] }) {
   const lastStored = blocks.findLastIndex((block) => block.isStored);
   return (
     <ul className="divide-y border-y">
       {blocks.map((block, index) => (
         <BlockItem
-          key={block.type} profileId={profileId} block={block} isRequired={requiredTypes.includes(block.type)}
+          key={block.type} profileId={profileId} block={block}
           canMoveUp={block.isStored && index > 0} canMoveDown={block.isStored && index < lastStored}
         />
       ))}
@@ -26,8 +26,8 @@ export function BlockList({ profileId, blocks, requiredTypes }: { profileId: str
   );
 }
 
-function BlockItem({ profileId, block, isRequired, canMoveUp, canMoveDown }: {
-  profileId: string; block: EditableBlock; isRequired: boolean; canMoveUp: boolean; canMoveDown: boolean;
+function BlockItem({ profileId, block, canMoveUp, canMoveDown }: {
+  profileId: string; block: EditableBlock; canMoveUp: boolean; canMoveDown: boolean;
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const [result, setResult] = useState<ActionResult | null>(null);
@@ -45,10 +45,7 @@ function BlockItem({ profileId, block, isRequired, canMoveUp, canMoveDown }: {
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <Icon aria-hidden className="size-5 shrink-0 text-muted-foreground" />
         <div className="min-w-40 flex-1">
-          <h3 className="font-medium">
-            {label}
-            {isRequired && <span className="ml-2 text-sm font-normal text-muted-foreground">Zorunlu</span>}
-          </h3>
+          <h3 className="font-medium">{label}</h3>
           <p className="text-sm text-muted-foreground">
             {!block.isVisible ? "Kapalı" : isEmpty ? "Boş, sayfada görünmez" : description}
           </p>
