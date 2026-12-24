@@ -8,7 +8,7 @@ async function fillLead(page: Page, name: string, phone: string) {
   await page.getByRole("button", { name: "Numaramı bırak" }).click();
 }
 
-for (const sector of ["emlak", "galeri", "bilisim", "avukat", "guzellik", "berber", "spor-salonu", "toptanci", "genel"]) test.describe(`örnek sayfa: ${sector}`, () => {
+for (const sector of ["emlak", "galeri", "sahis", "kuyumcu", "bilisim", "avukat", "guzellik", "berber", "spor-salonu", "toptanci", "genel"]) test.describe(`örnek sayfa: ${sector}`, () => {
   test("360 px'te taşmadan, düğmeler kaydırmadan görünür", async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 640 });
     await page.goto(`/demo/${sector}`);

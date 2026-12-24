@@ -6,7 +6,7 @@ import type { ClientBase } from "pg";
 /** Geri yüklerken de bu sırayla yazılır: önce bağlı olunan tablolar. Hız sınırı ve oturumlar yedeklenmez. */
 export const BACKUP_TABLES = [
   "auth.users", "auth.identities", "private.credential_changes",
-  "public.organizations", "public.profiles", "public.profile_blocks", "public.slug_history", "public.cv_files",
+  "public.organizations", "public.profiles", "public.profile_blocks", "public.slug_history", "public.cv_files", "public.profile_photos",
   "public.cards", "public.scans", "public.leads", "public.bank_accounts",
 ] as const;
 export type BackupTable = (typeof BACKUP_TABLES)[number];

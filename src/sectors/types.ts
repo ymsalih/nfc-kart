@@ -24,6 +24,7 @@ export type MotifDrawing = (props: { color: ColorOf }) => ReactNode;
 
 /** Basılı kartın süslemesi: 916 × 600 alana (91,6 × 60 mm, 3 mm taşma payı dahil) çizilen SVG içeriği. */
 export type PrintArt = (props: { side: PrintSide; color: ColorOf }) => ReactNode;
+type PrintLine = [top: number, size: number];
 export type PrintSide = "front" | "back";
 
 /** Kişi adının yazılışı. `glyph`: bir harfin yazı boyutuna oranla en fazla genişliği, uzun ad taşmasın diye. */
@@ -41,7 +42,7 @@ export interface ProfileContent {
   phone: string | null;
   whatsapp: string | null;
   whatsappMessage: string | null;
-  /** Rehbere kaydederken kullanılır. Asıl düğmesi e-posta olan sektörde sayfada da görünür. */
+  /** Rehbere kaydederken kullanılır. Sayfada yalnızca `showsEmail` ile görünür. */
   email: string | null;
 }
 
@@ -72,7 +73,12 @@ export interface TemplateProps {
   blocks: TemplateBlock[];
   footer: ReactNode;
   Motif: MotifDrawing;
+  Corner?: MotifDrawing;
   nameStyle: NameStyle;
+  /** Yalnızca yüklenmiş bir fotoğraf varsa dolu. */
+  photoHref?: string;
+  /** Yalnızca `monogram` kullanan sektörde: ad soyadın baş harfleri. */
+  monogram?: string;
 }
 
 export interface ProfileAction {
@@ -98,6 +104,8 @@ export interface SectorDefinition<Type extends string = BlockType> {
   /** true: OPEN_SECTORS bayrağıyla açılana kadar hiçbir yerde görünmez, sayfası da açılmaz. */
   needsApproval?: boolean;
   Motif: MotifDrawing;
+  /** Kartın üst köşelerindeki süs ve çevresindeki ince çerçeve. 116 × 116 alana, sol üst köşe için çizilir. */
+  Corner?: MotifDrawing;
   nameStyle: NameStyle;
   /** İlki varsayılan. */
   palettes: [Palette, ...Palette[]];
@@ -108,8 +116,23 @@ export interface SectorDefinition<Type extends string = BlockType> {
   whatsappMessage: string;
   /** Panelde "İşletme adı" alanının bu sektördeki adı. */
   companyLabel?: string;
+  /** Sayfada e-posta düğmesi de olsun. Asıl düğmesi e-posta olan sektörde zaten vardır. */
+  showsEmail?: boolean;
+  /** Kart sahibi isterse fotoğraf ya da logo yükler. Yalnızca `photoHref` gösteren düzenlerde. */
+  hasPhoto?: boolean;
+  /** Kişinin baş harfleri kartın ve sayfanın simgesidir. */
+  monogram?: boolean;
   /** Basılı kartın tasarımı. Yoksa matbaaya yalnızca QR verilir. */
-  print?: { Art: PrintArt; label: string };
+  print?: {
+    Art: PrintArt;
+    label: string;
+    /** false: arka yüzün altında renkli şerit, karekodun çevresinde çizgi olmaz. */
+    hasBand?: boolean;
+    /** Karekod kutusunun üstten uzaklığı (0,1 mm) ve bir karesinin piksel sayısı. */
+    qr?: { top: number; module: number };
+    /** Ön yüzdeki yazıların üstten uzaklığı ve boyutu, 0,1 mm. `width`: uzun adın sığacağı genişlik. */
+    text?: { width: number; name: PrintLine; title: PrintLine; tap: PrintLine };
+  };
   leadForm?: { title: string; noteLabel: string; submitLabel: string };
   /** Panelde uyarı gösterir. */
   contentWarnings?: { terms: string[]; message: string }[];
@@ -123,5 +146,5 @@ export interface SectorDefinition<Type extends string = BlockType> {
   /** Ortak düzen (`CardTemplate`) yetmiyorsa sektörün kendi düzeni. */
   Template?: ComponentType<TemplateProps>;
   /** /demo/<sektor> için kurgusal veri. */
-  demo: Omit<ProfileInput, "palette" | "blocks"> & { blocks: { type: Type; data: unknown }[] };
+  demo: Omit<ProfileInput, "palette" | "blocks"> & { /** public/ içindeki örnek fotoğraf. */ photo?: string; blocks: { type: Type; data: unknown }[] };
 }

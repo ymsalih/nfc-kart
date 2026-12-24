@@ -487,3 +487,10 @@ Bu bölüm önceki bölümlerin önüne geçer.
     - Bölüm 2'deki "dosya yükleme yok" kuralının tek istisnası CV'dir: kişi başına bir PDF, en fazla 3 MB, yalnızca CV bölümü olan sektörde. Dosya Supabase Storage'da değil `cv_files` tablosundadır: profille birlikte silinir ve yedeğe girer. Değiştirilen ya da kaldırılan dosya saklanmaz.
     - CV'yi sayfanın ziyaretçisi `/api/cv/[slug]` adresinden, hız sınırıyla açar. Bölüm kapalıysa ya da sayfa yayında değilse açılmaz.
 16. Sektör, basılı kartın ön ve arka yüzünü de tanımlayabilir (`print`). Yönetici kart sayfasından kişinin adı ve kartın gerçek karekodu yerleşmiş, 3 mm kesim paylı, 600 dpi iki PNG indirir. Tanımlamayan sektörde matbaaya yalnızca QR verilir. Tasarımlar işletme sahibinin görsellerine göre yapılır, ilki bilişimdir. Bu sektörlerin deseni, madde 12'den farklı olarak paletteki parlak renkleri de kullanabilir.
+
+**24.12.2026, işletme sahibinin "şahıs ve kuyumcu için ortak, sade iletişim şablonu" isteği**
+
+17. İletişim ağırlıklı sektörler ortak bir düzen kullanır (`src/sectors/contact`): ortada fotoğraf, ad, unvan ve yuvarlak düğmeler, altında iletişim bilgileri, sosyal medya ve kart renginde IBAN panosu. İlk ikisi Şahıs (`sahis`) ve Kuyumcu ve pırlanta (`kuyumcu`). E-posta bu sayfalarda görünür.
+    - İsteyen fotoğrafını ya da logosunu yükler. Bölüm 2'deki "dosya yükleme yok" kuralının ikinci istisnasıdır: kişi başına bir tane, yalnızca bu düzende. Fotoğraf tarayıcıda kareye kırpılıp 512 piksele küçültülür, sunucuya yalnızca bu JPEG gider (en fazla 300 KB) ve `profile_photos` tablosunda durur. Değiştirilen ya da kaldırılan fotoğraf saklanmaz.
+    - Fotoğraf yoksa boş çerçeve gösterilmez: şahısta ad soyadın baş harfleri, kuyumcuda pırlanta çizimi kartın kendi simgesidir.
+    - Baskı tasarımları işletme sahibinin görsellerindendir: şahıs 11 numaralı kart, kuyumcu 24.12.2026 tarihli siyah ve altın kart.

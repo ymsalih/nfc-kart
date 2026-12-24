@@ -2,6 +2,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { isValidSlug } from "@/lib/slug";
 import { createServiceClient } from "@/lib/supabase/service";
+import { photoVersion } from "./photo-version";
 import type { ProfileInput } from "@/sectors/types";
 
 export interface PublicProfile extends ProfileInput {
@@ -12,6 +13,8 @@ export interface PublicProfile extends ProfileInput {
   /** Yalnızca var ya da yok bilgisi. IBAN'ın kendisini ziyaretçi düğmeye basınca revealIbans verir. */
   hasIban: boolean;
   hasCv: boolean;
+  /** Yüklenmiş fotoğrafın sürümü. null: fotoğraf yok. */
+  photoVersion: string | null;
 }
 
 export type ProfileLookup =
@@ -46,7 +49,7 @@ async function loadProfile(slug: string): Promise<ProfileLookup> {
       `id, sector, palette, full_name, title, company, phone, whatsapp, whatsapp_message, email, iban_locked_at,
        organizations (id, name, phone, address, maps_url, website),
        profile_blocks (type, data, schema_version),
-       bank_accounts (id), cv_files (uploaded_at)`,
+       bank_accounts (id), cv_files (uploaded_at), profile_photos (uploaded_at)`,
     )
     .eq("slug", slug)
     .eq("is_published", true)
@@ -85,6 +88,7 @@ async function loadProfile(slug: string): Promise<ProfileLookup> {
       loadedAt: new Date(),
       hasIban: row.iban_locked_at === null && row.bank_accounts.length > 0,
       hasCv: row.cv_files !== null,
+      photoVersion: photoVersion(row.profile_photos),
       profile: {
         fullName: row.full_name,
         title: row.title,

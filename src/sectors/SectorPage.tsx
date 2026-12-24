@@ -6,7 +6,7 @@ import { type BlockRegistry, blockRegistry } from "@/blocks/registry";
 import type { BlockContext, BlockViewProps } from "@/blocks/types";
 import { BrandFooter } from "./BrandFooter";
 import { CardTemplate } from "./CardTemplate";
-import { allowsExternalLinks, getPalette, resolveActions, resolveBlocks, withOrganization } from "./resolve";
+import { allowsExternalLinks, getPalette, initials, resolveActions, resolveBlocks, withOrganization } from "./resolve";
 import type { ProfileInput, SectorDefinition } from "./types";
 
 interface Props<Type extends string> extends ProfileInput {
@@ -16,6 +16,8 @@ interface Props<Type extends string> extends ProfileInput {
   revealIbans?: RevealIbans;
   /** Yalnızca yüklenmiş bir CV varsa verilir. */
   cvHref?: string;
+  /** Yalnızca yüklenmiş bir fotoğraf varsa verilir. */
+  photoHref?: string;
   /** Rehbere kaydet düğmesinin adresi. */
   vcardHref?: string;
   now: Date;
@@ -24,7 +26,7 @@ interface Props<Type extends string> extends ProfileInput {
 
 /** Sektör şablonunu, paleti ve blokları birleştirir. Hangi sektör olduğunu bilmez. */
 export function SectorPage<Type extends string>({
-  sector, palette, profile, organization, blocks, leadAction, revealIbans, cvHref, vcardHref, now, registry = blockRegistry,
+  sector, palette, profile, organization, blocks, leadAction, revealIbans, cvHref, photoHref, vcardHref, now, registry = blockRegistry,
 }: Props<Type>) {
   const { Template = CardTemplate } = sector;
   const content = withOrganization(profile, organization);
@@ -60,7 +62,10 @@ export function SectorPage<Type extends string>({
           return { type: definition.type, isRow: definition.isRow, content: <View data={data} context={context} /> };
         })}
         Motif={sector.Motif}
+        Corner={sector.Corner}
         nameStyle={sector.nameStyle}
+        photoHref={sector.hasPhoto ? photoHref : undefined}
+        monogram={sector.monogram ? initials(content.fullName) : undefined}
         footer={(sector.policy?.brandFooter ?? true) && <BrandFooter />}
       />
     </div>

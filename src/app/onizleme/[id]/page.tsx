@@ -27,7 +27,7 @@ async function previewIbans(id: string): Promise<RevealIbansResult> {
 export default async function PreviewPage({ params }: PageProps<"/onizleme/[id]">) {
   const profile = await loadForEdit((await params).id);
   if (!profile) notFound();
-  const { row, sector, organization, blocks } = profile;
+  const { row, sector, organization, blocks, photoHref } = profile;
   const hasIban = !row.iban_locked_at && (await listBankAccounts(profile)).length > 0;
   return (
     <SectorPage
@@ -42,6 +42,7 @@ export default async function PreviewPage({ params }: PageProps<"/onizleme/[id]"
       leadAction={previewLead}
       revealIbans={hasIban ? previewIbans.bind(null, row.id) : undefined}
       cvHref={row.cv_files ? `/onizleme/${row.id}/cv` : undefined}
+      photoHref={photoHref ?? undefined}
       vcardHref={row.is_published ? `/api/vcard/${row.slug}` : "#"}
       now={new Date()}
     />

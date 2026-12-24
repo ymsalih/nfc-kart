@@ -3,7 +3,7 @@ import type { ProfileAction } from "./types";
 
 const iconClass = "size-5 shrink-0";
 
-const ICONS: Record<ProfileAction["kind"], React.ReactNode> = {
+export const ACTION_ICONS: Record<ProfileAction["kind"], React.ReactNode> = {
   call: <Phone aria-hidden className={iconClass} />,
   email: <Mail aria-hidden className={iconClass} />,
   lead: <PhoneIncoming aria-hidden className={iconClass} />,
@@ -27,7 +27,7 @@ export function ActionLinks({ actions }: { actions: ProfileAction[] }) {
     <div className="mt-7 grid gap-2">
       {actions.filter((action) => action.isPrimary).map((action) => (
         <a key={action.kind} href={action.href} className={`${button} min-h-14 bg-(--card-ink) text-(--card)`}>
-          {ICONS[action.kind]}
+          {ACTION_ICONS[action.kind]}
           {action.label}
           {action.detail && <span className="font-medium max-lg:hidden">{action.detail}</span>}
         </a>
@@ -40,7 +40,7 @@ export function ActionLinks({ actions }: { actions: ProfileAction[] }) {
                 href={action.href}
                 className={`${button} h-full ${isCramped ? "flex-col gap-1 py-2.5 text-sm" : "text-[0.9375rem]"} border border-(--card-line)`}
               >
-                {ICONS[action.kind]}
+                {ACTION_ICONS[action.kind]}
                 <span className={`text-center leading-tight ${action.detail && !isCramped ? "lg:sr-only" : ""}`}>{action.label}</span>
                 {action.detail && !isCramped && <span className="leading-tight whitespace-nowrap max-lg:hidden">{action.detail}</span>}
               </a>

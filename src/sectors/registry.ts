@@ -6,12 +6,14 @@ import { emlak } from "./emlak";
 import { galeri } from "./galeri";
 import { genel } from "./genel";
 import { guzellik } from "./guzellik";
+import { kuyumcu } from "./kuyumcu";
+import { sahis } from "./sahis";
 import { sporSalonu } from "./spor-salonu";
 import { toptanci } from "./toptanci";
 import type { SectorDefinition } from "./types";
 
 /** Yeni sektör: src/sectors/<sektor>/ klasörü ve buraya bir satır. */
-export const allSectors: SectorDefinition[] = [emlak, galeri, bilisim, avukat, guzellik, berber, sporSalonu, toptanci, genel];
+export const allSectors: SectorDefinition[] = [emlak, galeri, sahis, kuyumcu, bilisim, avukat, guzellik, berber, sporSalonu, toptanci, genel];
 
 /** Onay bekleyen sektör, bayrakta adı geçmedikçe hiç yokmuş gibi davranır. */
 export function selectOpen(sectors: SectorDefinition[], opened: string[]): SectorDefinition[] {

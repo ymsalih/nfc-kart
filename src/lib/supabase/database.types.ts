@@ -119,6 +119,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"profile_photos": {
+                  Row: {
+                    "content": string,"profile_id": string,"uploaded_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "content": string,"profile_id": string,"uploaded_at"?: string
+                  }
+                  Update: {
+                    "content"?: string,"profile_id"?: string,"uploaded_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "profile_photos_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"profiles": {
                   Row: {
                     "company": string | null,"created_at": string,"email": string | null,"full_name": string,"iban_locked_at": string | null,"id": string,"is_published": boolean,"organization_id": string | null,"owner_id": string | null,"palette": string,"phone": string | null,"sector": string,"slug": string,"title": string | null,"updated_at": string,"whatsapp": string | null,"whatsapp_message": string | null

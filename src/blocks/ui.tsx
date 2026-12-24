@@ -26,7 +26,8 @@ export function InfoRow({ icon: Icon, label, href, children }: { icon: LucideIco
   );
   if (!href) return <section aria-label={label} className="flex gap-4 py-4">{content}</section>;
   return (
-    <a href={href} {...externalLinkProps} className="flex items-start gap-4 py-4">
+    // Telefon ve e-posta kendi uygulamasını açar, boş sekme bırakmaz.
+    <a href={href} {...(href.startsWith("http") ? externalLinkProps : {})} className="flex items-start gap-4 py-4">
       {content}
       <ChevronRight aria-hidden className="size-5 shrink-0 self-center text-(--muted)" strokeWidth={1.75} />
     </a>

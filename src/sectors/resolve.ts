@@ -20,6 +20,14 @@ export function colorsOf(sector: Pick<SectorDefinition, "palettes">, id: string)
 
 export const allowsExternalLinks = (sector: Pick<SectorDefinition, "policy">) => sector.policy?.externalLinks ?? true;
 
+export const showsEmail = (sector: Pick<SectorDefinition, "primaryAction" | "showsEmail">) => sector.primaryAction === "email" || Boolean(sector.showsEmail);
+
+/** "Ayşe Nur Işık" → "AI" */
+export function initials(fullName: string): string {
+  const words = fullName.trim().split(/\s+/);
+  return [words[0], words.length > 1 ? words.at(-1) : ""].map((word) => Array.from(word ?? "")[0] ?? "").join("").toLocaleUpperCase("tr-TR");
+}
+
 /** Sayfada gösterilecek bloklar: sektöre izinli, tanınan, verisi sağlam ve dolu olanlar. */
 export function resolveBlocks<Type extends string>(
   sector: Pick<SectorDefinition<Type>, "allowedBlocks">,
@@ -55,7 +63,7 @@ export function withOrganization(
 }
 
 export function resolveActions<Type extends string>(
-  sector: Pick<SectorDefinition<Type>, "primaryAction" | "whatsappMessage" | "policy">,
+  sector: Pick<SectorDefinition<Type>, "primaryAction" | "whatsappMessage" | "policy" | "showsEmail">,
   profile: ProfileContent,
   hrefs: { leadForm: string | null; vcard: string | null },
 ): ProfileAction[] {
@@ -67,7 +75,7 @@ export function resolveActions<Type extends string>(
   if (profile.phone) {
     actions.push({ kind: "call", label: "Ara", detail: formatPhone(profile.phone), href: `tel:${profile.phone}` });
   }
-  if (sector.primaryAction === "email" && profile.email) {
+  if (showsEmail(sector) && profile.email) {
     actions.push({ kind: "email", label: "E-posta", href: `mailto:${profile.email}` });
   }
   if (sector.primaryAction === "lead" && hrefs.leadForm) {

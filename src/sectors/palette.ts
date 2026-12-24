@@ -23,3 +23,9 @@ export function cardPalette(id: string, label: string, card: string, accent = ca
   };
   return { id, label, variables };
 }
+
+/** Koyu ya da açık kart üstünde metal renkli ince çizgiler. `metal`: çerçeve ve simge, `glow`: basılı kartın aydınlık köşesi. */
+export function metalPalette(id: string, label: string, card: string, metal: string, accent = card): Palette {
+  const base = cardPalette(id, label, card, accent);
+  return { ...base, variables: { ...base.variables, "card-muted": metal, metal, glow: mix(card, accent === card ? metal : "#ffffff", accent === card ? 0.1 : 0.45) } };
+}

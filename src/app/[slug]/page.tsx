@@ -46,7 +46,7 @@ export async function generateMetadata({ params }: PageProps<"/[slug]">): Promis
 
 export default async function ProfilePage({ params }: PageProps<"/[slug]">) {
   const { slug, sector, profile } = await loadPage(params);
-  const { id, loadedAt, palette, organization, blocks, hasIban, hasCv } = profile;
+  const { id, loadedAt, palette, organization, blocks, hasIban, hasCv, photoVersion } = profile;
   return (
     <SectorPage
       sector={sector}
@@ -58,6 +58,7 @@ export default async function ProfilePage({ params }: PageProps<"/[slug]">) {
       leadAction={submitLead.bind(null, id)}
       revealIbans={hasIban ? revealIbans.bind(null, id) : undefined}
       cvHref={hasCv ? `/api/cv/${slug}` : undefined}
+      photoHref={photoVersion ? `/api/foto/${slug}?v=${photoVersion}` : undefined}
       vcardHref={`/api/vcard/${slug}`}
     />
   );

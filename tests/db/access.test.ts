@@ -3,7 +3,7 @@ import { anon, cleanup, createOwner, db, must, type Owner, unique } from "./help
 
 const TABLES = [
   "organizations", "profiles", "profile_blocks", "cards", "scans",
-  "leads", "bank_accounts", "slug_history", "rate_limits", "cv_files",
+  "leads", "bank_accounts", "slug_history", "rate_limits", "cv_files", "profile_photos",
 ] as const;
 const DENIED = "42501"; // insufficient_privilege
 

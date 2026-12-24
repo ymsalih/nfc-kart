@@ -20,6 +20,22 @@ const RULES: Record<LinkPlatform, { label: string; hosts: string[]; profile: (na
 
 export const socialLabel = (platform: LinkPlatform) => RULES[platform].label;
 
+/** Hesap linkindeki kullanıcı adı. Adında kullanıcı adı olmayan link (profile.php, watch) için null. */
+export function accountName(href: string): string | null {
+  const { pathname, search } = new URL(href);
+  const name = pathname.split("/").filter(Boolean).at(-1)?.replace(/^@/, "");
+  return name && !search && !name.includes(".php") ? decode(name) : null;
+}
+
+function decode(text: string) {
+  try {
+    return decodeURIComponent(text);
+  } catch {
+    // Bozuk kodlanmış adres olduğu gibi yazılır.
+    return text;
+  }
+}
+
 /** "@ahmet", "ahmet" ya da tam link → doğru adres. Başka siteye giden link reddedilir. */
 export function socialUrl(platform: LinkPlatform, input: string): string | null {
   const value = input.trim();

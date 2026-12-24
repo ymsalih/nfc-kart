@@ -1,6 +1,6 @@
 import { ActionForm, TextAreaField, TextField } from "@/components/form";
 import { formatPhone } from "@/lib/phone";
-import { allowsExternalLinks } from "@/sectors/resolve";
+import { allowsExternalLinks, showsEmail } from "@/sectors/resolve";
 import { saveDetails } from "./actions";
 import type { EditableProfile } from "./edit";
 
@@ -17,7 +17,7 @@ export function DetailsForm({ row, organization, sector }: Pick<EditableProfile,
         />
         <TextField
           name="email" label="E-posta" type="email" defaultValue={row.email ?? ""}
-          hint={sector.primaryAction === "email" ? "Sayfanızdaki E-posta düğmesi bu adrese yazar." : "Yalnızca rehbere kaydedilen kişi kartında yer alır."}
+          hint={showsEmail(sector) ? "Sayfanızdaki E-posta düğmesi bu adrese yazar." : "Yalnızca rehbere kaydedilen kişi kartında yer alır."}
         />
         <TextField name="phone" label="Telefon" type="tel" defaultValue={formatPhone(row.phone ?? "")} />
         {hasWhatsapp

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { socialUrl } from "./social";
+import { accountName, socialUrl } from "./social";
 import { displayHost, toHttpsUrl } from "./url";
 
 describe("socialUrl", () => {
@@ -32,4 +32,12 @@ it("toHttpsUrl", () => {
     expect(toHttpsUrl(bad)).toBeNull();
   }
   expect(displayHost("https://www.site.com/a/b")).toBe("site.com");
+});
+
+it("kullanıcı adı linkten okunur, adı olmayan linkte boş kalır", () => {
+  expect(accountName("https://www.tiktok.com/@ahmet")).toBe("ahmet");
+  expect(accountName("https://www.linkedin.com/in/ay%C5%9Fe-i%C5%9F%C4%B1k/")).toBe("ayşe-işık");
+  expect(accountName("https://www.youtube.com/watch?v=abc")).toBeNull();
+  expect(accountName("https://www.facebook.com/profile.php?id=1")).toBeNull();
+  expect(accountName("https://x.com/%E0%A4%A")).toBe("%E0%A4%A");
 });

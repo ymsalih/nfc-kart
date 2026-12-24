@@ -8,6 +8,7 @@ import { createSessionClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { getSector } from "@/sectors/registry";
 import type { SectorDefinition } from "@/sectors/types";
+import { photoVersion } from "./photo-version";
 
 export interface EditableBlock {
   type: string;
@@ -50,7 +51,7 @@ async function read(client: Client, filter: { id?: string; owner_id?: string }) 
        whatsapp_message, email, is_published, iban_locked_at,
        organizations (id, name, phone, address, maps_url, website),
        profile_blocks (type, data, schema_version, is_visible, position, flagged_terms),
-       cv_files (uploaded_at)`,
+       cv_files (uploaded_at), profile_photos (uploaded_at)`,
     )
     .match(filter)
     .order("position", { referencedTable: "profile_blocks" })
@@ -67,7 +68,9 @@ async function read(client: Client, filter: { id?: string; owner_id?: string }) 
     mapsUrl: row.organizations.maps_url,
     website: row.organizations.website,
   };
-  return { client, row, sector, organization, blocks: editableBlocks(sector, row.profile_blocks) };
+  const version = photoVersion(row.profile_photos);
+  const photoHref = version && `/onizleme/${row.id}/foto?v=${version}`;
+  return { client, row, sector, organization, photoHref, blocks: editableBlocks(sector, row.profile_blocks) };
 }
 
 interface BlockRow {

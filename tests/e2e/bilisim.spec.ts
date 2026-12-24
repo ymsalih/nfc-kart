@@ -72,13 +72,14 @@ test("bağlantıları ve okulu ekler, sayfada görünür", async ({ page, accoun
   await expect(page.getByRole("region", { name: "Eğitim" })).toContainText("Bilgisayar mühendisliği");
 });
 
-test("yönetici kartın baskısını indirir, basılacak karekod o kartı açar", async ({ adminPage: page, createProfile, createCard, request }) => {
-  const { id } = await createProfile({ sector: "bilisim" });
+for (const sector of ["bilisim", "sahis", "kuyumcu"]) test(`yönetici kartın baskısını indirir, basılacak karekod o kartı açar: ${sector}`, async ({ adminPage: page, createProfile, createCard, request }) => {
+  const { id } = await createProfile({ sector });
   const code = await createCard(id);
   await page.goto(`/yonetim/kartlar/${code}`);
   for (const label of ["Ön yüz", "Arka yüz"]) {
     const image = page.getByRole("img", { name: `${label} önizlemesi` });
-    await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBe(2164);
+    // Baskı görseli yaklaşık 2 saniyede üretilir, testler aynı anda çalışınca uzar.
+    await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth), { timeout: 45_000 }).toBe(2164);
   }
   const { data, width, height } = await page.getByRole("img", { name: "Arka yüz önizlemesi" }).evaluate((image: HTMLImageElement) => {
     // Telefon kamerasının göreceği boyut.

@@ -5,7 +5,7 @@ import { blockRegistry } from "@/blocks/registry";
 import { contrastRatio } from "@/lib/contrast";
 import { avukat } from "./avukat";
 import { allSectors, getSector, sectorIds, selectOpen } from "./registry";
-import { resolveActions, resolveBlocks, withOrganization } from "./resolve";
+import { initials, resolveActions, resolveBlocks, withOrganization } from "./resolve";
 import { SectorPage } from "./SectorPage";
 import { shareFontFiles } from "./share-fonts";
 import type { ProfileContent } from "./types";
@@ -66,6 +66,10 @@ describe("resolveActions", () => {
     });
     expect(resolveActions(sector, withEmail, noLinks).map((action) => action.kind)).toEqual(["call"]);
   });
+  it("iletişim sektörlerinde e-posta da düğme olur, öne geçmez", () => {
+    const actions = resolveActions({ ...sector, showsEmail: true }, { ...profile, whatsapp: "+905321234567", email: "sule@example.com" }, noLinks);
+    expect(actions.map((action) => action.kind)).toEqual(["whatsapp", "call", "email"]);
+  });
   it("WhatsApp numarası boşsa düğmesi yok, arama öne geçer", () => {
     expect(resolveActions(sector, profile, noLinks)).toEqual([
       { kind: "call", label: "Ara", detail: "0532 123 45 67", href: "tel:+905321234567", isPrimary: true },
@@ -78,6 +82,8 @@ describe("resolveActions", () => {
     expect(resolveActions(sector, { ...withWhatsapp, whatsappMessage: "Selam" }, noLinks)[0]!.href).toContain("text=Selam");
   });
 });
+
+it.each([["Kerem Aydoğan", "KA"], ["ismail nur ışık", "İI"], [" Şule ", "Ş"]])("%s baş harfleri %s", (name, letters) => expect(initials(name)).toBe(letters));
 
 it("ofis bilgisi yalnızca boş alanları doldurur", () => {
   const office = { name: "Çınar Ofis", phone: "+902163456789", address: null, mapsUrl: null, website: null };

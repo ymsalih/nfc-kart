@@ -19,7 +19,7 @@ Tek kaynak `docs/SPEC.md`. Bir işe başlamadan ilgili bölümünü oku. Bölüm
 9. Marka adı ve alan adı koda gömülmez: `src/config/brand.ts` ve `getSiteUrl()`.
 10. İlan barındırılmaz (fotoğraf, fiyat, özellik). Yalnızca dış link.
 11. Para bizden geçmez. IBAN yalnızca gösterilir.
-12. Dosya yükleme ve Supabase Storage yok. Tek istisna bilişimde CV: `cv_files` tablosunda, kişi başına bir PDF, en fazla 3 MB. Fotoğraf yeri ya da yer tutucu bırakılmaz.
+12. Dosya yükleme ve Supabase Storage yok. İki istisna var: bilişimde CV (`cv_files`, kişi başına bir PDF, en fazla 3 MB) ve `hasPhoto` olan sektörde fotoğraf ya da logo (`profile_photos`, tarayıcıda küçültülmüş tek JPEG, en fazla 300 KB). Fotoğraf yoksa yer tutucu gösterilmez.
 13. Arayüz Türkçe, kod İngilizce. `<html lang="tr">`, fontlarda `latin-ext` zorunlu.
 
 Kapsam dışı (önerme, altyapısını da kurma): ödeme, mobil uygulama, yapay zekâ, çoklu dil, sürükle-bırak, randevu, galeri, web'den NFC yazma, organizasyon yöneticisi paneli.
@@ -47,7 +47,7 @@ Bağımlılık yönü: `app → features → sectors → blocks → lib`. ESLint
 
 **Sektörler:** Bloğu farklı göstermek için `blockOverrides`. Ad, unvan ve adres kuralı için `checkProfile`. `needsApproval` olan sektör (avukat) `OPEN_SECTORS` ile açılır, bayrak yoksa sektör yok sayılır. Kullanıcı avukatı 23.12.2026'da açtırdı. `sector`, `palette` ve blok `type` veritabanında enum değil metindir.
 
-**Tasarım (SPEC 12, madde 12):** Bütün sektörler `CardTemplate` düzenini ve tek yazı ailesini kullanır; sektörü rengi (`cardPalette`), deseni (`motif.tsx`) ve `nameStyle` ayırır. `nameStyle` için `src/sectors/fonts/` içinde hazır bir `kart-sans-*` dosyası gerekir. Tek satırlık bilgi bloğu `isRow` ve `InfoRow` ile yazılır. Basılı kartın ön ve arka yüzü sektörün `print` alanındadır, `src/sectors/printImage.tsx` 600 dpi PNG üretir.
+**Tasarım (SPEC 12, madde 12):** Bütün sektörler `CardTemplate` düzenini ve tek yazı ailesini kullanır; sektörü rengi (`cardPalette`), deseni (`motif.tsx`) ve `nameStyle` ayırır. `nameStyle` için `src/sectors/fonts/` içinde hazır bir `kart-sans-*` dosyası gerekir. İletişim ağırlıklı sektör (şahıs, kuyumcu) `...contactSector` ile başlar, düzeni `src/sectors/contact/` içindedir. Tek satırlık bilgi bloğu `isRow` ve `InfoRow` ile yazılır. Basılı kartın ön ve arka yüzü sektörün `print` alanındadır, `src/sectors/printImage.tsx` 600 dpi PNG üretir.
 
 **Server action sırası:** oturumu kontrol et → Zod ile doğrula → kullanıcı yetkili istemciyle yaz. Gizli anahtar yalnızca şu yollarda kullanılır: herkese açık profil okuma, ziyaretçi işlemleri (numara, okutma, IBAN gösterme, CV açma; hepsi `consume_rate_limit` ile sınırlı), şifresi doğrulanmış IBAN ekleme, bloktaki sakıncalı ifade işareti (`flagged_terms`) ve rolü sunucuda denetlenmiş yönetici işlemleri. Düzenleme ekranları ve işlemleri yönetim ile panelde ortaktır; profili `loadForEdit` açar, kart sahibine RLS altında yalnızca kendisininkini verir. Yönetici rolü `app_metadata.role`, asla `user_metadata`.
 
