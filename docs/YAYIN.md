@@ -8,13 +8,10 @@ Sırayla yapılır. **KARAR** yazanları yalnızca işletme sahibi verir, diğer
 
 Siteyi telefondan görmek içindir, satış için değildir. Vercel'de çalışır, **deneme veritabanını** kullanır ve adresi hiçbir karta basılmaz. `TRIAL_SITE=1` olduğu için kart ekranlarında uyarı durur ve sayfalar arama motoruna girmez. Vercel'in ücretsiz planı ticari kullanıma kapalıdır: satışa başlarken ücretli plana ya da başka bir şirkete geçilir.
 
-Ayarları gönderir (değerler ekrana yazılmaz), sonra siteyi günceller:
+Vercel siteyi GitHub deposundan alır, depoya her gönderimde kendiliğinden günceller. Ayarları şu komut `.env.vercel` dosyasına yazar, dosyanın içeriği Vercel'in ayar ekranına (Environment Variables) yapıştırılır:
 
 ```powershell
 pnpm deneme:ayarlar https://DENEME-ADRESİ
-```
-```powershell
-vercel --prod
 ```
 
 `vercel.json` yalnızca Vercel'e sunucunun Frankfurt'ta, veritabanının yanında çalışacağını söyler. Başka şirkete geçilirse silinir.
