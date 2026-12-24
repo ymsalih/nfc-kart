@@ -13,19 +13,25 @@ import type { EditableBlock } from "./edit";
 
 /** Sayfanın bölümleri: aç/kapat, taşı, düzenle. Her bloğun formu kendi klasöründen gelir. */
 export function BlockList({ profileId, blocks }: { profileId: string; blocks: EditableBlock[] }) {
-  const lastStored = blocks.findLastIndex((block) => block.isStored);
+  const visible = blocks.filter((block) => block.isVisible);
+  const hidden = blocks.filter((block) => !block.isVisible);
   return (
+    // Tek dizi: bölüm açılıp yer değiştirince formu kapanmaz.
     <ul className="divide-y border-y">
-      {blocks.map((block, index) => (
-        <BlockItem
-          key={block.type} profileId={profileId} block={block}
-          canMoveUp={block.isStored && index > 0} canMoveDown={block.isStored && index < lastStored}
-        />
-      ))}
+      {[
+        ...visible.map((block, index) => (
+          <BlockItem key={block.type} profileId={profileId} block={block} canMoveUp={index > 0} canMoveDown={index < visible.length - 1} />
+        )),
+        hidden.length > 0 && (
+          <li key="hidden" className="pt-8 pb-2 text-sm text-muted-foreground">
+            <span className="font-medium text-foreground">Kapalı bölümler.</span> Açınca doldurabilirsiniz.
+          </li>
+        ),
+        ...hidden.map((block) => <BlockItem key={block.type} profileId={profileId} block={block} canMoveUp={false} canMoveDown={false} />),
+      ]}
     </ul>
   );
 }
-
 function BlockItem({ profileId, block, canMoveUp, canMoveDown }: {
   profileId: string; block: EditableBlock; canMoveUp: boolean; canMoveDown: boolean;
 }) {
@@ -37,33 +43,38 @@ function BlockItem({ profileId, block, canMoveUp, canMoveDown }: {
   const definition = blockRegistry.get(block.type);
   if (!definition) return null;
   const { label, description, icon: Icon } = definition;
-  const isEmpty = definition.isEmpty(block.data, new Date());
   const run = (action: () => Promise<ActionResult>) => startTransition(async () => setResult(await action()));
+  const toggle = (isVisible: boolean) => {
+    // Boş bölümü açan kişi onu dolduracaktır, kapatanın formla işi bitmiştir.
+    setIsOpen(isVisible && block.isEmpty);
+    run(() => setBlockVisible(profileId, block.type, isVisible));
+  };
 
   return (
     <li className="py-3" aria-busy={isPending}>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <Icon aria-hidden className="size-5 shrink-0 text-muted-foreground" />
-        <div className="min-w-40 flex-1">
+      <div className="flex flex-wrap items-center gap-x-3 sm:flex-nowrap">
+        <Icon aria-hidden className={`size-5 shrink-0 ${block.isVisible ? "" : "text-muted-foreground"}`} />
+        <div className="min-w-0 flex-1">
           <h3 className="font-medium">{label}</h3>
-          <p className="text-sm text-muted-foreground">
-            {!block.isVisible ? "Kapalı" : isEmpty ? "Boş, sayfada görünmez" : description}
+          <p className={`text-sm ${block.isVisible && block.isEmpty ? "font-medium text-warning" : "text-muted-foreground"}`}>
+            {block.isVisible && block.isEmpty ? "Boş, sayfada görünmez" : description}
           </p>
         </div>
-        <div className="flex items-center">
+        {/* Telefonda açma düğmesi adın yanında kalır, taşıma ve düzenleme alt satıra iner. */}
+        <label className="-mr-1.5 grid size-11 shrink-0 cursor-pointer place-content-center sm:order-last">
+          <Switch checked={block.isVisible} disabled={isPending} aria-label={`${label}: sayfada göster`} onCheckedChange={toggle} />
+        </label>
+        {block.isVisible && <div className="flex basis-full items-center pl-5 sm:basis-auto sm:pl-0">
           <Button variant="ghost" size="icon" disabled={!canMoveUp || isPending} aria-label={`${label}: yukarı taşı`} onClick={() => run(() => moveBlock(profileId, block.type, "up"))}>
             <ArrowUp />
           </Button>
           <Button variant="ghost" size="icon" disabled={!canMoveDown || isPending} aria-label={`${label}: aşağı taşı`} onClick={() => run(() => moveBlock(profileId, block.type, "down"))}>
             <ArrowDown />
           </Button>
-          <label className="grid size-11 cursor-pointer place-content-center">
-            <Switch checked={block.isVisible} disabled={isPending} aria-label={`${label}: sayfada göster`} onCheckedChange={(checked) => run(() => setBlockVisible(profileId, block.type, checked))} />
-          </label>
           <Button variant="outline" size="sm" className="ml-2" aria-expanded={isOpen} aria-label={`${label}: ${isOpen ? "formu kapat" : "düzenle"}`} onClick={() => setIsOpen(!isOpen)}>
             {isOpen ? "Kapat" : "Düzenle"}
           </Button>
-        </div>
+        </div>}
       </div>
       {result && !result.ok && <div className="pt-2"><ResultMessage result={result} /></div>}
       {block.flaggedTerms.length > 0 && <p className="pt-2 text-sm text-destructive">Sakıncalı ifade: {block.flaggedTerms.join(", ")}</p>}

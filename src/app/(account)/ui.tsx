@@ -10,9 +10,9 @@ export function PageTitle({ children, action }: { children: ReactNode; action?: 
   );
 }
 
-export function Section({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
+export function Section({ title, id, description, children }: { title: string; id?: string; description?: string; children: ReactNode }) {
   return (
-    <section className="space-y-4">
+    <section id={id} className="scroll-mt-6 space-y-4">
       <div className="space-y-1">
         <h2 className="text-lg font-semibold">{title}</h2>
         {description && <p className="text-sm text-muted-foreground">{description}</p>}

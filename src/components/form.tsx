@@ -1,6 +1,6 @@
 "use client";
 
-import { type ComponentProps, createContext, type ReactNode, useContext, useId, useLayoutEffect, useRef, useState, useTransition } from "react";
+import { type ComponentProps, createContext, type ReactNode, useContext, useEffect, useId, useLayoutEffect, useRef, useState, useTransition } from "react";
 import type { ActionResult } from "@/lib/action-result";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
@@ -13,7 +13,7 @@ const FieldErrors = createContext<Record<string, string | undefined>>({});
 export function ResultMessage({ result }: { result: ActionResult | null }) {
   if (!result?.message) return null;
   return (
-    <p role={result.ok ? "status" : "alert"} className={result.ok ? "text-sm font-medium" : "text-sm font-medium text-destructive"}>
+    <p role={result.ok ? "status" : "alert"} className={`text-sm font-medium ${result.ok ? "text-success" : "text-destructive"}`}>
       {result.message}
     </p>
   );
@@ -41,6 +41,10 @@ export function ActionForm({ action, submitLabel, resetOnSuccess, children, clas
       setResult(null);
     };
   }, []);
+  // Uzun formda hata ekranın dışında kalabilir: klavye ve ekran ilk hatalı alana gider.
+  useEffect(() => {
+    if (result && !result.ok) formRef.current?.querySelector<HTMLElement>("[aria-invalid=true]")?.focus();
+  }, [result]);
   return (
     <form
       ref={formRef}
@@ -95,6 +99,26 @@ function Field({ name, label, hint, children }: FieldProps & { children: (props:
 
 export function TextField({ name, label, hint, ...props }: FieldProps & ComponentProps<"input">) {
   return <Field {...{ name, label, hint }}>{(field) => <Input {...field} {...props} />}</Field>;
+}
+
+/** Yazılanı göstererek telefonda yanlış yazılan şifreyi buldurur. */
+export function PasswordField({ name, label, hint, ...props }: FieldProps & Omit<ComponentProps<"input">, "type">) {
+  const [isShown, setIsShown] = useState(false);
+  return (
+    <Field {...{ name, label, hint }}>
+      {(field) => (
+        <div className="relative">
+          <Input {...field} {...props} type={isShown ? "text" : "password"} autoCapitalize="none" spellCheck={false} className="pr-20" />
+          <button
+            type="button" aria-label={isShown ? "Şifreyi gizle" : "Şifreyi göster"} onClick={() => setIsShown(!isShown)}
+            className="absolute inset-y-0 right-0 rounded-md px-3 text-sm font-medium"
+          >
+            {isShown ? "Gizle" : "Göster"}
+          </button>
+        </div>
+      )}
+    </Field>
+  );
 }
 
 export function TextAreaField({ name, label, hint, ...props }: FieldProps & ComponentProps<"textarea">) {

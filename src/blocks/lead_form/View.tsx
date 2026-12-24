@@ -2,8 +2,7 @@ import type { BlockViewProps } from "../types";
 import { LeadForm } from "./LeadForm";
 import { headingClass } from "../ui";
 import type { LeadFormData } from "./schema";
-
-export const LEAD_FORM_ID = "numara-birak";
+import { LEAD_FORM_ID } from "./state";
 
 export function LeadFormView({ context }: BlockViewProps<LeadFormData>) {
   if (!context.leadForm) return null;

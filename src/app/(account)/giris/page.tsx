@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { ActionForm, TextField } from "@/components/form";
+import { ActionForm, PasswordField, TextField } from "@/components/form";
 import { signIn } from "@/features/auth/actions";
 import { AuthCard } from "../AuthCard";
 
@@ -12,7 +12,7 @@ export default function SignInPage({ searchParams }: PageProps<"/giris">) {
     <AuthCard title="Giriş yapın">
       <ActionForm action={signIn} submitLabel="Giriş yap" submitClassName="w-full">
         <TextField name="email" label="E-posta" type="email" autoComplete="username" inputMode="email" />
-        <TextField name="password" label="Şifre" type="password" autoComplete="current-password" />
+        <PasswordField name="password" label="Şifre" autoComplete="current-password" />
         <Suspense>
           <ReturnPath searchParams={searchParams} />
         </Suspense>

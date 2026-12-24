@@ -3,8 +3,9 @@ import Link from "next/link";
 import { brand } from "@/config/brand";
 import { whatsappUrl } from "@/lib/phone";
 import { getSector, sectorIds } from "@/sectors/registry";
+import { Waves } from "../BrandLink";
 import { PhonePreview } from "./PhonePreview";
-import { SectorCard, Waves } from "./SectorCard";
+import { SectorCard } from "./SectorCard";
 import { SiteFooter } from "./SiteFooter";
 
 const HEADLINE = "Kartınızı yaklaştırın, sayfanız açılsın.";

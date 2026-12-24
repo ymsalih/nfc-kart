@@ -524,3 +524,13 @@ Bu bölüm önceki bölümlerin önüne geçer.
 **24.12.2026, işletme sahibinin "emlak sayfasında Sahibinden linki olabilsin" isteği**
 
 24. İlan linkleri bölümünde Sahibinden için ayrı bir alan vardır, başlık yazmak gerekmez. Sayfada diğer ilan linklerinin üstünde "Sahibinden ilanlarım" adıyla görünür. Bölümü kullanan emlak ve oto galeride geçerlidir. İlanın kendisi yine platforma girilmez.
+
+**24.12.2026, işletme sahibinin "UI ve UX uzmanı olarak değerlendir, eksikleri düzelt" isteği**
+
+25. Kullanım düzeltmeleri:
+    - Telefonda kart yukarıda kalınca asıl düğme ve ikinci iletişim düğmesi ekranın altında durur (`StickyActions`). Numara formu ekrandayken gizlenir, geniş ekranda yoktur.
+    - Bölüm listesinde açık bölümler üstte, kapalılar ayrı başlık altındadır. Taşıma düğmesi kapalı bölümleri atlar. Boş bölüm açılınca formu da açılır.
+    - Panelin özetinde açık ama boş bölümler, eksik telefon ve eksik IBAN yazar. Hiçbiri zorunlu değildir.
+    - Yönetimde profilin üstünde "Sırada ne var?" adımları durur: bölümler, yayın, kart, baskı ve çip, davet. Zorunlu adımlar bitince kaybolur.
+    - Şifre alanlarında yazılan gösterilebilir. Formda hata olunca ilk hatalı alana gidilir.
+    - Sayfa bulunamadı, hata ve kart uyarısı ekranlarında marka ve çıkış yolu vardır.

@@ -25,8 +25,8 @@ export function FactRow({ label, children }: { label: string; children: ReactNod
   );
 }
 
-/** Tek satırlık bilgi: küçük etiket, altında kendisi. `href` varsa bütün satır linktir. */
-export function InfoRow({ icon: Icon, label, href, children }: { icon: LucideIcon; label: string; href?: string; children: ReactNode }) {
+/** Tek satırlık bilgi: küçük etiket, altında kendisi. `href` varsa bütün satır linktir, `action` dokununca ne olacağını söyler. */
+export function InfoRow({ icon: Icon, label, href, action, children }: { icon: LucideIcon; label: string; href?: string; action?: string; children: ReactNode }) {
   const content = (
     <>
       <Icon aria-hidden className="mt-0.5 size-5 shrink-0 text-(--muted)" strokeWidth={1.75} />
@@ -41,6 +41,7 @@ export function InfoRow({ icon: Icon, label, href, children }: { icon: LucideIco
     // Telefon ve e-posta kendi uygulamasını açar, boş sekme bırakmaz.
     <a href={href} {...(href.startsWith("http") ? externalLinkProps : {})} className="flex items-start gap-4 py-4">
       {content}
+      {action && <span className="shrink-0 self-center text-sm font-semibold text-(--ink)">{action}</span>}
       <ChevronRight aria-hidden className="size-5 shrink-0 self-center text-(--muted)" strokeWidth={1.75} />
     </a>
   );

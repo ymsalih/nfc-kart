@@ -56,14 +56,14 @@ test("bağlantıları ve okulu ekler, sayfada görünür", async ({ page, accoun
   await expect(page.getByText("Kaydedildi.")).toBeVisible();
   await page.getByRole("button", { name: "Bağlantılar: formu kapat" }).click();
 
-  await page.getByRole("button", { name: "İş ve okul: düzenle" }).click();
+  // Kapalı ve boş bölüm açılınca formu da açılır.
+  await page.getByRole("switch", { name: "İş ve okul: sayfada göster" }).click();
+  await expect(page.getByRole("switch", { name: "İş ve okul: sayfada göster" })).toBeChecked();
   await page.getByRole("button", { name: "Okul ekle" }).click();
   await page.getByLabel("Okul", { exact: true }).fill("Örnek Üniversitesi");
   await page.getByLabel("Bölüm", { exact: true }).fill("Bilgisayar mühendisliği");
   await page.getByRole("button", { name: "Kaydet", exact: true }).click();
   await expect(page.getByText("Kaydedildi.")).toBeVisible();
-  await page.getByRole("switch", { name: "İş ve okul: sayfada göster" }).click();
-  await expect(page.getByRole("switch", { name: "İş ve okul: sayfada göster" })).toBeChecked();
 
   await page.goto(`/${slug}`);
   await expect(page.getByRole("link", { name: /GitHub/ })).toHaveAttribute("href", "https://github.com/ornek");

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { brand } from "@/config/brand";
 import { whatsappUrl } from "@/lib/phone";
+import { Notice, noticeButtonClass } from "../../../Notice";
 
 // /k/KOD profile gidemezse buradaki sayfalardan birine yönlendirir.
 const NOTICES: Record<string, { title: string; text: string; hasContact: boolean }> = {
@@ -12,12 +13,12 @@ const NOTICES: Record<string, { title: string; text: string; hasContact: boolean
   },
   "etkin-degil": {
     title: "Bu kart henüz etkinleştirilmedi",
-    text: "Kart size aitse etkinleştirmemiz için bize ulaşın.",
+    text: "Kart size aitse kartı aldığınız kişiye haber verin, sayfanıza bağlasın.",
     hasContact: true,
   },
   kullanilamiyor: {
     title: "Bu kart şu an kullanılamıyor",
-    text: "Kart size aitse yeniden açmamız için bize ulaşın.",
+    text: "Kart size aitse kartı aldığınız kişiye haber verin, yeniden açsın.",
     hasContact: true,
   },
   ulasilamiyor: {
@@ -46,17 +47,16 @@ export async function generateMetadata({ params }: PageProps<"/kart/[status]">):
 export default async function CardNoticePage({ params }: PageProps<"/kart/[status]">) {
   const { title, text, hasContact } = await loadNotice(params);
   return (
-    <main className="mx-auto grid min-h-dvh max-w-md place-content-center gap-3 p-6">
-      <h1 className="text-3xl leading-tight font-semibold tracking-[-0.025em] text-balance">{title}</h1>
-      <p className="text-lg leading-relaxed text-[#4c5158]">{text}</p>
+    // "şu an" satır sonunda ikiye bölünmesin.
+    <Notice title={title.replace("şu an", "şu\u00a0an")} text={text}>
       {hasContact && brand.whatsapp && (
         <a
           href={whatsappUrl(brand.whatsapp, "Merhaba, kartımla ilgili yazıyorum.")}
-          className="mt-3 inline-flex min-h-12 items-center justify-center rounded-[14px] bg-[#16181c] px-5 py-3 font-semibold text-white"
+          className={noticeButtonClass}
         >
           WhatsApp&apos;tan yaz
         </a>
       )}
-    </main>
+    </Notice>
   );
 }

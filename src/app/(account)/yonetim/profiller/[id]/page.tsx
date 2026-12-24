@@ -15,12 +15,14 @@ import { PhotoForm } from "@/features/photo/PhotoForm";
 import { savePlacement, setPublished } from "@/features/profiles/actions";
 import { getOwner } from "@/features/profiles/admin-queries";
 import { BlockList } from "@/features/profiles/BlockList";
+import { hasOwnContent } from "@/features/profiles/completeness";
 import { DetailsForm } from "@/features/profiles/DetailsForm";
 import { loadForEdit } from "@/features/profiles/edit";
 import { InviteForm } from "@/features/profiles/InviteForm";
 import { PalettePicker } from "@/features/profiles/PalettePicker";
 import { Preview } from "@/features/profiles/Preview";
 import { deleteProfile } from "@/features/profiles/remove";
+import { SetupSteps } from "@/features/profiles/SetupSteps";
 import { getPalette } from "@/sectors/resolve";
 import { PageTitle, Section } from "../../../ui";
 
@@ -39,6 +41,8 @@ export default async function ProfilePage({ params }: PageProps<"/yonetim/profil
   const [owner, organizations, cards, bankAccounts] = await Promise.all([
     getOwner(row.owner_id), listOrganizations(), listProfileCards(row.id), listBankAccounts(profile),
   ]);
+
+  const activeCards = cards.filter((card) => card.status === "active");
 
   return (
     <div className="grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_375px]">
@@ -63,6 +67,19 @@ export default async function ProfilePage({ params }: PageProps<"/yonetim/profil
           </div>
         </div>
 
+        <SetupSteps
+          steps={[
+            { title: "Bölümleri doldurun", text: "Hizmet, adres, hakkında gibi en az bir bölüm yazın.", href: "#bolumler", isDone: hasOwnContent(blocks) },
+            { title: "Sayfayı yayına alın", text: "Yukarıdaki Yayına al düğmesine basın.", isDone: row.is_published },
+            { title: "Kart bağlayın", text: "Kartlar ekranında kart üretin, kodunu buraya yazın.", href: "#kartlar", isDone: activeCards.length > 0 },
+            {
+              title: "Kartı bastırın ve çipe yazın", text: "Kartın ekranından baskı dosyalarını ve NFC linkini alın, sonra Yazıldı işaretleyin.",
+              href: activeCards[0] && `/yonetim/kartlar/${activeCards[0].code}`, isDone: activeCards.some((card) => card.written_at !== null),
+            },
+            { title: "Kart sahibini davet edin", text: "Sayfasını kendisi değiştirebilsin.", href: "#davet", isDone: owner.login !== "none", isOptional: true },
+          ]}
+        />
+
         <Section title="Bilgiler"><DetailsForm row={row} organization={organization} sector={sector} /></Section>
 
         {sector.hasPhoto && (
@@ -71,7 +88,7 @@ export default async function ProfilePage({ params }: PageProps<"/yonetim/profil
           </Section>
         )}
 
-        <Section title="Bölümler" description="Hiçbiri zorunlu değil. Boş bölümler sayfada görünmez.">
+        <Section id="bolumler" title="Bölümler" description="Hiçbiri zorunlu değil. Boş bölümler sayfada görünmez.">
           <BlockList profileId={row.id} blocks={blocks} />
         </Section>
 
@@ -94,7 +111,7 @@ export default async function ProfilePage({ params }: PageProps<"/yonetim/profil
           </Section>
         )}
 
-        <Section title="Kartlar">
+        <Section id="kartlar" title="Kartlar">
           {cards.length > 0 && (
             <ul className="flex flex-wrap gap-x-6">
               {cards.map((card) => (
@@ -110,7 +127,7 @@ export default async function ProfilePage({ params }: PageProps<"/yonetim/profil
           </ActionForm>
         </Section>
 
-        <Section title="Kart sahibinin girişi" description={LOGIN_NOTES[owner.login]}>
+        <Section id="davet" title="Kart sahibinin girişi" description={LOGIN_NOTES[owner.login]}>
           <InviteForm profileId={row.id} email={owner.email ?? row.email ?? ""} whatsapp={row.whatsapp ?? row.phone} brandName={brand.name} />
         </Section>
 

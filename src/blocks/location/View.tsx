@@ -10,7 +10,7 @@ export function LocationView({ data, context }: BlockViewProps<LocationData>) {
     data.mapsUrl ??
     `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(data.address)}`;
   return (
-    <InfoRow icon={MapPin} label={context.externalLinks ? "Yol tarifi al" : "Adres"} href={context.externalLinks ? mapsUrl : undefined}>
+    <InfoRow icon={MapPin} label="Adres" {...(context.externalLinks && { href: mapsUrl, action: "Yol tarifi" })}>
       {data.address || "Haritada aç"}
     </InfoRow>
   );

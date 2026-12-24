@@ -1,7 +1,6 @@
 import type { ComponentType, CSSProperties } from "react";
 import type { RevealIbans } from "@/blocks/iban/state";
-import type { LeadAction } from "@/blocks/lead_form/state";
-import { LEAD_FORM_ID } from "@/blocks/lead_form/View";
+import { LEAD_FORM_ID, type LeadAction } from "@/blocks/lead_form/state";
 import { type BlockRegistry, blockRegistry } from "@/blocks/registry";
 import type { BlockContext, BlockViewProps } from "@/blocks/types";
 import { BrandFooter } from "./BrandFooter";

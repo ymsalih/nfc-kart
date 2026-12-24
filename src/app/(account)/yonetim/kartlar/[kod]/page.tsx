@@ -44,6 +44,7 @@ export default async function CardPage({ params }: PageProps<"/yonetim/kartlar/[
           key={card.profile_id}
           action={assignCard.bind(null, card.id, card.profile_id)}
           submitLabel={card.profile_id ? "Kartı aktar" : "Bağla"}
+          submitVariant={card.profile_id ? "outline" : "default"}
           className="max-w-sm space-y-4"
         >
           <TextField

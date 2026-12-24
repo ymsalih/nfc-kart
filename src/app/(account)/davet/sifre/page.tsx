@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ActionForm, TextField } from "@/components/form";
+import { ActionForm, PasswordField } from "@/components/form";
 import { setPassword } from "@/features/auth/actions";
 import { openedByLink, requireUser } from "@/lib/auth";
 import { AuthCard } from "../../AuthCard";
@@ -22,8 +22,8 @@ export default async function SetPasswordPage() {
       <p className="leading-relaxed">Bundan sonra <strong>{user.email}</strong> adresi ve bu şifreyle giriş yapacaksınız.</p>
       <ActionForm action={setPassword} submitLabel="Şifreyi kaydet" submitClassName="w-full">
         <input type="hidden" autoComplete="username" value={user.email} readOnly />
-        <TextField name="password" label="Yeni şifre" type="password" autoComplete="new-password" hint="En az 8 karakter." />
-        <TextField name="repeat" label="Yeni şifre (bir daha)" type="password" autoComplete="new-password" />
+        <PasswordField name="password" label="Yeni şifre" autoComplete="new-password" hint="En az 8 karakter." />
+        <PasswordField name="repeat" label="Yeni şifre (bir daha)" autoComplete="new-password" />
       </ActionForm>
     </AuthCard>
   );

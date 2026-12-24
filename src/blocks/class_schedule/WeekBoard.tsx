@@ -28,7 +28,7 @@ export function WeekBoard({ week }: { week: Record<Day, Lesson[]> }) {
       <div className="grid">
         {DAYS.map((day) => (
           <section key={day} aria-label={DAY_LABELS[day]} className={`[grid-area:1/1] pt-5 text-(--ink) ${day === selected ? "" : "invisible"}`}>
-            <h3 className="text-sm text-(--muted)">{DAY_LABELS[day]}{day === today && " bugün"}</h3>
+            <h3 className="text-sm text-(--muted)">{day === today && "Bugün, "}{DAY_LABELS[day]}</h3>
             {week[day].length === 0 && <p className="mt-3">Ders yok</p>}
             <ul className="mt-1 divide-y divide-(--line)">
               {week[day].map((lesson, index) => (

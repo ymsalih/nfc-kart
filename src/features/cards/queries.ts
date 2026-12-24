@@ -60,7 +60,7 @@ export async function getCardForPrint(input: string) {
 export async function listProfileCards(profileId: string) {
   await requireAdmin();
   const { data, error } = await createServiceClient()
-    .from("cards").select("id, code, status").eq("profile_id", profileId).order("created_at");
+    .from("cards").select("id, code, status, written_at").eq("profile_id", profileId).order("created_at");
   if (error) throw new Error(`Kartlar okunamadı: ${error.message}`);
   return data;
 }

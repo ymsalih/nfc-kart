@@ -13,3 +13,6 @@ export type LeadAction = (previous: LeadState, formData: FormData) => Promise<Le
 
 /** İnsanın görmediği, botların doldurduğu alan. */
 export const HONEYPOT_FIELD = "company_website";
+
+/** Karttaki "Numara bırak" düğmesinin indiği yer. */
+export const LEAD_FORM_ID = "numara-birak";

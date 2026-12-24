@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { ActionLinks } from "./ActionLinks";
 import { ProfileCard } from "./ProfileCard";
+import { StickyActions } from "./StickyActions";
 import type { TemplateBlock, TemplateProps } from "./types";
 
 /** Art arda gelen satır blokları (saat, adres, belge) tek listede toplanır. */
@@ -26,14 +27,15 @@ export function CardTemplate({ profile, actions, blocks, footer, Motif, nameStyl
         >
           <ActionLinks actions={actions} />
         </ProfileCard>
+        <StickyActions actions={actions} />
       </header>
       <div className="px-5 lg:px-0">
-        <main className="mx-auto flex max-w-xl flex-col gap-12 pt-8 pb-14 lg:mx-0 lg:pt-14 lg:pb-20">
+        <main className="mx-auto flex max-w-xl flex-col gap-12 pt-8 pb-14 max-lg:last:pb-28 lg:mx-0 lg:pt-14 lg:pb-20">
           {groupRows(blocks).map(({ key, isRows, content }) => (
             <div key={key} className={isRows ? "divide-y divide-(--line) border-y border-(--line)" : undefined}>{content}</div>
           ))}
         </main>
-        {footer && <footer className="mx-auto max-w-xl pb-8 text-(--muted) lg:mx-0">{footer}</footer>}
+        {footer && <footer className="mx-auto max-w-xl pb-28 text-(--muted) lg:mx-0 lg:pb-8">{footer}</footer>}
       </div>
     </div>
   );

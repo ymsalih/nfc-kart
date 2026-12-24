@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import { BlockSection, InfoRow } from "@/blocks/ui";
 import { formatPhone } from "@/lib/phone";
 import { ACTION_ICONS } from "../ActionLinks";
+import { StickyActions } from "../StickyActions";
 import type { ColorOf, ProfileAction, TemplateProps } from "../types";
 
 const cssColor: ColorOf = (variable) => `var(--${variable})`;
@@ -78,9 +79,10 @@ export function ContactTemplate({ profile, actions, blocks, leadBlock, footer, M
           {profile.company && <p className="relative mt-1 leading-snug font-medium text-balance">{profile.company}</p>}
           <div className="relative flex w-full justify-center"><QuickActions actions={actions} /></div>
         </div>
+        <StickyActions actions={actions} />
       </header>
       <div className="px-5 lg:px-0">
-        <main className="mx-auto flex max-w-xl flex-col gap-11 pt-8 pb-14 lg:mx-0 lg:pt-14 lg:pb-20">
+        <main className="mx-auto flex max-w-xl flex-col gap-11 pt-8 pb-14 max-lg:last:pb-28 lg:mx-0 lg:pt-14 lg:pb-20">
           {lead?.content}
           {hasContact && (
             <BlockSection title="İletişim">
@@ -94,7 +96,7 @@ export function ContactTemplate({ profile, actions, blocks, leadBlock, footer, M
           )}
           {sections.map(({ type, content }) => <div key={type}>{content}</div>)}
         </main>
-        {footer && <footer className="mx-auto max-w-xl pb-8 text-(--muted) lg:mx-0">{footer}</footer>}
+        {footer && <footer className="mx-auto max-w-xl pb-28 text-(--muted) lg:mx-0 lg:pb-8">{footer}</footer>}
       </div>
     </div>
   );

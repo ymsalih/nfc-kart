@@ -215,9 +215,8 @@ test("özet: okutmaları ve yeni numaraları sayar, taslak sayfada yayını bizi
   await Promise.all([scan("nfc", "0"), scan("nfc", "0"), scan("qr", "0"), scan("qr", "40 days"), addLead(db, id, "Deneme Kişi")]);
 
   await page.reload();
-  await expect(page.getByRole("row", { name: /^Toplam/ })).toHaveText(/Toplam33/);
-  await expect(page.getByRole("row", { name: /NFC/ })).toHaveText(/22$/);
-  await expect(page.getByRole("row", { name: /^QR/ })).toHaveText(/11$/);
+  // Üç okutma: ikisi yaklaştırma, biri QR. 40 gün önceki sayılmaz.
+  await expect(page.getByRole("definition")).toHaveText(["3", "2 yaklaştırma1 QR kod", "3", "2 yaklaştırma1 QR kod"]);
   await expect(page.getByRole("link", { name: "1 yeni numara var" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Sayfamı gör" })).toHaveAttribute("href", `/${slug}`);
 
@@ -299,4 +298,18 @@ test("panel 360 px'te taşmaz, düğmeler parmakla basılabilir", async ({ page,
       elements.filter((element) => element.getBoundingClientRect().height < 44).map((element) => element.outerHTML.slice(0, 120)));
     expect(small, path).toEqual([]);
   }
+});
+
+test("bölüm taşınınca aradaki kapalı bölüm atlanır, boş bölüm açılınca formu da açılır", async ({ page, accounts, createProfile, db }) => {
+  const { id } = await openAsOwner({ page, accounts, createProfile, db }, { blocks: [["about", { text: "Tanıtım" }], ["campaign", {}], ["listing_links", { links: [] }]] });
+  await db.query("update profile_blocks set is_visible = false where profile_id = $1 and type = 'campaign'", [id]);
+  // Özet eksik bölümü söyler ve doldurulacağı yere götürür.
+  await page.goto("/panel");
+  await page.getByRole("link", { name: /Boş bölümleri doldurun/ }).click();
+  await page.getByRole("button", { name: "Hakkımda: aşağı taşı" }).click();
+  await expect(page.getByRole("listitem").getByRole("heading", { level: 3 }).nth(1)).toHaveText("Hakkımda");
+  await expect(page.getByRole("button", { name: "Hakkımda: aşağı taşı" })).toBeDisabled();
+
+  await page.getByRole("switch", { name: "Yetki belgesi: sayfada göster" }).click();
+  await expect(page.getByRole("button", { name: "Yetki belgesi: formu kapat" })).toBeVisible();
 });

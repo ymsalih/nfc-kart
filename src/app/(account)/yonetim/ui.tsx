@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 export function SearchForm({ label, value, children }: { label: string; value: string; children?: ReactNode }) {
   return (
     <form className="flex flex-wrap items-center gap-3">
-      <Input type="search" name="ara" aria-label={label} placeholder={label} defaultValue={value} className="w-full sm:w-80" />
+      <Input type="search" name="ara" aria-label={label} placeholder={label} defaultValue={value} className={`${children ? "w-full" : "w-auto flex-1"} sm:w-80 sm:flex-none`} />
       {children}
       <Button variant="outline">Ara</Button>
     </form>

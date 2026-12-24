@@ -88,7 +88,7 @@ export function IbanReveal({ reveal, opensItself = false }: { reveal: RevealIban
         {result.accounts.map(({ iban, holderName, bankName }) => (
           <li key={iban} className="@container rounded-[1.25rem] bg-(--surface) p-5 text-(--ink)">
             <p className="text-lg leading-snug font-semibold wrap-break-word">{holderName}</p>
-            <p className="mt-1 text-[clamp(1rem,5.5cqw,1.125rem)] leading-relaxed select-all">{formatIban(iban)}</p>
+            <p className="mt-1 text-[clamp(1rem,5.5cqw,1.125rem)] leading-relaxed text-balance select-all">{formatIban(iban)}</p>
             {bankName && <p className="text-(--muted)">{bankName}</p>}
             <div className="mt-4 grid gap-2.5 sm:flex">
               <button type="button" className={primaryButtonClass} onClick={() => copy(iban, "IBAN")}>

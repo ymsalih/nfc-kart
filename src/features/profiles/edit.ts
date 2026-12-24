@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { cache } from "react";
 import { readBlockData } from "@/blocks/read";
 import { blockRegistry } from "@/blocks/registry";
+import type { AnyBlockDefinition, OrganizationContent } from "@/blocks/types";
 import { homePath, isAdmin, requireUser } from "@/lib/auth";
 import { createSessionClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
@@ -16,6 +17,8 @@ export interface EditableBlock {
   isVisible: boolean;
   /** false: sektörde var ama bu profile hiç eklenmemiş. */
   isStored: boolean;
+  /** Ziyaretçiye gösterecek bir şeyi yok. Ofisten gelen adres ve site dolu sayılır. */
+  isEmpty: boolean;
   schemaVersion: number;
   flaggedTerms: string[];
 }
@@ -70,7 +73,7 @@ async function read(client: Client, filter: { id?: string; owner_id?: string }) 
   };
   const version = photoVersion(row.profile_photos);
   const photoHref = version && `/onizleme/${row.id}/foto?v=${version}`;
-  return { client, row, sector, organization, photoHref, blocks: editableBlocks(sector, row.profile_blocks) };
+  return { client, row, sector, organization, photoHref, blocks: editableBlocks(sector, row.profile_blocks, organization) };
 }
 
 interface BlockRow {
@@ -82,16 +85,20 @@ interface BlockRow {
 }
 
 /** Sektörün bütün blokları: kayıtlı olanlar sırasıyla, hiç eklenmemişler sonda ve kapalı. */
-function editableBlocks(sector: SectorDefinition, rows: BlockRow[]): EditableBlock[] {
+function editableBlocks(sector: SectorDefinition, rows: BlockRow[], organization: OrganizationContent | null): EditableBlock[] {
+  const now = new Date();
+  const isEmpty = ({ inherit, isEmpty }: AnyBlockDefinition, data: unknown) => isEmpty(organization && inherit ? inherit(data, organization) : data, now);
   const allowed = new Set<string>(sector.allowedBlocks);
   const known = rows.filter((row) => allowed.has(row.type) && blockRegistry.has(row.type));
   const missing = sector.allowedBlocks.filter((type) => !known.some((row) => row.type === type));
   return [
     ...known.map((row) => {
       const definition = blockRegistry.get(row.type)!;
+      const data = readBlockData(definition, row.data, row.schema_version)?.data ?? definition.defaults;
       return {
         type: row.type,
-        data: readBlockData(definition, row.data, row.schema_version)?.data ?? definition.defaults,
+        data,
+        isEmpty: isEmpty(definition, data),
         isVisible: row.is_visible,
         isStored: true,
         schemaVersion: definition.version,
@@ -100,7 +107,7 @@ function editableBlocks(sector: SectorDefinition, rows: BlockRow[]): EditableBlo
     }),
     ...missing.map((type) => {
       const definition = blockRegistry.get(type)!;
-      return { type, data: definition.defaults, isVisible: false, isStored: false, schemaVersion: definition.version, flaggedTerms: [] };
+      return { type, data: definition.defaults, isEmpty: isEmpty(definition, definition.defaults), isVisible: false, isStored: false, schemaVersion: definition.version, flaggedTerms: [] };
     }),
   ];
 }

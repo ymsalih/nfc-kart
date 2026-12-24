@@ -50,9 +50,9 @@ export function CardTable({ cards }: { cards: Card[] }) {
               <Tick label="Hepsini seç" checked={isAllSelected} onChange={(checked) => setSelected(new Set(checked ? cards.map((card) => card.code) : []))} />
             </TableHead>
             <TableHead>Kod</TableHead>
-            <TableHead>Kişi</TableHead>
-            <TableHead>Durum</TableHead>
-            <TableHead>Parti</TableHead>
+            <TableHead className="max-sm:hidden">Kişi</TableHead>
+            <TableHead className="max-sm:hidden">Durum</TableHead>
+            <TableHead className="max-sm:hidden">Parti</TableHead>
             <TableHead>Çip</TableHead>
           </TableRow>
         </TableHeader>
@@ -62,12 +62,13 @@ export function CardTable({ cards }: { cards: Card[] }) {
               <TableCell><Tick label={`${card.code} kartını seç`} checked={selected.has(card.code)} onChange={(checked) => toggle(card.code, checked)} /></TableCell>
               <TableCell>
                 <Link href={`/yonetim/kartlar/${card.code}`} className="inline-block py-3 font-mono underline underline-offset-4">{card.code}</Link>
+                <p className="pb-2 text-muted-foreground sm:hidden">{card.person ?? "Bağlı değil"}<br />{card.statusLabel}</p>
               </TableCell>
-              <TableCell>{card.person ?? <span className="text-muted-foreground">Bağlı değil</span>}</TableCell>
-              <TableCell><Badge variant={card.status === "disabled" ? "destructive" : "outline"}>{card.statusLabel}</Badge></TableCell>
-              <TableCell>{card.batch}</TableCell>
+              <TableCell className="max-sm:hidden">{card.person ?? <span className="text-muted-foreground">Bağlı değil</span>}</TableCell>
+              <TableCell className="max-sm:hidden"><Badge variant={card.status === "disabled" ? "destructive" : "outline"}>{card.statusLabel}</Badge></TableCell>
+              <TableCell className="max-sm:hidden">{card.batch}</TableCell>
               <TableCell>
-                <div className="flex items-center gap-2">
+                <div className="flex gap-2 max-sm:flex-col max-sm:items-start sm:items-center">
                   <CopyButton text={card.nfcLink} label="NFC linki" />
                   <WrittenButton cardId={card.id} isWritten={card.isWritten} />
                 </div>

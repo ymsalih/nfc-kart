@@ -80,7 +80,7 @@ test("ders programı Türkiye saatine göre bugünle açılır, başka güne ge�
   await page.clock.setFixedTime(new Date("2026-12-22T22:30:00Z"));
   await page.goto("/demo/spor-salonu");
   const day = (name: string) => page.getByRole("region", { name, exact: true });
-  await expect(day("Çarşamba").getByRole("heading", { name: "Çarşamba bugün" })).toBeVisible();
+  await expect(day("Çarşamba").getByRole("heading", { name: "Bugün, Çarşamba" })).toBeVisible();
   await expect(day("Çarşamba").getByText("Sabah yogası")).toBeVisible();
   await expect(day("Salı")).toBeHidden();
   await page.getByRole("button", { name: "Salı" }).click();
@@ -210,4 +210,25 @@ test("Türkçe harfler kelimenin kalanıyla aynı yazı tipi dosyasından gelir"
     const { fonts } = await devtools.send("CSS.getPlatformFontsForNode", { nodeId });
     return fonts.map((font) => [font.familyName, font.isCustomFont]);
   }).toEqual([["Kart Sans", true]]);
+});
+
+test("telefonda kart yukarıda kalınca iletişim düğmeleri altta durur, form ekrandayken çekilir", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.goto("/demo/emlak");
+  const bar = page.getByRole("navigation", { name: "Hızlı iletişim" });
+  await expect(page.getByRole("heading", { name: "İlanlarım" })).toBeVisible();
+  await expect(bar).toHaveCount(0);
+  await page.getByRole("heading", { name: "Hakkımda" }).scrollIntoViewIfNeeded();
+  await page.mouse.wheel(0, 2000);
+  await expect(bar.getByRole("link")).toHaveText(["WhatsApp", "Ara"]);
+  // Son satır çubuğun altında kalmaz.
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  const last = await page.locator("footer").last().locator("p").last().boundingBox();
+  expect(last!.y + last!.height).toBeLessThanOrEqual((await bar.boundingBox())!.y);
+
+  await page.getByLabel("Telefon", { exact: true }).focus();
+  await expect(bar).toHaveCount(0);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  await expect(bar).toBeHidden();
 });

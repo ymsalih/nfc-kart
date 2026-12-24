@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { ActionForm, TextField } from "@/components/form";
+import { ActionForm, PasswordField, TextField } from "@/components/form";
 import { Button } from "@/components/ui/button";
 import { type ActionResult, failure } from "@/lib/action-result";
 import { formatIban } from "@/lib/iban";
@@ -61,7 +61,7 @@ export function IbanForm({ replaceable, isFull }: { replaceable: string | null; 
             setDraft(null);
             setIsDone(true);
           }}>
-            <TextField name="password" label="Şifreniz" type="password" autoComplete="current-password" hint="Panele girerken yazdığınız şifre." />
+            <PasswordField name="password" label="Şifreniz" autoComplete="current-password" hint="Panele girerken yazdığınız şifre." />
           </ActionForm>
           <Button type="button" variant="outline" onClick={() => setDraft(null)}>Geri dön, düzelt</Button>
         </section>

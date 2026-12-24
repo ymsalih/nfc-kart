@@ -127,11 +127,14 @@ export async function setBlockVisible(profileId: string, type: string, isVisible
 
 export async function moveBlock(profileId: string, type: string, direction: "up" | "down"): Promise<ActionResult> {
   const profile = await open(profileId);
-  const order = profile.blocks.filter((block) => block.isStored).map((block) => block.type);
-  const from = order.indexOf(type);
-  const to = direction === "up" ? from - 1 : from + 1;
-  if (from < 0 || !order[to]) return { ok: true };
-  [order[from], order[to]] = [order[to], type];
+  const stored = profile.blocks.filter((block) => block.isStored);
+  // Kapalı bölümler atlanır: üstünden geçince sayfada hiçbir şey değişmez, düğme çalışmıyor görünür.
+  const visible = stored.filter((block) => block.isVisible).map((block) => block.type);
+  const from = visible.indexOf(type);
+  const neighbor = visible[direction === "up" ? from - 1 : from + 1];
+  if (from < 0 || !neighbor) return { ok: true };
+  const order = stored.map((block) => block.type).filter((name) => name !== type);
+  order.splice(order.indexOf(neighbor) + (direction === "up" ? 0 : 1), 0, type);
   // Bütün sıra yazılır: iki sekmede aynı anda taşınsa da numaralar düzgün kalır.
   const results = await Promise.all(order.map((name, position) =>
     profile.client.from("profile_blocks").update({ position }).eq("profile_id", profile.row.id).eq("type", name)));
