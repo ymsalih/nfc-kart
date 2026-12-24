@@ -1,6 +1,7 @@
 import type { SectorDefinition } from "../types";
 import { Motif } from "./motif";
 import { defaultBlocks, demo } from "./defaults";
+import { print } from "./print";
 import { nameStyle, palettes } from "./theme";
 
 export const berber: SectorDefinition = {
@@ -13,5 +14,6 @@ export const berber: SectorDefinition = {
   defaultBlocks,
   primaryAction: "call",
   whatsappMessage: "Merhaba, kartınızdan ulaşıyorum.",
+  print,
   demo,
 };

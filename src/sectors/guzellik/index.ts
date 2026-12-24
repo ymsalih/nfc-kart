@@ -1,6 +1,7 @@
 import type { SectorDefinition } from "../types";
 import { Motif } from "./motif";
 import { defaultBlocks, demo } from "./defaults";
+import { print } from "./print";
 import { nameStyle, palettes } from "./theme";
 
 export const guzellik: SectorDefinition = {
@@ -25,5 +26,6 @@ export const guzellik: SectorDefinition = {
     terms: ["botoks", "botox", "dolgu", "mezoterapi", "prp", "lazer", "tedavi"],
     message: "Güzellik salonları tıbbi işlem tanıtamaz. Bu ifadeyi sayfanızdan çıkarın ya da bize sorun.",
   }],
+  print,
   demo,
 };

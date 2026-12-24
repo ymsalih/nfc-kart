@@ -72,7 +72,7 @@ test("bağlantıları ve okulu ekler, sayfada görünür", async ({ page, accoun
   await expect(page.getByRole("region", { name: "Eğitim" })).toContainText("Bilgisayar mühendisliği");
 });
 
-for (const sector of ["bilisim", "sahis", "kuyumcu"]) test(`yönetici kartın baskısını indirir, basılacak karekod o kartı açar: ${sector}`, async ({ adminPage: page, createProfile, createCard, request }) => {
+for (const sector of ["emlak", "galeri", "sahis", "kuyumcu", "bilisim", "avukat", "guzellik", "berber", "spor-salonu", "toptanci"]) test(`yönetici kartın baskısını indirir, basılacak karekod o kartı açar: ${sector}`, async ({ adminPage: page, createProfile, createCard, request }) => {
   const { id } = await createProfile({ sector });
   const code = await createCard(id);
   await page.goto(`/yonetim/kartlar/${code}`);

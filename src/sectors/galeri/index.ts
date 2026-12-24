@@ -1,6 +1,7 @@
 import type { SectorDefinition } from "../types";
 import { Motif } from "./motif";
 import { defaultBlocks, demo } from "./defaults";
+import { print } from "./print";
 import { nameStyle, palettes } from "./theme";
 
 export const galeri: SectorDefinition = {
@@ -20,5 +21,6 @@ export const galeri: SectorDefinition = {
     noteLabel: "Nasıl bir araç arıyorsun? (isteğe bağlı)",
     submitLabel: "Numaramı bırak",
   },
+  print,
   demo,
 };

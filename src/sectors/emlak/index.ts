@@ -1,6 +1,7 @@
 import type { SectorDefinition } from "../types";
 import { Motif } from "./motif";
 import { defaultBlocks, demo } from "./defaults";
+import { print } from "./print";
 import { nameStyle, palettes } from "./theme";
 
 export const emlak: SectorDefinition = {
@@ -21,5 +22,6 @@ export const emlak: SectorDefinition = {
     noteLabel: "Nasıl bir yer arıyorsun? (isteğe bağlı)",
     submitLabel: "Numaramı bırak",
   },
+  print,
   demo,
 };

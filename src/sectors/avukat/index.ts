@@ -2,6 +2,7 @@ import type { SectorDefinition } from "../types";
 import { Motif } from "./motif";
 import { defaultBlocks, demo } from "./defaults";
 import { checkProfile } from "./rules";
+import { print } from "./print";
 import { nameStyle, palettes } from "./theme";
 
 /** İçeriğini TBB Reklam Yasağı Yönetmeliği sınırlar. OPEN_SECTORS ile açılır. */
@@ -19,5 +20,6 @@ export const avukat: SectorDefinition = {
   whatsappMessage: "",
   policy: { externalLinks: false, brandFooter: false },
   checkProfile,
+  print,
   demo,
 };

@@ -501,3 +501,9 @@ Bu bölüm önceki bölümlerin önüne geçer.
 19. Kuyumcu sayfasında IBAN, iletişim bilgilerinden önce gelir. Sayfa açılınca kendiliğinden yüklenir, ziyaretçinin sayfadaki ilk dokunuşuyla kopyalanır; birden fazla IBAN varsa ilki. Bölüm 7.2'deki "düğmeye basınca yüklenir" kuralı yalnızca bu sektörde kalkar: IBAN yine ilk HTML'de, meta etiketinde, vCard'da ve loglarda yer almaz.
     - İstek, sayfa açılır açılmaz kopyalanmasıydı. Güncel tarayıcılar dokunuş olmadan kopyalamaya izin vermez (24.12.2026'da Chrome'da denendi). İzin veren tarayıcıda dokunuş beklenmez.
     - Hız sınırı aynı ziyaretçi ve sayfa için saatte 10'dan 30'a çıkar: aynı kablosuz ağdaki müşteriler tek ziyaretçi sayılabilir.
+
+**24.12.2026, işletme sahibinin "diğer sektörlerin görsellerdeki kartlarını da yap" isteği**
+
+20. Berber, emlak, güzellik, spor salonu, oto galeri, toptancı ve avukatın basılı kartı da işletme sahibinin 1–7 numaralı görsellerine göre çizildi. Dört renk seçeneğinin her birinin baskısı vardır. Sayfaların görünümü değişmedi.
+    - Kartın tasarımında olan ama kişide olmayan hiçbir bilgi basılmaz. Berber kartındaki "NFC" yazısı konmadı.
+    - Tek satırda okunmayacak kadar küçülen ad iki satıra bölünür.

@@ -1,6 +1,7 @@
 import type { SectorDefinition } from "../types";
 import { Motif } from "./motif";
 import { defaultBlocks, demo } from "./defaults";
+import { print } from "./print";
 import { nameStyle, palettes } from "./theme";
 
 export const sporSalonu: SectorDefinition = {
@@ -20,5 +21,6 @@ export const sporSalonu: SectorDefinition = {
     noteLabel: "Hangi ders ilgini çekiyor? (isteğe bağlı)",
     submitLabel: "Numaramı bırak",
   },
+  print,
   demo,
 };

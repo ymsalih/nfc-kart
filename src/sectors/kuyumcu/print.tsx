@@ -1,5 +1,5 @@
 import type { ColorOf, PrintSide } from "../types";
-import { corner, STONE } from "./ornament";
+import { corner, STONE } from "../print/ornament";
 
 /** İşletme sahibinin kuyumcu tasarımı: altın çerçeve, dört köşede süs, ön yüzde pırlanta. */
 export function Art({ side, color }: { side: PrintSide; color: ColorOf }) {

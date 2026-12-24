@@ -3,9 +3,9 @@ import { ImageResponse } from "next/og";
 import type { ReactNode } from "react";
 import { withDpi } from "@/lib/png";
 import { qrShape } from "@/lib/qr";
-import { colorsOf, initials } from "./resolve";
+import { colorsOf, getPalette, initials } from "./resolve";
 import { loadFonts } from "./share-fonts";
-import type { PrintSide, ProfileContent, SectorDefinition } from "./types";
+import type { ColorOf, PrintSide, ProfileContent, SectorDefinition } from "./types";
 
 const DPI = 600;
 /** Kart 85,6 × 54 mm. Her kenarda 3 mm taşma payı vardır, matbaa keserken gider. Birim: 0,1 mm. */
@@ -13,7 +13,7 @@ const [WIDTH, HEIGHT] = [916, 600];
 const PX = DPI / 254;
 const px = (units: number) => Math.round(units * PX);
 /** `module`: QR karesi tam piksel olsun ki kenarları bulanıklaşmasın. */
-const DEFAULT_QR = { top: 92, module: 12 };
+const DEFAULT_QR: { top: number; module: number; hasPlate?: boolean } = { top: 92, module: 12 };
 
 /** Arka yüzdeki baş harflerin sol üst köşeleri. */
 const PATTERN = [0, 1, 2, 3].flatMap((row) => [0, 1, 2].map((column) => [52 + column * 118 + (row % 2) * 40, 56 + row * 104] as const)).filter(([x]) => x < 220);
@@ -24,28 +24,43 @@ const upper = (text: string) => text.toLocaleUpperCase("tr-TR");
 /** Uzun ad ve unvan süslemelerin üstüne taşmasın diye küçülür. `glyph`: büyük harfin ortalama genişliği. */
 const fit = (text: string, size: number, glyph: number, width: number) => Math.min(size, width / (text.length * glyph));
 
+/** Tek satırda okunmayacak kadar küçülen ad ikiye bölünür: soyadı alt satıra geçer. */
+function fitName(name: string, size: number, width: number): { lines: string[]; size: number } {
+  const single = fit(name, size, 0.72, width);
+  const split = name.lastIndexOf(" ");
+  if (single >= size * 0.6 || split < 0) return { lines: [name], size: single };
+  const lines = [name.slice(0, split), name.slice(split + 1)];
+  return { lines, size: Math.min(size * 0.55, ...lines.map((line) => fit(line, size, 0.72, width))) };
+}
+
 function Center({ top, children }: { top: number; children: ReactNode }) {
   return <div style={{ position: "absolute", top: px(top), left: 0, width: px(WIDTH), display: "flex", justifyContent: "center", alignItems: "center" }}>{children}</div>;
 }
 
 /** Basılı kartın bir yüzü: matbaaya verilecek 600 dpi PNG. */
 export async function createPrintImage(
-  { print, monogram, nameStyle, palettes }: Pick<SectorDefinition, "print" | "monogram" | "nameStyle" | "palettes">,
+  { print, monogram, nameStyle: pageNameStyle, palettes }: Pick<SectorDefinition, "print" | "monogram" | "nameStyle" | "palettes">,
   { palette, profile, qrUrl }: { palette: string; profile: Pick<ProfileContent, "fullName" | "title">; qrUrl: string },
   side: PrintSide,
 ): Promise<Uint8Array<ArrayBuffer>> {
   if (!print) throw new Error("Bu sektörün kart tasarımı yok.");
-  const color = colorsOf({ palettes }, palette);
+  const pageColor = colorsOf({ palettes }, palette);
+  const overrides = print.colors?.[getPalette({ palettes }, palette).id];
+  const color: ColorOf = (name) => overrides?.[name] ?? pageColor(name);
   const ink = color("card-ink");
-  const { hasBand = true, text = DEFAULT_TEXT, qr: qrBox = DEFAULT_QR } = print;
+  const { hasBand = true, text = DEFAULT_TEXT, qr: qrBox = DEFAULT_QR, nameStyle = pageNameStyle } = print;
+  const { hasPlate = false } = qrBox;
 
   const letters = initials(profile.fullName);
   const nameFont = "Name, 'Name Ext'";
+  /** Çerçeveli tasarımlarda kısa yazılar da kalındır. */
+  const strong = hasPlate ? { fontFamily: nameFont } : {};
 
   const front = () => {
     const name = upper(profile.fullName);
     const title = upper(profile.title ?? "");
-    const nameSize = px(fit(name, text.name[1], 0.72, text.width));
+    const { lines, size } = fitName(name, text.name[1], text.width);
+    const nameSize = px(size);
     return (
       <>
         {monogram && (
@@ -56,14 +71,16 @@ export async function createPrintImage(
           </Center>
         )}
         <Center top={text.name[0]}>
-          <div style={{ fontFamily: nameFont, fontSize: nameSize, lineHeight: 1.1, letterSpacing: parseFloat(nameStyle.tracking) * nameSize }}>{name}</div>
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", height: px(text.name[1] * 1.15), fontFamily: nameFont, color: overrides?.name ?? ink, fontSize: nameSize, lineHeight: 1.14, letterSpacing: parseFloat(nameStyle.tracking) * nameSize }}>
+            {lines.map((line) => <div key={line}>{line}</div>)}
+          </div>
         </Center>
-        {title && <Center top={text.title[0]}><div style={{ fontSize: Math.min(px(fit(title, text.title[1], 0.72, text.width - 20)), nameSize * 0.75), lineHeight: 1.2, color: color("card-muted") }}>{title}</div></Center>}
+        {title && <Center top={text.title[0]}><div style={{ fontSize: Math.min(px(fit(title, text.title[1], 0.64, text.width)), nameSize * 0.75), lineHeight: 1.2, color: color("card-muted") }}>{title}</div></Center>}
         <Center top={text.tap[0]}>
           <svg width={px(text.tap[1] * 1.4)} height={px(text.tap[1] * 1.4)} viewBox="0 0 24 24" fill="none" stroke={ink} strokeWidth="2.2" strokeLinecap="round">
             <path d="M6 9.2a5.2 5.2 0 0 1 0 5.6M10 6.6a10 10 0 0 1 0 10.8M14 4a15 15 0 0 1 0 16" />
           </svg>
-          <div style={{ marginLeft: px(6), fontSize: px(text.tap[1]) }}>+ TELEFONLA OKUT</div>
+          <div style={{ marginLeft: px(6), fontSize: px(text.tap[1]), ...strong }}>+ TELEFONLA OKUT</div>
         </Center>
       </>
     );
@@ -72,7 +89,9 @@ export async function createPrintImage(
   const back = () => {
     const { size, path } = qrShape(qrUrl);
     const qr = size * qrBox.module;
-    const border = hasBand ? px(5) : 0;
+    const border = hasPlate ? px(10) : hasBand ? px(5) : 0;
+    const plate = qr + 2 * border;
+    const labelInk = hasPlate ? "#ffffff" : ink;
     return (
       <>
         {/* Baş harfler sol yarıda, sağa doğru silinir. */}
@@ -82,18 +101,20 @@ export async function createPrintImage(
           </div>
         ))}
         <Center top={qrBox.top}>
-          <div style={{ display: "flex", background: "#ffffff", borderRadius: px(18), ...(hasBand && { border: `${border}px solid ${color("card-muted")}` }) }}>
+          {hasPlate && <div style={{ position: "absolute", top: 0, left: (px(WIDTH) - plate) / 2, width: plate, height: plate + px(56), borderRadius: px(20), background: color("plate") }} />}
+          <div style={{ display: "flex", background: "#ffffff", borderRadius: px(hasPlate ? 11 : 18), ...(hasPlate && { marginTop: border }), ...(hasBand && { border: `${border}px solid ${color("card-muted")}` }) }}>
             <svg width={qr} height={qr} viewBox={`0 0 ${size} ${size}`} shapeRendering="crispEdges"><path fill="#000000" d={path} /></svg>
           </div>
         </Center>
-        <div style={{ position: "absolute", top: px(qrBox.top) + qr + 2 * border + px(20), left: 0, width: px(WIDTH), display: "flex", justifyContent: "center", alignItems: "center" }}>
-          <svg width={px(30)} height={px(30)} viewBox="0 0 24 24" fill={ink}>
+        <div style={{ position: "absolute", top: px(qrBox.top) + plate + px(hasPlate ? 6 : 20), left: 0, width: px(WIDTH), display: "flex", justifyContent: "center", alignItems: "center" }}>
+          <svg width={px(30)} height={px(30)} viewBox="0 0 24 24" fill={labelInk}>
             <path fillRule="evenodd" d="M9 4 7.4 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3.4L15 4H9Zm3 4.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9Zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Z" />
           </svg>
-          <div style={{ marginLeft: px(8), fontSize: px(26) }}>QR OKUT</div>
+          <div style={{ marginLeft: px(8), fontSize: px(26), color: labelInk, ...strong }}>QR OKUT</div>
         </div>
-        <div style={{ position: "absolute", left: 0, bottom: 0, width: px(WIDTH), height: px(hasBand ? 110 : 134), display: "flex", justifyContent: "center", fontSize: px(24), ...(hasBand && { paddingTop: px(18), background: color("card"), borderTop: `${px(4)}px solid ${color("card-muted")}` }) }}>
-          DİJİTAL KARTVİZİT • {print.label}
+        <div style={{ position: "absolute", left: 0, bottom: 0, width: px(WIDTH), height: px(hasBand ? 110 : hasPlate ? 118 : 134), display: "flex", justifyContent: "center", fontSize: px(24), ...(hasBand && { paddingTop: px(18), background: color("card"), borderTop: `${px(4)}px solid ${color("card-muted")}` }) }}>
+          <div style={strong}>DİJİTAL KARTVİZİT</div>
+          <div style={{ marginLeft: px(7) }}>{`• ${print.label}`}</div>
         </div>
       </>
     );

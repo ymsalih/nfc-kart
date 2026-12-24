@@ -24,6 +24,8 @@ export type MotifDrawing = (props: { color: ColorOf }) => ReactNode;
 
 /** Basılı kartın süslemesi: 916 × 600 alana (91,6 × 60 mm, 3 mm taşma payı dahil) çizilen SVG içeriği. */
 export type PrintArt = (props: { side: PrintSide; color: ColorOf }) => ReactNode;
+/** `name`: adın rengi, verilmezse `card-ink`. */
+export type PrintColors = Record<string, string>;
 type PrintLine = [top: number, size: number];
 export type PrintSide = "front" | "back";
 
@@ -132,7 +134,11 @@ export interface SectorDefinition<Type extends string = BlockType> {
     /** false: arka yüzün altında renkli şerit, karekodun çevresinde çizgi olmaz. */
     hasBand?: boolean;
     /** Karekod kutusunun üstten uzaklığı (0,1 mm) ve bir karesinin piksel sayısı. */
-    qr?: { top: number; module: number };
+    qr?: { top: number; module: number; /** Çerçevesi renkli, "QR OKUT" yazısı çerçevenin içinde. */ hasPlate?: boolean };
+    /** Kartın yazısı sayfadaki addan farklıysa. */
+    nameStyle?: NameStyle;
+    /** Palete göre yalnızca baskıda geçerli renkler. Verilmeyen renk paletten gelir. */
+    colors?: Record<string, PrintColors>;
     /** Ön yüzdeki yazıların üstten uzaklığı ve boyutu, 0,1 mm. `width`: uzun adın sığacağı genişlik. */
     text?: { width: number; name: PrintLine; title: PrintLine; tap: PrintLine };
   };

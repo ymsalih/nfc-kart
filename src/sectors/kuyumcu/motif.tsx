@@ -1,5 +1,5 @@
 import type { ColorOf } from "../types";
-import { corner, STONE } from "./ornament";
+import { corner, STONE } from "../print/ornament";
 
 /** Kartın simgesi: pırlanta. Fotoğraf yüklenirse onun yerine geçer. */
 export function Motif({ color }: { color: ColorOf }) {
