@@ -16,9 +16,10 @@ export async function revealIbans(profileId: string): Promise<RevealIbansResult>
   try {
     const id = z.uuid().parse(profileId);
     const visitor = visitorHash(await headers());
+    // Bir ağdaki aynı model telefonlar aynı kişi sayılır: dükkânın kablosuz ağındaki müşteriler gibi.
     // Sırayla: aynı kişi aynı sayfada, aynı kişi bütün sayfalarda, bütün ziyaretçiler bu sayfada.
     const allowed =
-      (await allow(`iban:${id}:${visitor}`, 10, HOUR)) &&
+      (await allow(`iban:${id}:${visitor}`, 30, HOUR)) &&
       (await allow(`iban-visitor:${visitor}`, 40, HOUR)) &&
       (await allow(`iban:${id}`, 300, HOUR));
     if (!allowed) return { ok: false, message: "Çok sayıda deneme yapıldı. Bir saat sonra yeniden dene." };

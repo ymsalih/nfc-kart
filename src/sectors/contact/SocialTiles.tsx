@@ -11,8 +11,8 @@ function Tile({ href, icon, label, detail }: { href: string; icon: ReactNode; la
   return (
     // Tek kalan kutu satırı doldurur.
     <li className="min-w-0 last:odd:col-span-2">
-      <a href={href} {...externalLinkProps} className="flex h-full items-center gap-3 rounded-[1.25rem] bg-(--surface) p-3.5 text-(--ink)">
-        <span className="grid size-10 shrink-0 place-content-center rounded-full bg-(--accent) text-(--accent-ink)">{icon}</span>
+      <a href={href} {...externalLinkProps} className="flex h-full items-center gap-2.5 rounded-[1.25rem] bg-(--surface) p-3 sm:gap-3 sm:p-3.5 text-(--ink)">
+        <span className="grid size-9 shrink-0 place-content-center rounded-full bg-(--accent) sm:size-10 text-(--accent-ink)">{icon}</span>
         <span className="min-w-0">
           <span className="block truncate leading-snug font-semibold">{label}</span>
           {detail && <span className="block truncate text-sm leading-snug text-(--muted)">{detail}</span>}

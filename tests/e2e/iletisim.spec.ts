@@ -28,6 +28,8 @@ test("fotoğraf isteğe bağlıdır: yüklenir, küçülür, kaldırılınca iz 
   const image = page.getByRole("img", { name: "Şule Işıkoğlu fotoğrafı" });
   await expect(image).toBeVisible();
   expect(await image.evaluate((element: HTMLImageElement) => [element.naturalWidth, element.naturalHeight])).toEqual([512, 512]);
+  // Şahısta sosyal medya iletişimden önce gelir.
+  await expect(page.locator("main section").first()).toHaveAccessibleName("Sosyal medya");
   // Önizlemenin adresi yalnızca sahibine ve yöneticiye açılır.
   expect((await page.request.get(`/onizleme/${id}/foto`)).headers()["content-type"]).toBe("image/jpeg");
   expect((await request.get(`/onizleme/${id}/foto`)).url()).toContain("/giris");

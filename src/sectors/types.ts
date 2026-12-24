@@ -71,6 +71,7 @@ export interface TemplateProps {
   profile: ProfileContent;
   actions: ProfileAction[];
   blocks: TemplateBlock[];
+  leadBlock?: string;
   footer: ReactNode;
   Motif: MotifDrawing;
   Corner?: MotifDrawing;
@@ -118,6 +119,8 @@ export interface SectorDefinition<Type extends string = BlockType> {
   companyLabel?: string;
   /** Sayfada e-posta düğmesi de olsun. Asıl düğmesi e-posta olan sektörde zaten vardır. */
   showsEmail?: boolean;
+  /** İletişim düzeninde: kart sahibi sırasını değiştirmediyse bu bölüm iletişim bilgilerinden önce gelir. */
+  leadBlock?: Type;
   /** Kart sahibi isterse fotoğraf ya da logo yükler. Yalnızca `photoHref` gösteren düzenlerde. */
   hasPhoto?: boolean;
   /** Kişinin baş harfleri kartın ve sayfanın simgesidir. */

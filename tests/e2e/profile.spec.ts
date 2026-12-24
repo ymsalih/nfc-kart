@@ -69,7 +69,8 @@ for (const sector of ["emlak", "galeri", "sahis", "kuyumcu", "bilisim", "avukat"
   test("kopyalanan örnek IBAN geçersizdir", async ({ page }) => {
     test.skip(["emlak", "galeri", "bilisim", "avukat"].includes(sector), "Bu sektörde IBAN yok.");
     await page.goto(`/demo/${sector}`);
-    await page.getByRole("button", { name: "IBAN'ı göster" }).click();
+    // Kuyumcuda IBAN kendiliğinden açılır.
+    if (sector !== "kuyumcu") await page.getByRole("button", { name: "IBAN'ı göster" }).click();
     await expect(page.getByText("TR00 0000 0000 0000 0000 0000 00")).toBeVisible();
   });
 });

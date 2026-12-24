@@ -29,11 +29,13 @@ function QuickActions({ actions }: { actions: ProfileAction[] }) {
  * İletişim ağırlıklı sektörlerin ortak düzeni: ortada fotoğraf ya da baş harfler, ad ve hızlı düğmeler,
  * altında numaralar ve adres, sonra diğer bölümler. Fotoğraf yoksa yerinde sektörün deseni görünür.
  */
-export function ContactTemplate({ profile, actions, blocks, footer, Motif, Corner, nameStyle, photoHref, monogram }: TemplateProps) {
+export function ContactTemplate({ profile, actions, blocks, leadBlock, footer, Motif, Corner, nameStyle, photoHref, monogram }: TemplateProps) {
   const longestWord = Math.max(...profile.fullName.split(/\s+/).map((word) => word.length));
   const hrefOf = (kind: ProfileAction["kind"]) => actions.find((action) => action.kind === kind)?.href;
   const whatsapp = profile.whatsapp !== profile.phone ? hrefOf("whatsapp") : undefined;
   const rows = blocks.filter((block) => block.isRow);
+  const sections = blocks.filter((block) => !block.isRow);
+  const lead = sections[0]?.type === leadBlock ? sections.shift() : undefined;
   const hasContact = Boolean(hrefOf("call") || whatsapp || hrefOf("email") || rows.length);
   return (
     <div className="mx-auto max-w-[70rem] text-base leading-relaxed lg:grid lg:grid-cols-[25rem_minmax(0,1fr)] lg:gap-20 lg:px-8">
@@ -79,6 +81,7 @@ export function ContactTemplate({ profile, actions, blocks, footer, Motif, Corne
       </header>
       <div className="px-5 lg:px-0">
         <main className="mx-auto flex max-w-xl flex-col gap-11 pt-8 pb-14 lg:mx-0 lg:pt-14 lg:pb-20">
+          {lead?.content}
           {hasContact && (
             <BlockSection title="İletişim">
               <div className="divide-y divide-(--line) border-y border-(--line)">
@@ -89,7 +92,7 @@ export function ContactTemplate({ profile, actions, blocks, footer, Motif, Corne
               </div>
             </BlockSection>
           )}
-          {blocks.filter((block) => !block.isRow).map(({ type, content }) => <div key={type}>{content}</div>)}
+          {sections.map(({ type, content }) => <div key={type}>{content}</div>)}
         </main>
         {footer && <footer className="mx-auto max-w-xl pb-8 text-(--muted) lg:mx-0">{footer}</footer>}
       </div>

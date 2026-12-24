@@ -494,3 +494,10 @@ Bu bölüm önceki bölümlerin önüne geçer.
     - İsteyen fotoğrafını ya da logosunu yükler. Bölüm 2'deki "dosya yükleme yok" kuralının ikinci istisnasıdır: kişi başına bir tane, yalnızca bu düzende. Fotoğraf tarayıcıda kareye kırpılıp 512 piksele küçültülür, sunucuya yalnızca bu JPEG gider (en fazla 300 KB) ve `profile_photos` tablosunda durur. Değiştirilen ya da kaldırılan fotoğraf saklanmaz.
     - Fotoğraf yoksa boş çerçeve gösterilmez: şahısta ad soyadın baş harfleri, kuyumcuda pırlanta çizimi kartın kendi simgesidir.
     - Baskı tasarımları işletme sahibinin görsellerindendir: şahıs 11 numaralı kart, kuyumcu 24.12.2026 tarihli siyah ve altın kart.
+
+**24.12.2026, işletme sahibinin "kuyumcuda IBAN, şahısta sosyal medya önde olsun" isteği**
+
+18. Şahıs sayfasında sosyal medya, iletişim bilgilerinden önce gelir. IBAN her sektörde olduğu gibi yalnızca ekleyen kişinin sayfasında görünür. Kart sahibi ilk sıraya başka bölüm koyarsa iletişim yine en üsttedir.
+19. Kuyumcu sayfasında IBAN, iletişim bilgilerinden önce gelir. Sayfa açılınca kendiliğinden yüklenir, ziyaretçinin sayfadaki ilk dokunuşuyla kopyalanır; birden fazla IBAN varsa ilki. Bölüm 7.2'deki "düğmeye basınca yüklenir" kuralı yalnızca bu sektörde kalkar: IBAN yine ilk HTML'de, meta etiketinde, vCard'da ve loglarda yer almaz.
+    - İstek, sayfa açılır açılmaz kopyalanmasıydı. Güncel tarayıcılar dokunuş olmadan kopyalamaya izin vermez (24.12.2026'da Chrome'da denendi). İzin veren tarayıcıda dokunuş beklenmez.
+    - Hız sınırı aynı ziyaretçi ve sayfa için saatte 10'dan 30'a çıkar: aynı kablosuz ağdaki müşteriler tek ziyaretçi sayılabilir.

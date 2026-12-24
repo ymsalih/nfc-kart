@@ -15,6 +15,7 @@ export const sahis: SectorDefinition = {
   palettes,
   allowedBlocks: ["social", "iban", "about", "location"],
   defaultBlocks,
+  leadBlock: "social",
   primaryAction: "whatsapp",
   companyLabel: "Çalıştığı yer",
   monogram: true,

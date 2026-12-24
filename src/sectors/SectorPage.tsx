@@ -61,6 +61,7 @@ export function SectorPage<Type extends string>({
           const View = overrides[definition.type] ?? definition.View;
           return { type: definition.type, isRow: definition.isRow, content: <View data={data} context={context} /> };
         })}
+        leadBlock={sector.leadBlock}
         Motif={sector.Motif}
         Corner={sector.Corner}
         nameStyle={sector.nameStyle}

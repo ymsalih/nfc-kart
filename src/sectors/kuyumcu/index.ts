@@ -1,4 +1,5 @@
 import { contactSector } from "../contact";
+import { OpenIbanPanel } from "../contact/IbanPanel";
 import type { SectorDefinition } from "../types";
 import { defaultBlocks, demo } from "./defaults";
 import { Corner, Motif } from "./motif";
@@ -16,6 +17,9 @@ export const kuyumcu: SectorDefinition = {
   palettes,
   allowedBlocks: ["iban", "social", "working_hours", "location", "about"],
   defaultBlocks,
+  // Kuyumcunun müşterisi en çok IBAN'ı arar: en üstte ve açık gelir, ilk dokunuşta kopyalanır.
+  leadBlock: "iban",
+  blockOverrides: { ...contactSector.blockOverrides, iban: OpenIbanPanel },
   primaryAction: "whatsapp",
   print: {
     Art, label: "KUYUMCULUK SEKTÖRÜ", hasBand: false,

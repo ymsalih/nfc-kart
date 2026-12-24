@@ -142,3 +142,43 @@ test("IBAN'ı olmayan sektörün panelinde IBAN bölümü yok", async ({ page, a
   await page.goto("/panel/iban");
   await expect(page).toHaveURL(/\/panel$/);
 });
+
+test("kuyumcu sayfasında IBAN iletişimden önce gelir, sayfa açılınca kendiliğinden kopyalanır", async ({ page, context, accounts, createProfile, db, request }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  const { user } = await accounts.create();
+  const { id, slug } = await createProfile({ sector: "kuyumcu", blocks: [["iban", {}]] });
+  await db.query("update profiles set owner_id = $1 where id = $2", [user.id, id]);
+  await addAccount(db, id, user.id, FIRST.iban);
+  expect((await (await request.get(`/${slug}`)).text()).replace(/\s/g, "")).not.toContain(FIRST.iban.slice(4));
+
+  await page.goto(`/${slug}`);
+  await expect(page.getByText(FIRST.shown)).toBeVisible();
+  await expect(page.getByRole("status")).toHaveText("IBAN kopyalandı.");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(FIRST.iban);
+  await expect(page.locator("main section").first()).toHaveAccessibleName("Havale için IBAN");
+  await expect(page.getByRole("list", { name: "Hesaplar" })).not.toBeFocused();
+});
+
+test("tarayıcı dokunmadan kopyalatmazsa sayfadaki ilk dokunuş IBAN'ı kopyalar, seçilen düğmenin önüne geçmez", async ({ page }) => {
+  const copied = () => page.evaluate(() => (window as unknown as { copied: string[] }).copied);
+  await page.addInitScript(() => {
+    const copies: string[] = [];
+    Object.assign(window, { copied: copies });
+    let isTouched = false;
+    addEventListener("pointerdown", () => (isTouched = true), true);
+    navigator.clipboard.writeText = (text) => isTouched ? Promise.resolve(void copies.push(text)) : Promise.reject(new DOMException("", "NotAllowedError"));
+  });
+  await page.goto("/demo/kuyumcu");
+  await expect(page.getByText("TR00 0000 0000 0000 0000 0000 00")).toBeVisible();
+  await expect(page.getByRole("status")).toHaveText("");
+  await page.getByRole("heading", { name: "Nazlı Gümüşoğlu" }).click();
+  await expect(page.getByRole("button", { name: "IBAN kopyalandı" })).toBeVisible();
+  await page.getByRole("heading", { name: "İletişim" }).click();
+  expect(await copied()).toEqual([`TR${"0".repeat(24)}`]);
+
+  await page.reload();
+  await page.getByRole("button", { name: "Adı kopyala" }).click();
+  await expect(page.getByRole("button", { name: "Ad kopyalandı" })).toBeVisible();
+  await page.getByRole("heading", { name: "İletişim" }).click();
+  expect(await copied()).toEqual(["Nazlı Gümüşoğlu"]);
+});
