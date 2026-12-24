@@ -5,6 +5,7 @@ import { askMessage } from "./catalog/message";
 import { classSchedule } from "./class_schedule";
 import { companyInfo } from "./company_info";
 import { googleReview } from "./google_review";
+import { healthInfo } from "./health_info";
 import { iban } from "./iban";
 import { lawyerInfo } from "./lawyer_info";
 import { links } from "./links";
@@ -78,6 +79,14 @@ describe("listing_links", () => {
     const parsed = listingLinks.schema.parse({ links: [{ ...link, price: 1, photo: "x" }] });
     expect(parsed.links[0]).toEqual(link);
   });
+  it("Sahibinden linki tek başına yeter, eski kayıtlar da açılır", () => {
+    const only = { sahibinden: "https://ornek.sahibinden.com", links: [] };
+    expect(listingLinks.schema.parse(only)).toEqual(only);
+    expect(listingLinks.isEmpty(only, now)).toBe(false);
+    expect(listingLinks.schema.parse({ links: [link] })).toEqual({ sahibinden: null, links: [link] });
+    expect(listingLinks.isEmpty(listingLinks.defaults, now)).toBe(true);
+    expect(valid(listingLinks, { ...only, sahibinden: "javascript:alert(1)" })).toBe(false);
+  });
 });
 
 it("services: fiyat ve süre isteğe bağlı, eksi ya da kuruşlu fiyat reddedilir", () => {
@@ -119,6 +128,12 @@ it("company_info: T.C. kimlik numarası (11 hane) reddedilir", () => {
   expect(valid(companyInfo, data)).toBe(true);
   expect(valid(companyInfo, { ...data, taxNumber: "1234567890" })).toBe(true);
   expect(valid(companyInfo, { ...data, taxNumber: "12345678901" })).toBe(false);
+});
+
+it("health_info: tek bilgi yazılması yeter", () => {
+  expect(healthInfo.isEmpty(healthInfo.defaults, now)).toBe(true);
+  expect(healthInfo.isEmpty({ ...healthInfo.defaults, memberships: "Örnek Derneği" }, now)).toBe(false);
+  expect(valid(healthInfo, { ...healthInfo.defaults, specialty: "İç hastalıkları" })).toBe(true);
 });
 
 it("lawyer_info: reklam sayılan ifade reddedilir, tek bilgi yazılması yeter", () => {

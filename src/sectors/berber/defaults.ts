@@ -2,8 +2,9 @@ import type { SectorDefinition } from "../types";
 
 export const defaultBlocks: SectorDefinition["defaultBlocks"] = [
   { type: "campaign" },
-  { type: "services" },
+  // IBAN hizmetlerden önce gelir (SPEC 12, madde 23).
   { type: "iban" },
+  { type: "services" },
   { type: "team" },
   { type: "working_hours" },
   { type: "location" },
@@ -27,6 +28,7 @@ export const demo: SectorDefinition["demo"] = {
   },
   organization: null,
   blocks: [
+    { type: "iban", data: {} },
     {
       type: "services",
       data: {
@@ -40,7 +42,6 @@ export const demo: SectorDefinition["demo"] = {
         ],
       },
     },
-    { type: "iban", data: {} },
     { type: "team", data: { members: [{ name: "Cengiz Işık", role: "Usta" }, { name: "Yağız Çelik", role: "Kalfa" }, { name: "İlker Şen", role: "Çırak" }] } },
     { type: "working_hours", data: { days: { mon: null, tue: open, wed: open, thu: open, fri: open, sat: { open: "09:00", close: "22:00" }, sun: { open: "11:00", close: "18:00" } } } },
     { type: "location", data: { address: "Örnek Mahallesi, Makas Sokak No: 7\nBeşiktaş, İstanbul", mapsUrl: null } },

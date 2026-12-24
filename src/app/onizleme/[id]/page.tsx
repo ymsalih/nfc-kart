@@ -4,6 +4,7 @@ import type { RevealIbansResult } from "@/blocks/iban/state";
 import type { LeadState } from "@/blocks/lead_form/state";
 import { listBankAccounts } from "@/features/bank-accounts/queries";
 import { loadForEdit } from "@/features/profiles/edit";
+import { latestUpdate } from "@/features/profiles/latest-update";
 import { SectorPage } from "@/sectors/SectorPage";
 
 export const metadata: Metadata = { title: "Önizleme", robots: { index: false } };
@@ -45,6 +46,7 @@ export default async function PreviewPage({ params }: PageProps<"/onizleme/[id]"
       photoHref={photoHref ?? undefined}
       vcardHref={row.is_published ? `/api/vcard/${row.slug}` : "#"}
       now={new Date()}
+      updatedAt={latestUpdate(row, row.profile_blocks)}
     />
   );
 }

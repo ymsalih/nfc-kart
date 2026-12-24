@@ -13,6 +13,18 @@ export function BlockSection({ title, id, children }: { title: string; id?: stri
 
 export const headingClass = "text-xl leading-snug font-semibold tracking-[-0.01em] text-balance text-(--ink)";
 
+/** Meslek bilgileri gibi etiketli kısa bilgiler. */
+export const FactList = ({ children }: { children: ReactNode }) => <dl>{children}</dl>;
+
+export function FactRow({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="py-2 sm:grid sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-6">
+      <dt className="text-(--muted)">{label}</dt>
+      <dd className="wrap-anywhere text-(--ink)">{children}</dd>
+    </div>
+  );
+}
+
 /** Tek satırlık bilgi: küçük etiket, altında kendisi. `href` varsa bütün satır linktir. */
 export function InfoRow({ icon: Icon, label, href, children }: { icon: LucideIcon; label: string; href?: string; children: ReactNode }) {
   const content = (

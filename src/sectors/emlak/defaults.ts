@@ -14,7 +14,7 @@ export const defaultBlocks: SectorDefinition["defaultBlocks"] = [
 
 const weekday = { open: "09:00", close: "18:30" };
 
-/** Tamamen kurgusal kişi ve ofis. Linkler örnek alan adına gider. */
+/** Tamamen kurgusal kişi ve ofis. Linkler örnek alan adına, Sahibinden linki sitenin ana sayfasına gider. */
 export const demo: SectorDefinition["demo"] = {
   profile: {
     fullName: "Nilgün Şahinoğlu",
@@ -40,6 +40,7 @@ export const demo: SectorDefinition["demo"] = {
     {
       type: "listing_links",
       data: {
+        sahibinden: "https://www.sahibinden.com",
         links: [
           { title: "Satılık portföyüm", url: "https://www.example.com/satilik" },
           { title: "Kiralık daireler", url: "https://www.example.com/kiralik" },

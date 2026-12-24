@@ -1,20 +1,7 @@
 import { mix } from "../palette";
+import { branch } from "../print/shapes";
 import { plateCard } from "../print/style";
 import type { ColorOf, PrintColors, PrintSide, SectorDefinition } from "../types";
-
-const LEAF = "M0 0C-15 -13 -15 -38 0 -56C15 -38 15 -13 0 0M0 0V-42";
-/** Dal: dipten uca yapraklar [yükseklik, açı, büyüklük]. */
-const LEAVES = [[-36, -52, 0.82], [-52, 48, 0.86], [-84, -48, 0.96], [-102, 44, 0.96], [-132, -42, 0.96], [-150, 38, 0.9], [-178, -32, 0.82], [-196, 4, 0.9]] as const;
-const bend = (y: number) => (y / 200) ** 2 * 22;
-
-function branch(color: string) {
-  return (
-    <g fill="none" stroke={color} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M0 0C2 -70 8 -140 22 -200" />
-      {LEAVES.map(([y, angle, size]) => <path key={y} transform={`translate(${bend(y)} ${y}) rotate(${angle}) scale(${size})`} d={LEAF} />)}
-    </g>
-  );
-}
 
 const sparkle = (x: number, y: number, r: number) => `M${x} ${y - r}Q${x} ${y} ${x + r * 0.86} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r * 0.86} ${y}Q${x} ${y} ${x} ${y - r}Z`;
 

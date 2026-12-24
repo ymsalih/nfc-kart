@@ -24,7 +24,7 @@ export type MotifDrawing = (props: { color: ColorOf }) => ReactNode;
 
 /** Basılı kartın süslemesi: 916 × 600 alana (91,6 × 60 mm, 3 mm taşma payı dahil) çizilen SVG içeriği. */
 export type PrintArt = (props: { side: PrintSide; color: ColorOf }) => ReactNode;
-/** `name`: adın rengi, verilmezse `card-ink`. */
+/** `name`: adın rengi, verilmezse `card-ink`. `band`, `band-ink`: alttaki şerit ve yazısı. `frame`: karekodun ve şeridin çizgisi. */
 export type PrintColors = Record<string, string>;
 type PrintLine = [top: number, size: number];
 export type PrintSide = "front" | "back";
@@ -60,6 +60,8 @@ export interface ProfileInput {
   organization: OrganizationContent | null;
   /** Görünür bloklar, sıralı. */
   blocks: StoredBlock[];
+  /** Sayfadaki bilgilerin son değiştiği an. Yalnızca `showsUpdatedAt` olan sektörde görünür. */
+  updatedAt?: Date;
 }
 
 export interface TemplateBlock {
@@ -121,6 +123,8 @@ export interface SectorDefinition<Type extends string = BlockType> {
   companyLabel?: string;
   /** Sayfada e-posta düğmesi de olsun. Asıl düğmesi e-posta olan sektörde zaten vardır. */
   showsEmail?: boolean;
+  /** Sayfanın altında son güncelleme tarihi yazar. Sağlık mesleklerinde zorunludur. */
+  showsUpdatedAt?: boolean;
   /** İletişim düzeninde: kart sahibi sırasını değiştirmediyse bu bölüm iletişim bilgilerinden önce gelir. */
   leadBlock?: Type;
   /** Kart sahibi isterse fotoğraf ya da logo yükler. Yalnızca `photoHref` gösteren düzenlerde. */

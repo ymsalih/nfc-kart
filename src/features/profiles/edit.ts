@@ -48,9 +48,9 @@ async function read(client: Client, filter: { id?: string; owner_id?: string }) 
     .from("profiles")
     .select(
       `id, owner_id, organization_id, sector, slug, palette, full_name, title, company, phone, whatsapp,
-       whatsapp_message, email, is_published, iban_locked_at,
+       whatsapp_message, email, is_published, iban_locked_at, updated_at,
        organizations (id, name, phone, address, maps_url, website),
-       profile_blocks (type, data, schema_version, is_visible, position, flagged_terms),
+       profile_blocks (type, data, schema_version, is_visible, position, flagged_terms, updated_at),
        cv_files (uploaded_at), profile_photos (uploaded_at)`,
     )
     .match(filter)

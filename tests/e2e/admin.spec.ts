@@ -87,17 +87,19 @@ test("bölümler taşınır, kapatılır, listeli formlar hatayı gösterip kayd
   expect(rows[0].data).toEqual({ bozuk: true });
 
   await page.getByRole("button", { name: /^İlan.*: düzenle$/ }).click();
-  await page.getByRole("button", { name: "Link ekle" }).click();
+  await page.getByRole("button", { name: "Başka link ekle" }).click();
   await page.getByLabel("Başlık").fill("Satılık portföyüm");
   await page.getByLabel("Adres", { exact: true }).first().fill("javascript:alert(1)");
   const form = page.locator("form").filter({ has: page.getByLabel("Başlık") });
   await form.getByRole("button", { name: "Kaydet" }).click();
   await expect(form.getByText("https:// ile başlayan geçerli bir adres yazın.")).toBeVisible();
   await form.getByLabel("Adres").fill("example.com/ilanlar");
+  await form.getByLabel("Sahibinden linki").fill("ornek.sahibinden.com");
   await form.getByRole("button", { name: "Kaydet" }).click();
   await expect(form.getByText("Kaydedildi.")).toBeVisible();
   await page.goto(`/${slug}`);
   await expect(page.getByRole("link", { name: /Satılık portföyüm/ })).toHaveAttribute("href", "https://example.com/ilanlar");
+  await expect(page.getByRole("link", { name: /Sahibinden ilanlarım/ })).toHaveAttribute("href", "https://ornek.sahibinden.com");
 });
 
 test("kart: üretilir, matbaa dosyası iner, bağlanır, kapatılır, aktarılır", async ({ adminPage: page, createProfile, db }) => {

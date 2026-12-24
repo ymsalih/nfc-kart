@@ -30,6 +30,7 @@ export const demo: SectorDefinition["demo"] = {
     {
       type: "listing_links",
       data: {
+        sahibinden: "https://www.sahibinden.com",
         links: [
           { title: "Galerideki araçlar", url: "https://www.example.com/araclar" },
           { title: "Ticari araçlar", url: "https://www.example.com/ticari" },

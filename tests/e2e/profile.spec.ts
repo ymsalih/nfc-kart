@@ -8,7 +8,7 @@ async function fillLead(page: Page, name: string, phone: string) {
   await page.getByRole("button", { name: "Numaramı bırak" }).click();
 }
 
-for (const sector of ["emlak", "galeri", "sahis", "kuyumcu", "bilisim", "avukat", "guzellik", "berber", "spor-salonu", "toptanci", "genel"]) test.describe(`örnek sayfa: ${sector}`, () => {
+for (const sector of ["emlak", "galeri", "sahis", "kuyumcu", "bilisim", "doktor", "diyetisyen", "ogretmen", "avukat", "guzellik", "berber", "spor-salonu", "toptanci", "genel"]) test.describe(`örnek sayfa: ${sector}`, () => {
   test("360 px'te taşmadan, düğmeler kaydırmadan görünür", async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 640 });
     await page.goto(`/demo/${sector}`);
@@ -67,7 +67,7 @@ for (const sector of ["emlak", "galeri", "sahis", "kuyumcu", "bilisim", "avukat"
   });
 
   test("kopyalanan örnek IBAN geçersizdir", async ({ page }) => {
-    test.skip(["emlak", "galeri", "bilisim", "avukat"].includes(sector), "Bu sektörde IBAN yok.");
+    test.skip(["emlak", "galeri", "bilisim", "avukat", "doktor", "diyetisyen"].includes(sector), "Bu sektörde IBAN yok.");
     await page.goto(`/demo/${sector}`);
     // Kuyumcuda IBAN kendiliğinden açılır.
     if (sector !== "kuyumcu") await page.getByRole("button", { name: "IBAN'ı göster" }).click();

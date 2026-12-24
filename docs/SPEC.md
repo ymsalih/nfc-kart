@@ -507,3 +507,20 @@ Bu bölüm önceki bölümlerin önüne geçer.
 20. Berber, emlak, güzellik, spor salonu, oto galeri, toptancı ve avukatın basılı kartı da işletme sahibinin 1–7 numaralı görsellerine göre çizildi. Dört renk seçeneğinin her birinin baskısı vardır. Sayfaların görünümü değişmedi.
     - Kartın tasarımında olan ama kişide olmayan hiçbir bilgi basılmaz. Berber kartındaki "NFC" yazısı konmadı.
     - Tek satırda okunmayacak kadar küçülen ad iki satıra bölünür.
+
+**24.12.2026, işletme sahibinin "öğretmen, doktor ve diyetisyeni de ekle" onayı**
+
+21. Yeni sektör: Öğretmen (`ogretmen`). Dersler ve ücretleri, numara bırakma, iş ve okul, saatler, IBAN ve sosyal medya bulunur. Baskısı 10 numaralı karttır.
+22. Yeni sektörler: Doktor (`doktor`, 9 numaralı kart) ve Diyetisyen (`diyetisyen`, 8 numaralı kart). Ortak kuralları `src/sectors/health` içindedir. Dayanak: 12.11.2025 tarihli ve 33075 sayılı Resmî Gazete'deki [Sağlık Hizmetlerinde Tanıtım ve Bilgilendirme Faaliyetleri Hakkında Yönetmelik](https://www.resmigazete.gov.tr/eskiler/2025/11/20251112-2.htm).
+    - `health_info` alanları: uzmanlık, yan dal, akademik unvan, üniversite, yabancı dil, eğitim ve belgeler, üyelikler. Ayrıca hakkında yazısı, saatler, adres ve sosyal medya hesapları.
+    - Fiyat, paket ve duyuru bölümü yoktur (madde 5/1-l ve m: ücret, indirim, kampanya, hediye). Google yorumu yoktur (5/1-e: hasta teşekkürü). Sayfada bizim markamız görünmez (5/1-h). Sayfanın altında son güncelleme tarihi yazar (5/1-ı).
+    - Bu ifadeler metne yazılırsa panel uyarır ve yöneticiye işaretler, kaydı engellemez.
+    - Numara bırakma formu yoktur: ziyaretçi not alanına sağlık bilgisini yazabilir. IBAN da kapalıdır. İkisi yönetmelikten değil, ihtiyattan gelen karardır.
+
+**24.12.2026, işletme sahibinin "berberde IBAN hizmetlerin üstünde kalsın" isteği**
+
+23. Berberde IBAN bölümü hizmetlerden önce gelir. Bu, yeni açılan sayfaların sırasıdır; kart sahibi sırayı değiştirebilir.
+
+**24.12.2026, işletme sahibinin "emlak sayfasında Sahibinden linki olabilsin" isteği**
+
+24. İlan linkleri bölümünde Sahibinden için ayrı bir alan vardır, başlık yazmak gerekmez. Sayfada diğer ilan linklerinin üstünde "Sahibinden ilanlarım" adıyla görünür. Bölümü kullanan emlak ve oto galeride geçerlidir. İlanın kendisi yine platforma girilmez.

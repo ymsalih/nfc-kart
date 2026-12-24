@@ -5,9 +5,9 @@ import { BlockSection } from "../ui";
 import { formatDuration } from "./format";
 import type { ServicesData } from "./schema";
 
-export function ServicesView({ data }: BlockViewProps<ServicesData>) {
+export function ServicesView({ data, title = "Hizmetler" }: BlockViewProps<ServicesData> & { title?: string }) {
   return (
-    <BlockSection title="Hizmetler">
+    <BlockSection title={title}>
       <div className="space-y-6">
         {groupByCategory(data.items).map(({ category, items }) => (
           <div key={category}>

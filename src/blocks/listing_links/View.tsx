@@ -5,10 +5,11 @@ import { BlockSection, externalLinkProps } from "../ui";
 import type { ListingLinksData } from "./schema";
 
 export function ListingLinksView({ data }: BlockViewProps<ListingLinksData>) {
+  const links = [...(data.sahibinden ? [{ title: "Sahibinden ilanlarım", url: data.sahibinden }] : []), ...data.links];
   return (
     <BlockSection title="İlanlarım">
       <ul className="divide-y divide-(--line) border-y border-(--line)">
-        {data.links.map((link, index) => (
+        {links.map((link, index) => (
           <li key={index}>
             <a href={link.url} {...externalLinkProps} className="flex items-center gap-4 py-4.5 text-(--ink)">
               <span className="min-w-0 flex-1">

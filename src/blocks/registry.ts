@@ -6,6 +6,7 @@ import { classSchedule } from "./class_schedule";
 import { companyInfo } from "./company_info";
 import { cv } from "./cv";
 import { googleReview } from "./google_review";
+import { healthInfo } from "./health_info";
 import { iban } from "./iban";
 import { lawyerInfo } from "./lawyer_info";
 import { leadForm } from "./lead_form";
@@ -39,6 +40,7 @@ const definitions = [
   companyInfo,
   tradeLicense,
   lawyerInfo,
+  healthInfo,
   links,
   cv,
   career,

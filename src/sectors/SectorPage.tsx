@@ -24,9 +24,12 @@ interface Props<Type extends string> extends ProfileInput {
   registry?: BlockRegistry;
 }
 
+const formatDate = (date: Date) =>
+  new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Istanbul" }).format(date);
+
 /** Sektör şablonunu, paleti ve blokları birleştirir. Hangi sektör olduğunu bilmez. */
 export function SectorPage<Type extends string>({
-  sector, palette, profile, organization, blocks, leadAction, revealIbans, cvHref, photoHref, vcardHref, now, registry = blockRegistry,
+  sector, palette, profile, organization, blocks, leadAction, revealIbans, cvHref, photoHref, vcardHref, now, updatedAt, registry = blockRegistry,
 }: Props<Type>) {
   const { Template = CardTemplate } = sector;
   const content = withOrganization(profile, organization);
@@ -49,6 +52,11 @@ export function SectorPage<Type extends string>({
     Object.entries(getPalette(sector, palette).variables).map(([name, value]) => [`--${name}`, value]),
   ) as CSSProperties;
 
+  const footer = [
+    sector.showsUpdatedAt && updatedAt && <p key="date" className="text-sm">Son güncelleme: {formatDate(updatedAt)}</p>,
+    (sector.policy?.brandFooter ?? true) && <BrandFooter key="brand" />,
+  ];
+
   return (
     <div style={variables} className="min-h-dvh bg-(--bg) text-(--ink)">
       <Template
@@ -67,7 +75,7 @@ export function SectorPage<Type extends string>({
         nameStyle={sector.nameStyle}
         photoHref={sector.hasPhoto ? photoHref : undefined}
         monogram={sector.monogram ? initials(content.fullName) : undefined}
-        footer={(sector.policy?.brandFooter ?? true) && <BrandFooter />}
+        footer={footer.some(Boolean) && footer}
       />
     </div>
   );

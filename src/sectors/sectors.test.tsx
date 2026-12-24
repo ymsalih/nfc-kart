@@ -4,6 +4,9 @@ import { describe, expect, it } from "vitest";
 import { blockRegistry } from "@/blocks/registry";
 import { contrastRatio } from "@/lib/contrast";
 import { avukat } from "./avukat";
+import { diyetisyen } from "./diyetisyen";
+import { doktor } from "./doktor";
+import { emlak } from "./emlak";
 import { allSectors, getSector, sectorIds, selectOpen } from "./registry";
 import { initials, resolveActions, resolveBlocks, withOrganization } from "./resolve";
 import { SectorPage } from "./SectorPage";
@@ -102,6 +105,27 @@ describe("onay bekleyen sektör", () => {
     expect(selectOpen(allSectors, ["avukat"])).toEqual(allSectors);
     for (const id of ["Avukat", "emlak"]) expect(() => selectOpen(allSectors, [id])).toThrow("OPEN_SECTORS");
   });
+});
+
+describe("sağlık meslekleri", () => {
+  const render = (sector: typeof doktor) => renderToStaticMarkup(
+    <SectorPage
+      sector={sector} palette="" profile={sector.demo.profile} organization={null} now={new Date(0)}
+      blocks={sector.demo.blocks.map((block) => ({ ...block, schemaVersion: 1 }))}
+      // Türkiye'de 25 Aralık 00:30
+      updatedAt={new Date("2026-12-24T21:30:00Z")}
+    />,
+  );
+
+  it.each([doktor, diyetisyen])("$id: son güncelleme tarihi yazar, platform tanıtımı yok", (sector) => {
+    const html = render(sector);
+    expect(html).toContain("Son güncelleme: 25 Aralık 2026");
+    expect(html).not.toContain("ürünüdür");
+  });
+  it.each([doktor, diyetisyen])("$id: fiyat, kampanya, yorum ve numara toplama bölümü eklenemez", ({ allowedBlocks }) => {
+    for (const type of ["services", "packages", "campaign", "google_review", "lead_form", "iban"] as const) expect(allowedBlocks).not.toContain(type);
+  });
+  it("diğer sektörlerde tarih görünmez", () => expect(render(emlak)).not.toContain("Son güncelleme"));
 });
 
 describe("avukat", () => {

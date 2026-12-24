@@ -1,5 +1,5 @@
 import type { BlockViewProps } from "../types";
-import { BlockSection } from "../ui";
+import { BlockSection, FactList, FactRow } from "../ui";
 import type { LawyerInfoData } from "./schema";
 
 const formatDate = (date: string) =>
@@ -22,9 +22,9 @@ export function LawyerInfoView({ data }: BlockViewProps<LawyerInfoData>) {
     <div className="flex flex-col gap-10">
       {registration.length > 0 && (
         <BlockSection title="Meslek bilgileri">
-          <dl>
-            {registration.map(([label, value]) => <Row key={label} label={label}>{value}</Row>)}
-          </dl>
+          <FactList>
+            {registration.map(([label, value]) => <FactRow key={label} label={label}>{value}</FactRow>)}
+          </FactList>
         </BlockSection>
       )}
       {areas.length > 0 && (
@@ -36,25 +36,16 @@ export function LawyerInfoView({ data }: BlockViewProps<LawyerInfoData>) {
       )}
       {mails.length > 0 && (
         <BlockSection title="Yazışma">
-          <dl>
+          <FactList>
             {mails.map(([label, value]) => (
               // KEP'e yalnızca başka bir KEP hesabından yazılabilir, bu yüzden link değildir.
-              <Row key={label} label={label}>
+              <FactRow key={label} label={label}>
                 {label === "KEP" ? value : <a href={`mailto:${value}`} className="-my-3 inline-block py-3 underline underline-offset-4">{value}</a>}
-              </Row>
+              </FactRow>
             ))}
-          </dl>
+          </FactList>
         </BlockSection>
       )}
-    </div>
-  );
-}
-
-function Row({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="py-2 sm:grid sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-6">
-      <dt className="text-(--muted)">{label}</dt>
-      <dd className="wrap-anywhere text-(--ink)">{children}</dd>
     </div>
   );
 }

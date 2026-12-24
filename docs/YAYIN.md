@@ -33,6 +33,7 @@ pnpm deneme:ayarlar https://DENEME-ADRESİ
 - [ ] Onaydan sonra `legal.ts` → `isDraft: false`. İki sayfada da sarı işaret kalmadığına bakılır.
 - [ ] Hukukçuya ayrıca sorulur: VERBİS kaydı gerekiyor mu, kart sahipleriyle sözleşme gerekiyor mu?
 - [ ] **Avukat sektörü açık yayınlanır.** Canlı ayarlara `OPEN_SECTORS=avukat` yazılır. Baro görüşü alınmadı; sorun çıkarsa satır boşaltılıp site yeniden derlenir, sektör kapanır. Baroya sorulabilecekler: sayfa "internet sitesi" mi "elektronik kartvizit" mi sayılır, karttaki kısa adres "yönlendiren kısayol" yasağına girer mi?
+- [ ] **Doktor ve diyetisyen sektörleri** 12.11.2025 tarihli sağlık tanıtım yönetmeliğine göre hazırlandı (SPEC 12, madde 22), hukukçu görüşü alınmadı. İlk müşteriden önce il sağlık müdürlüğüne ya da meslek kuruluşuna sorulması iyi olur.
 
 ## 3. Canlı veritabanı
 

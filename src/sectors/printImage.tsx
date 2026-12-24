@@ -24,12 +24,14 @@ const upper = (text: string) => text.toLocaleUpperCase("tr-TR");
 /** Uzun ad ve unvan süslemelerin üstüne taşmasın diye küçülür. `glyph`: büyük harfin ortalama genişliği. */
 const fit = (text: string, size: number, glyph: number, width: number) => Math.min(size, width / (text.length * glyph));
 
-/** Tek satırda okunmayacak kadar küçülen ad ikiye bölünür: soyadı alt satıra geçer. */
+/** Tek satırda okunmayacak kadar küçülen ad, satırları en dengeli olacak yerden ikiye bölünür. */
 function fitName(name: string, size: number, width: number): { lines: string[]; size: number } {
   const single = fit(name, size, 0.72, width);
-  const split = name.lastIndexOf(" ");
-  if (single >= size * 0.6 || split < 0) return { lines: [name], size: single };
-  const lines = [name.slice(0, split), name.slice(split + 1)];
+  const words = name.split(" ");
+  if (single >= size * 0.6 || words.length < 2) return { lines: [name], size: single };
+  const longest = (lines: string[]) => Math.max(...lines.map((line) => line.length));
+  const lines = words.slice(1).map((_, i) => [words.slice(0, i + 1).join(" "), words.slice(i + 1).join(" ")])
+    .reduce((best, next) => (longest(next) < longest(best) ? next : best));
   return { lines, size: Math.min(size * 0.55, ...lines.map((line) => fit(line, size, 0.72, width))) };
 }
 
@@ -90,6 +92,7 @@ export async function createPrintImage(
     const { size, path } = qrShape(qrUrl);
     const qr = size * qrBox.module;
     const border = hasPlate ? px(10) : hasBand ? px(5) : 0;
+    const frame = overrides?.frame ?? color("card-muted");
     const plate = qr + 2 * border;
     const labelInk = hasPlate ? "#ffffff" : ink;
     return (
@@ -102,7 +105,7 @@ export async function createPrintImage(
         ))}
         <Center top={qrBox.top}>
           {hasPlate && <div style={{ position: "absolute", top: 0, left: (px(WIDTH) - plate) / 2, width: plate, height: plate + px(56), borderRadius: px(20), background: color("plate") }} />}
-          <div style={{ display: "flex", background: "#ffffff", borderRadius: px(hasPlate ? 11 : 18), ...(hasPlate && { marginTop: border }), ...(hasBand && { border: `${border}px solid ${color("card-muted")}` }) }}>
+          <div style={{ display: "flex", background: "#ffffff", borderRadius: px(hasPlate ? 11 : 18), ...(hasPlate && { marginTop: border }), ...(hasBand && { border: `${border}px solid ${frame}` }) }}>
             <svg width={qr} height={qr} viewBox={`0 0 ${size} ${size}`} shapeRendering="crispEdges"><path fill="#000000" d={path} /></svg>
           </div>
         </Center>
@@ -112,7 +115,7 @@ export async function createPrintImage(
           </svg>
           <div style={{ marginLeft: px(8), fontSize: px(26), color: labelInk, ...strong }}>QR OKUT</div>
         </div>
-        <div style={{ position: "absolute", left: 0, bottom: 0, width: px(WIDTH), height: px(hasBand ? 110 : hasPlate ? 118 : 134), display: "flex", justifyContent: "center", fontSize: px(24), ...(hasBand && { paddingTop: px(18), background: color("card"), borderTop: `${px(4)}px solid ${color("card-muted")}` }) }}>
+        <div style={{ position: "absolute", left: 0, bottom: 0, width: px(WIDTH), height: px(hasBand ? 110 : hasPlate ? 118 : 134), display: "flex", justifyContent: "center", fontSize: px(24), ...(hasBand && { paddingTop: px(18), color: overrides?.["band-ink"] ?? ink, background: overrides?.band ?? color("card"), borderTop: `${px(4)}px solid ${frame}` }) }}>
           <div style={strong}>DİJİTAL KARTVİZİT</div>
           <div style={{ marginLeft: px(7) }}>{`• ${print.label}`}</div>
         </div>

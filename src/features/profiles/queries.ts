@@ -2,6 +2,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { isValidSlug } from "@/lib/slug";
 import { createServiceClient } from "@/lib/supabase/service";
+import { latestUpdate } from "./latest-update";
 import { photoVersion } from "./photo-version";
 import type { ProfileInput } from "@/sectors/types";
 
@@ -46,9 +47,9 @@ async function loadProfile(slug: string): Promise<ProfileLookup> {
   const { data: row, error } = await supabase
     .from("profiles")
     .select(
-      `id, sector, palette, full_name, title, company, phone, whatsapp, whatsapp_message, email, iban_locked_at,
+      `id, sector, palette, full_name, title, company, phone, whatsapp, whatsapp_message, email, iban_locked_at, updated_at,
        organizations (id, name, phone, address, maps_url, website),
-       profile_blocks (type, data, schema_version),
+       profile_blocks (type, data, schema_version), changes:profile_blocks (updated_at),
        bank_accounts (id), cv_files (uploaded_at), profile_photos (uploaded_at)`,
     )
     .eq("slug", slug)
@@ -86,6 +87,7 @@ async function loadProfile(slug: string): Promise<ProfileLookup> {
       sector: row.sector,
       palette: row.palette,
       loadedAt: new Date(),
+      updatedAt: latestUpdate(row, row.changes),
       hasIban: row.iban_locked_at === null && row.bank_accounts.length > 0,
       hasCv: row.cv_files !== null,
       photoVersion: photoVersion(row.profile_photos),

@@ -51,3 +51,17 @@ export function facets({ main, top, left }: { main: string; top: string; left: s
     </>
   );
 }
+
+const LEAF = "M0 0C-15 -13 -15 -38 0 -56C15 -38 15 -13 0 0M0 0V-42";
+/** Dalın yaprakları, dipten uca yapraklar [yükseklik, açı, büyüklük]. */
+const LEAVES = [[-36, -52, 0.82], [-52, 48, 0.86], [-84, -48, 0.96], [-102, 44, 0.96], [-132, -42, 0.96], [-150, 38, 0.9], [-178, -32, 0.82], [-196, 4, 0.9]] as const;
+const bend = (y: number) => (y / 200) ** 2 * 22;
+
+export function branch(color: string, width = 2.6) {
+  return (
+    <g fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M0 0C2 -70 8 -140 22 -200" />
+      {LEAVES.map(([y, angle, size]) => <path key={y} transform={`translate(${bend(y)} ${y}) rotate(${angle}) scale(${size})`} d={LEAF} />)}
+    </g>
+  );
+}

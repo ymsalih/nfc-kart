@@ -186,6 +186,25 @@ test("avukat: uzmanlık ifadesi, serbest unvan ve ad dışı adres kabul edilmez
   expect(html).not.toMatch(/wa\.me|ürünüdür/);
 });
 
+test("doktor: meslek bilgisi yazılır, fiyat uyarılır, sayfada güncelleme tarihi görünür", async ({ adminPage, createProfile, page }) => {
+  const { id, slug } = await createProfile({ sector: "doktor", blocks: [["health_info", {
+    specialty: "", subspecialty: "", academicTitle: "", university: "", languages: "", trainings: "", memberships: "",
+  }]] });
+  await adminPage.goto(`/yonetim/profiller/${id}`);
+  await adminPage.getByRole("button", { name: "Meslek bilgileri: düzenle" }).click();
+  const block = adminPage.locator("li form");
+  await block.getByLabel("Uzmanlık").fill("İç hastalıkları");
+  await block.getByLabel("Eğitim ve belgeler").fill("Ultrason eğitimi\nMuayenede indirim");
+  await block.getByRole("button", { name: "Kaydet" }).click();
+  await expect(block.getByText(/Kaydedildi. Dikkat \(indirim\): Sağlık tanıtım kuralları/)).toBeVisible();
+
+  await page.goto(`/${slug}`);
+  await expect(page.getByRole("region", { name: "Meslek bilgileri" })).toContainText("İç hastalıkları");
+  await expect(page.getByRole("region", { name: "Eğitim ve belgeler" }).getByRole("listitem")).toHaveCount(2);
+  const today = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Istanbul" }).format(new Date());
+  await expect(page.getByText(`Son güncelleme: ${today}`)).toBeVisible();
+});
+
 test("özet: okutmaları ve yeni numaraları sayar, taslak sayfada yayını bizim alacağımızı söyler", async ({ page, accounts, createProfile, createCard, db }) => {
   const { id, slug } = await openAsOwner({ page, accounts, createProfile, db });
   const { rows: [card] } = await db.query("select id from cards where code = $1", [await createCard(id)]);
