@@ -41,6 +41,7 @@ export default async function DemoPage({ params }: PageProps<"/demo/[sector]">) 
         now={new Date(0)}
         leadAction={submitDemoLead}
         revealIbans={revealDemoIban.bind(null, sector.demo.profile.fullName)}
+        cvHref="/ornek-cv.pdf"
         vcardHref={`/demo/${sector.id}/vcard`}
       />
     </>

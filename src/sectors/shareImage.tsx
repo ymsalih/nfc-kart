@@ -1,15 +1,11 @@
 import "server-only";
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
 import { ImageResponse } from "next/og";
-import { getPalette, withOrganization } from "./resolve";
-import { shareFontFiles } from "./share-fonts";
+import { colorsOf, withOrganization } from "./resolve";
+import { loadFonts } from "./share-fonts";
 import type { ProfileInput, SectorDefinition } from "./types";
 
 export const shareImageSize = { width: 1200, height: 630 };
 const PADDING = 72;
-
-const load = (file: string) => readFile(join(process.cwd(), "src/sectors/fonts", file));
 
 /** Paylaşım görseli: sayfadaki kartın aynısı, yatay. Yalnızca yazı ve desenden üretilir. */
 export async function createShareImage(
@@ -17,12 +13,7 @@ export async function createShareImage(
   { palette, profile: ownProfile, organization }: Pick<ProfileInput, "palette" | "profile" | "organization">,
 ) {
   const profile = withOrganization(ownProfile, organization);
-  const { variables } = getPalette({ palettes }, palette);
-  const color = (name: string) => {
-    const value = variables[name];
-    if (!value) throw new Error(`Palette "${name}" rengi yok`);
-    return value;
-  };
+  const color = colorsOf({ palettes }, palette);
   const longestWord = Math.max(...profile.fullName.split(/\s+/).map((word) => word.length));
   const nameSize = Math.min(profile.fullName.length > 40 ? 88 : 128, (shareImageSize.width - 2 * PADDING) / longestWord / nameStyle.glyph);
   return new ImageResponse(
@@ -48,7 +39,7 @@ export async function createShareImage(
     ),
     {
       ...shareImageSize,
-      fonts: await Promise.all(shareFontFiles(nameStyle).map(async ({ name, file }) => ({ name, data: await load(file) }))),
+      fonts: await loadFonts(nameStyle),
       // Varsayılan bir yıldır. Kişi adını değiştirince eski görsel kalmasın.
       headers: { "Cache-Control": "public, max-age=3600" },
     },

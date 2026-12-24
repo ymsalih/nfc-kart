@@ -12,12 +12,12 @@ export function DetailsForm({ row, organization, sector }: Pick<EditableProfile,
         <TextField name="full_name" label="Ad soyad" maxLength={80} defaultValue={row.full_name} />
         <TextField name="title" label="Unvan" maxLength={80} defaultValue={row.title ?? ""} />
         <TextField
-          name="company" label="İşletme adı" maxLength={120} defaultValue={row.company ?? ""}
+          name="company" label={sector.companyLabel ?? "İşletme adı"} maxLength={120} defaultValue={row.company ?? ""}
           hint={organization ? `Boş bırakılırsa ${organization.name} yazar.` : undefined}
         />
         <TextField
           name="email" label="E-posta" type="email" defaultValue={row.email ?? ""}
-          hint="Yalnızca rehbere kaydedilen kişi kartında yer alır."
+          hint={sector.primaryAction === "email" ? "Sayfanızdaki E-posta düğmesi bu adrese yazar." : "Yalnızca rehbere kaydedilen kişi kartında yer alır."}
         />
         <TextField name="phone" label="Telefon" type="tel" defaultValue={formatPhone(row.phone ?? "")} />
         {hasWhatsapp

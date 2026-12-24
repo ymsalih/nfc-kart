@@ -15,6 +15,8 @@ describe("socialUrl", () => {
     ["linkedin", "ahmet-yilmaz", "https://www.linkedin.com/in/ahmet-yilmaz"],
     ["linkedin", "https://tr.linkedin.com/in/ahmet", "https://tr.linkedin.com/in/ahmet"],
     ["telegram", "@ahmet", "https://t.me/ahmet"],
+    ["github", "ahmet", "https://github.com/ahmet"],
+    ["github", "https://github.com/ahmet?tab=repositories", "https://github.com/ahmet"],
   ] as const)("%s: %s", (platform, input, expected) => expect(socialUrl(platform, input)).toBe(expected));
 
   it.each([

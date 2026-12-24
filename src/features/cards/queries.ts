@@ -11,7 +11,7 @@ export type CardStatus = keyof typeof CARD_STATUS_LABELS;
 export const isCardStatus = (value: unknown): value is CardStatus =>
   typeof value === "string" && Object.hasOwn(CARD_STATUS_LABELS, value);
 
-const COLUMNS = "id, code, status, batch, note, written_at, created_at, profile_id, profiles (id, full_name, slug, is_published)";
+const COLUMNS = "id, code, status, batch, note, written_at, created_at, profile_id, profiles (id, full_name, slug, sector, is_published)";
 
 export async function listCards({ search, status }: { search: string; status: CardStatus | null }) {
   await requireAdmin();
@@ -44,6 +44,17 @@ export async function getCard(input: string) {
   const { data, error } = await createServiceClient().from("cards").select(COLUMNS).eq("code", code).maybeSingle();
   if (error) throw new Error(`Kart okunamadı: ${error.message}`);
   return data;
+}
+
+/** Kart tasarımına girenler. null: kart yok ya da bir profile bağlı değil. */
+export async function getCardForPrint(input: string) {
+  await requireAdmin();
+  const code = parseCardCode(input);
+  if (!code) return null;
+  const { data, error } = await createServiceClient()
+    .from("cards").select("code, profiles (full_name, title, sector, palette)").eq("code", code).maybeSingle();
+  if (error) throw new Error(`Kart okunamadı: ${error.message}`);
+  return data?.profiles ? { code: data.code, profile: data.profiles } : null;
 }
 
 export async function listProfileCards(profileId: string) {

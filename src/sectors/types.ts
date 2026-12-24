@@ -22,6 +22,10 @@ export type ColorOf = (variable: string) => string;
 /** Kartın üstündeki kabartma desen: 400 × 480 alana çizilen SVG içeriği. Rengi yalnızca `card-motif`. */
 export type MotifDrawing = (props: { color: ColorOf }) => ReactNode;
 
+/** Basılı kartın süslemesi: 916 × 600 alana (91,6 × 60 mm, 3 mm taşma payı dahil) çizilen SVG içeriği. */
+export type PrintArt = (props: { side: PrintSide; color: ColorOf }) => ReactNode;
+export type PrintSide = "front" | "back";
+
 /** Kişi adının yazılışı. `glyph`: bir harfin yazı boyutuna oranla en fazla genişliği, uzun ad taşmasın diye. */
 export interface NameStyle {
   stretch: string;
@@ -37,7 +41,7 @@ export interface ProfileContent {
   phone: string | null;
   whatsapp: string | null;
   whatsappMessage: string | null;
-  /** Yalnızca rehbere kaydederken kullanılır. */
+  /** Rehbere kaydederken kullanılır. Asıl düğmesi e-posta olan sektörde sayfada da görünür. */
   email: string | null;
 }
 
@@ -72,7 +76,7 @@ export interface TemplateProps {
 }
 
 export interface ProfileAction {
-  kind: "whatsapp" | "call" | "lead" | "save";
+  kind: "whatsapp" | "call" | "email" | "lead" | "save";
   label: string;
   /** Geniş ekranda etiketin yanında: telefon numarası gibi. */
   detail?: string;
@@ -102,6 +106,10 @@ export interface SectorDefinition<Type extends string = BlockType> {
   defaultBlocks: { type: Type; data?: unknown }[];
   primaryAction: Exclude<ProfileAction["kind"], "save">;
   whatsappMessage: string;
+  /** Panelde "İşletme adı" alanının bu sektördeki adı. */
+  companyLabel?: string;
+  /** Basılı kartın tasarımı. Yoksa matbaaya yalnızca QR verilir. */
+  print?: { Art: PrintArt; label: string };
   leadForm?: { title: string; noteLabel: string; submitLabel: string };
   /** Panelde uyarı gösterir. */
   contentWarnings?: { terms: string[]; message: string }[];

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { getSiteUrl } from "@/config/site-url";
 import { CopyButton } from "@/components/copy-button";
@@ -9,6 +10,7 @@ import { assignCard, detachCard, saveCardNote, setCardEnabled } from "@/features
 import { CARD_STATUS_LABELS, getCard, isCardStatus } from "@/features/cards/queries";
 import { listProfileOptions } from "@/features/profiles/admin-queries";
 import { cardLinks } from "@/lib/card-code";
+import { getSector } from "@/sectors/registry";
 import { PageTitle, Section, TextLink } from "../../../ui";
 import { SiteAddressWarning } from "../../ui";
 
@@ -20,6 +22,7 @@ export default async function CardPage({ params }: PageProps<"/yonetim/kartlar/[
   const profiles = await listProfileOptions();
   const { nfc, qr } = cardLinks(getSiteUrl(), card.code);
   const isEnabled = card.status !== "disabled";
+  const hasDesign = card.profiles && getSector(card.profiles.sector)?.print;
 
   return (
     <>
@@ -59,6 +62,22 @@ export default async function CardPage({ params }: PageProps<"/yonetim/kartlar/[
           {card.profile_id && <ActionButton variant="outline" action={detachCard.bind(null, card.id)}>Profilden ayır</ActionButton>}
         </div>
       </Section>
+
+      {hasDesign && (
+        <Section title="Kartın baskısı" description="Matbaaya iki dosyayı da verin. Kenarlarda 3 mm kesim payı vardır, basılan kart 85,6 × 54 mm olur.">
+          <ul className="grid max-w-2xl gap-6 sm:grid-cols-2">
+            {[["Ön yüz", "on-yuz.png"], ["Arka yüz", "arka-yuz.png"]].map(([label, file]) => {
+              const url = `/yonetim/kartlar/${card.code}/baski/${file}`;
+              return (
+                <li key={file} className="space-y-1">
+                  <Image unoptimized src={url} alt={`${label} önizlemesi`} width={916} height={600} className="h-auto w-full rounded-lg bg-muted" />
+                  <a href={url} download={`${card.code}-${file}`} className="inline-block py-2 font-medium underline underline-offset-4">{label} dosyasını indir</a>
+                </li>
+              );
+            })}
+          </ul>
+        </Section>
+      )}
 
       <Section title="Çipe ve QR'a yazılan adresler" description="Bu adresler kartın ömrü boyunca değişmez.">
         <dl className="space-y-3">

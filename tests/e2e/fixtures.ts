@@ -110,6 +110,7 @@ export const test = base.extend<Seed, WorkerSeed>({
       await pool.query("delete from organizations where id = $1", [organization]);
       await pool.query("delete from rate_limits where key like $1", [`lead:${id}%`]);
       await pool.query("delete from rate_limits where key like $1 or key like 'iban-visitor:%'", [`iban:${id}%`]);
+      await pool.query("delete from rate_limits where key like $1", [`cv:${id}%`]);
     }
   },
   // createProfile'a bağlı: kart bağlıyken profil silinemez, önce kartlar temizlenir.

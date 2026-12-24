@@ -4,21 +4,24 @@ export const SOCIAL_PLATFORMS = [
   "instagram", "tiktok", "facebook", "youtube", "x", "linkedin", "telegram",
 ] as const;
 export type SocialPlatform = (typeof SOCIAL_PLATFORMS)[number];
+/** Hesabı linke çevrilebilen bütün siteler. */
+export type LinkPlatform = SocialPlatform | "github";
 
-const RULES: Record<SocialPlatform, { label: string; hosts: string[]; profile: (name: string) => string }> = {
+const RULES: Record<LinkPlatform, { label: string; hosts: string[]; profile: (name: string) => string }> = {
   instagram: { label: "Instagram", hosts: ["instagram.com"], profile: (n) => `https://www.instagram.com/${n}` },
   tiktok: { label: "TikTok", hosts: ["tiktok.com"], profile: (n) => `https://www.tiktok.com/@${n}` },
   facebook: { label: "Facebook", hosts: ["facebook.com", "fb.com"], profile: (n) => `https://www.facebook.com/${n}` },
   youtube: { label: "YouTube", hosts: ["youtube.com", "youtu.be"], profile: (n) => `https://www.youtube.com/@${n}` },
   x: { label: "X", hosts: ["x.com", "twitter.com"], profile: (n) => `https://x.com/${n}` },
   linkedin: { label: "LinkedIn", hosts: ["linkedin.com"], profile: (n) => `https://www.linkedin.com/in/${n}` },
+  github: { label: "GitHub", hosts: ["github.com"], profile: (n) => `https://github.com/${n}` },
   telegram: { label: "Telegram", hosts: ["t.me", "telegram.me"], profile: (n) => `https://t.me/${n}` },
 };
 
-export const socialLabel = (platform: SocialPlatform) => RULES[platform].label;
+export const socialLabel = (platform: LinkPlatform) => RULES[platform].label;
 
 /** "@ahmet", "ahmet" ya da tam link → doğru adres. Başka siteye giden link reddedilir. */
-export function socialUrl(platform: SocialPlatform, input: string): string | null {
+export function socialUrl(platform: LinkPlatform, input: string): string | null {
   const value = input.trim();
   const { hosts, profile } = RULES[platform];
 

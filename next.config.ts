@@ -14,8 +14,13 @@ const nextConfig: NextConfig = {
       isHttps: getSiteUrl().startsWith("https://"), isDev: process.env.NODE_ENV === "development", isTrial: isTrialSite(),
     }),
   }],
-  // Paylaşım görseli bu dosyaları çalışırken okur, sunucuya kopyalanmaları gerekir.
-  outputFileTracingIncludes: { "/**/opengraph-image*": ["./src/sectors/fonts/*.woff"] },
+  // CV yükleme: en fazla 3 MB PDF (src/features/cv/schema.ts). Vercel'in kendi sınırı 4,5 MB'tır.
+  experimental: { serverActions: { bodySizeLimit: "4mb" } },
+  // Paylaşım görseli ve kart baskısı bu dosyaları çalışırken okur, sunucuya kopyalanmaları gerekir.
+  outputFileTracingIncludes: {
+    "/**/opengraph-image*": ["./src/sectors/fonts/*.woff"],
+    "/yonetim/kartlar/*/baski/*": ["./src/sectors/fonts/*.woff"],
+  },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

@@ -45,6 +45,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"cv_files": {
+                  Row: {
+                    "content": string,"profile_id": string,"uploaded_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "content": string,"profile_id": string,"uploaded_at"?: string
+                  }
+                  Update: {
+                    "content"?: string,"profile_id"?: string,"uploaded_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "cv_files_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"leads": {
                   Row: {
                     "created_at": string,"id": string,"name": string,"note": string | null,"notice_version": string,"phone": string,"profile_id": string,"status": string

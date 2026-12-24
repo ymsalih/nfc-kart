@@ -8,14 +8,14 @@ async function fillLead(page: Page, name: string, phone: string) {
   await page.getByRole("button", { name: "Numaramı bırak" }).click();
 }
 
-for (const sector of ["emlak", "galeri", "avukat", "guzellik", "berber", "spor-salonu", "toptanci", "genel"]) test.describe(`örnek sayfa: ${sector}`, () => {
+for (const sector of ["emlak", "galeri", "bilisim", "avukat", "guzellik", "berber", "spor-salonu", "toptanci", "genel"]) test.describe(`örnek sayfa: ${sector}`, () => {
   test("360 px'te taşmadan, düğmeler kaydırmadan görünür", async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 640 });
     await page.goto(`/demo/${sector}`);
     await expect(page.getByText("Örnek sayfa.")).toBeVisible();
     const whatsapp = page.getByRole("link", { name: "WhatsApp" });
-    // Avukat sayfasında dış link yoktur.
-    if (sector === "avukat") await expect(whatsapp).toHaveCount(0);
+    // Avukat sayfasında dış link yoktur, bilişimde öne çıkan düğme e-postadır.
+    if (["avukat", "bilisim"].includes(sector)) await expect(whatsapp).toHaveCount(0);
     else await expect(whatsapp).toBeInViewport({ ratio: 1 });
     await expect(page.getByRole("link", { name: /^Ara/ })).toBeInViewport({ ratio: 1 });
     await expect(page.getByRole("link", { name: "Rehbere kaydet" })).toBeInViewport({ ratio: 1 });
@@ -67,7 +67,7 @@ for (const sector of ["emlak", "galeri", "avukat", "guzellik", "berber", "spor-s
   });
 
   test("kopyalanan örnek IBAN geçersizdir", async ({ page }) => {
-    test.skip(["emlak", "galeri", "avukat"].includes(sector), "Bu sektörde IBAN yok.");
+    test.skip(["emlak", "galeri", "bilisim", "avukat"].includes(sector), "Bu sektörde IBAN yok.");
     await page.goto(`/demo/${sector}`);
     await page.getByRole("button", { name: "IBAN'ı göster" }).click();
     await expect(page.getByText("TR00 0000 0000 0000 0000 0000 00")).toBeVisible();

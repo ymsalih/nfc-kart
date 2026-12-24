@@ -1,12 +1,15 @@
 import { about } from "./about";
 import { campaign } from "./campaign";
+import { career } from "./career";
 import { catalog } from "./catalog";
 import { classSchedule } from "./class_schedule";
 import { companyInfo } from "./company_info";
+import { cv } from "./cv";
 import { googleReview } from "./google_review";
 import { iban } from "./iban";
 import { lawyerInfo } from "./lawyer_info";
 import { leadForm } from "./lead_form";
+import { links } from "./links";
 import { listingLinks } from "./listing_links";
 import { location } from "./location";
 import { packages } from "./packages";
@@ -36,6 +39,9 @@ const definitions = [
   companyInfo,
   tradeLicense,
   lawyerInfo,
+  links,
+  cv,
+  career,
 ] as const;
 
 export type BlockType = (typeof definitions)[number]["type"];

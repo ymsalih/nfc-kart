@@ -8,6 +8,7 @@ import { AccountReview } from "@/features/bank-accounts/AccountReview";
 import { listBankAccounts } from "@/features/bank-accounts/queries";
 import { assignCardByCode } from "@/features/cards/actions";
 import { listProfileCards } from "@/features/cards/queries";
+import { CvForm } from "@/features/cv/CvForm";
 import { OrganizationField } from "@/features/organizations/OrganizationField";
 import { listOrganizations } from "@/features/organizations/queries";
 import { savePlacement, setPublished } from "@/features/profiles/actions";
@@ -74,6 +75,12 @@ export default async function ProfilePage({ params }: PageProps<"/yonetim/profil
           />
         </Section>
 
+        {sector.allowedBlocks.includes("cv") && (
+          <Section title="CV" description="Kart sahibi kendi panelinden de yükleyebilir.">
+            <CvForm profileId={row.id} uploadedAt={row.cv_files?.uploaded_at ?? null} />
+          </Section>
+        )}
+
         {sector.allowedBlocks.includes("iban") && (
           <Section title="IBAN">
             <AccountReview profileId={row.id} accounts={bankAccounts} isHidden={row.iban_locked_at !== null} />
@@ -112,7 +119,7 @@ export default async function ProfilePage({ params }: PageProps<"/yonetim/profil
 
         <Section
           title="Kalıcı silme"
-          description="Sayfası, giriş hesabı, IBAN'ı, bırakılan numaralar ve okutma sayıları silinir, geri getirilemez. Kartları boşa çıkar ve kapanır."
+          description="Sayfası, giriş hesabı, IBAN'ı, CV'si, bırakılan numaralar ve okutma sayıları silinir, geri getirilemez. Kartları boşa çıkar ve kapanır."
         >
           <ActionForm action={deleteProfile.bind(null, row.id)} submitLabel="Kalıcı olarak sil" submitVariant="destructive" className="max-w-md space-y-4">
             <TextField

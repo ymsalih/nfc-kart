@@ -7,6 +7,8 @@ import { companyInfo } from "./company_info";
 import { googleReview } from "./google_review";
 import { iban } from "./iban";
 import { lawyerInfo } from "./lawyer_info";
+import { links } from "./links";
+import { shortUrl } from "./links/schema";
 import { listingLinks } from "./listing_links";
 import { location } from "./location";
 import { packages } from "./packages";
@@ -28,7 +30,7 @@ describe("her blok", () => {
     expect(block.type).toMatch(/^[a-z0-9]+(_[a-z0-9]+)*$/);
   });
 
-  it.each([...blockRegistry.values()].filter((b) => !["lead_form", "iban"].includes(b.type)))(
+  it.each([...blockRegistry.values()].filter((b) => !["lead_form", "iban", "cv"].includes(b.type)))(
     "$type: yeni eklenen boş blok sayfada görünmez",
     (block) => expect(block.isEmpty(block.defaults, now)).toBe(true),
   );
@@ -44,6 +46,23 @@ describe("campaign", () => {
   it("olmayan tarih reddedilir", () => {
     expect(valid(campaign, { ...data, endsOn: "2026-02-30" })).toBe(false);
   });
+});
+
+describe("links", () => {
+  const link = { label: "Medium", url: "https://example.com" };
+  const { defaults } = links;
+  it("GitHub kullanıcı adını kabul eder, başka siteye giden hesabı reddeder", () => {
+    expect(valid(links, { ...defaults, accounts: { ...defaults.accounts, github: "ahmet" } })).toBe(true);
+    expect(valid(links, { ...defaults, accounts: { ...defaults.accounts, github: "https://example.com/ahmet" } })).toBe(false);
+  });
+  it("en fazla 5 başka adres, yalnızca https", () => {
+    expect(valid(links, { ...defaults, links: Array(5).fill(link) })).toBe(true);
+    expect(valid(links, { ...defaults, links: Array(6).fill(link) })).toBe(false);
+    expect(valid(links, { ...defaults, links: [{ ...link, url: "javascript:alert(1)" }] })).toBe(false);
+  });
+  it.each([
+    ["https://www.linkedin.com/in/%C5%9Fule/", "linkedin.com/in/şule"], ["https://example.com", "example.com"], ["https://example.com/%E0", "example.com/%E0"],
+  ])("%s kısa yazılır", (url, short) => expect(shortUrl(url)).toBe(short));
 });
 
 describe("listing_links", () => {

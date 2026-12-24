@@ -1,6 +1,6 @@
 "use client";
 
-import { ChartNoAxesColumn, Landmark, LayoutList, Palette, PhoneIncoming, UserRound } from "lucide-react";
+import { ChartNoAxesColumn, FileText, Landmark, LayoutList, Palette, PhoneIncoming, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useSelectedLayoutSegment } from "next/navigation";
 
@@ -11,6 +11,7 @@ const ITEMS = [
   { href: "/panel/sayfam", label: "Sayfam", icon: LayoutList, block: null },
   { href: "/panel/gorunum", label: "Görünüm", icon: Palette, block: null },
   { href: "/panel/numaralar", label: "Numaralar", icon: PhoneIncoming, block: "lead_form" },
+  { href: "/panel/cv", label: "CV", icon: FileText, block: "cv" },
   { href: "/panel/iban", label: "IBAN", icon: Landmark, block: "iban" },
 ] as const;
 

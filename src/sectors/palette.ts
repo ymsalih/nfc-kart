@@ -2,7 +2,7 @@ import { contrastRatio } from "@/lib/contrast";
 import type { BaseVariable, Palette } from "./types";
 
 /** İki hex rengi karıştırır. 0: yalnızca a, 1: yalnızca b. */
-function mix(a: string, b: string, amount: number): string {
+export function mix(a: string, b: string, amount: number): string {
   const channel = (hex: string, index: number) => parseInt(hex.slice(1 + index * 2, 3 + index * 2), 16);
   return `#${[0, 1, 2].map((i) => Math.round(channel(a, i) * (1 - amount) + channel(b, i) * amount).toString(16).padStart(2, "0")).join("")}`;
 }

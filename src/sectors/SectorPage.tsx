@@ -14,6 +14,8 @@ interface Props<Type extends string> extends ProfileInput {
   leadAction?: LeadAction;
   /** Yalnızca profilin yayında bir IBAN'ı varsa verilir. */
   revealIbans?: RevealIbans;
+  /** Yalnızca yüklenmiş bir CV varsa verilir. */
+  cvHref?: string;
   /** Rehbere kaydet düğmesinin adresi. */
   vcardHref?: string;
   now: Date;
@@ -22,7 +24,7 @@ interface Props<Type extends string> extends ProfileInput {
 
 /** Sektör şablonunu, paleti ve blokları birleştirir. Hangi sektör olduğunu bilmez. */
 export function SectorPage<Type extends string>({
-  sector, palette, profile, organization, blocks, leadAction, revealIbans, vcardHref, now, registry = blockRegistry,
+  sector, palette, profile, organization, blocks, leadAction, revealIbans, cvHref, vcardHref, now, registry = blockRegistry,
 }: Props<Type>) {
   const { Template = CardTemplate } = sector;
   const content = withOrganization(profile, organization);
@@ -32,6 +34,7 @@ export function SectorPage<Type extends string>({
     whatsapp: (externalLinks && content.whatsapp) || undefined,
     leadForm: sector.leadForm && leadAction && { ...sector.leadForm, action: leadAction },
     revealIbans,
+    cvHref,
   };
   const resolved = resolveBlocks(sector, blocks, organization, now, registry)
     .filter(({ definition }) => definition.isAvailable?.(context) ?? true);

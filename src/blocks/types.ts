@@ -15,6 +15,8 @@ export interface BlockContext {
   leadForm?: { title: string; noteLabel: string; submitLabel: string; action: LeadAction };
   /** Yalnızca profilin yayında bir IBAN'ı varsa dolu. IBAN'ın kendisi burada yoktur, düğmeye basınca gelir. */
   revealIbans?: RevealIbans;
+  /** CV'nin adresi. Yalnızca yüklenmiş bir CV varsa dolu. */
+  cvHref?: string;
 }
 
 export interface BlockViewProps<T> {

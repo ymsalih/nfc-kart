@@ -11,6 +11,7 @@ export interface PublicProfile extends ProfileInput {
   loadedAt: Date;
   /** Yalnızca var ya da yok bilgisi. IBAN'ın kendisini ziyaretçi düğmeye basınca revealIbans verir. */
   hasIban: boolean;
+  hasCv: boolean;
 }
 
 export type ProfileLookup =
@@ -45,7 +46,7 @@ async function loadProfile(slug: string): Promise<ProfileLookup> {
       `id, sector, palette, full_name, title, company, phone, whatsapp, whatsapp_message, email, iban_locked_at,
        organizations (id, name, phone, address, maps_url, website),
        profile_blocks (type, data, schema_version),
-       bank_accounts (id)`,
+       bank_accounts (id), cv_files (uploaded_at)`,
     )
     .eq("slug", slug)
     .eq("is_published", true)
@@ -83,6 +84,7 @@ async function loadProfile(slug: string): Promise<ProfileLookup> {
       palette: row.palette,
       loadedAt: new Date(),
       hasIban: row.iban_locked_at === null && row.bank_accounts.length > 0,
+      hasCv: row.cv_files !== null,
       profile: {
         fullName: row.full_name,
         title: row.title,

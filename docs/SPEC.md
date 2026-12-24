@@ -480,3 +480,10 @@ Bu bölüm önceki bölümlerin önüne geçer.
 13. Avukat sektörü baro görüşü beklenmeden açılır (`OPEN_SECTORS=avukat`). Bölüm 7.3'teki bekleme şartı kalkar, aynı bölümdeki içerik kuralları aynen geçerlidir.
 
 14. Hiçbir bölüm zorunlu değildir (`requiredBlocks` kalkar). Sayfa kartvizit gibidir: yetki belgesi ve avukat bilgileri dahil boş bırakılan yer görünmez, yayına engel olmaz. Yalnızca ad soyad gerekir. IBAN'ın hesap sahibi ve onay kutusu kuralları ile avukatın içerik yasakları aynen geçerlidir.
+
+**24.12.2026, işletme sahibinin "bilişim sektörü" isteği**
+
+15. Yeni sektör: Bilişim (`bilisim`). Yazılım ve bilgisayar mühendisleri içindir. Sayfada çalıştığı yer ya da okulu, LinkedIn, GitHub, Instagram, web sitesi, istediği başka adresler ve CV bulunur. Asıl düğmesi e-postadır.
+    - Bölüm 2'deki "dosya yükleme yok" kuralının tek istisnası CV'dir: kişi başına bir PDF, en fazla 3 MB, yalnızca CV bölümü olan sektörde. Dosya Supabase Storage'da değil `cv_files` tablosundadır: profille birlikte silinir ve yedeğe girer. Değiştirilen ya da kaldırılan dosya saklanmaz.
+    - CV'yi sayfanın ziyaretçisi `/api/cv/[slug]` adresinden, hız sınırıyla açar. Bölüm kapalıysa ya da sayfa yayında değilse açılmaz.
+16. Sektör, basılı kartın ön ve arka yüzünü de tanımlayabilir (`print`). Yönetici kart sayfasından kişinin adı ve kartın gerçek karekodu yerleşmiş, 3 mm kesim paylı, 600 dpi iki PNG indirir. Tanımlamayan sektörde matbaaya yalnızca QR verilir. Tasarımlar işletme sahibinin görsellerine göre yapılır, ilki bilişimdir. Bu sektörlerin deseni, madde 12'den farklı olarak paletteki parlak renkleri de kullanabilir.

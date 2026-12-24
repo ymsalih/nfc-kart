@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Gizlilik", robots: { index: !legal.i
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Gizlilik" version="taslak-2">
+    <LegalPage title="Gizlilik" version="taslak-3">
       <p>Bu sayfa hangi bilgiyi neden tuttuğumuzu anlatır. Reklam göstermeyiz, bilgileri satmayız.</p>
       <h2>Bilgilerinizden kim sorumlu?</h2>
       <Controller />
@@ -26,7 +26,8 @@ export default function PrivacyPage() {
         <li><strong>E-posta adresiniz:</strong> giriş yapmanız, şifre yenilemeniz ve güvenlik bildirimleri içindir. Sayfanıza ayrıca bir e-posta eklerseniz o adres sayfanızda ya da kişi kartınızda görünür.</li>
         <li><strong>Şifreniz:</strong> okunamayacak biçimde saklanır, biz de göremeyiz.</li>
         <li><strong>IBAN eklediyseniz:</strong> IBAN ve hesap sahibinin adı, ziyaretçi düğmeye bastığında görünür. Kaldırdığınız ya da değiştirdiğiniz IBAN hemen silinir, kaydını tutmayız. Ödemeler bizim üzerimizden geçmez.</li>
-        <li><strong>Silinmek isterseniz:</strong> sayfanız, giriş hesabınız, IBAN&apos;ınız, size bırakılan numaralar ve okutma kayıtlarınız kalıcı olarak silinir. Şifreli yedeklerden de şu sürede çıkar: <Fill value={legal.backupRetention} what="yedek saklama süresi" />.</li>
+        <li><strong>CV yüklediyseniz:</strong> PDF dosyanız sayfanızı açan herkese açıktır. Kaldırdığınız ya da değiştirdiğiniz dosya hemen silinir.</li>
+        <li><strong>Silinmek isterseniz:</strong> sayfanız, giriş hesabınız, IBAN&apos;ınız, CV&apos;niz, size bırakılan numaralar ve okutma kayıtlarınız kalıcı olarak silinir. Şifreli yedeklerden de şu sürede çıkar: <Fill value={legal.backupRetention} what="yedek saklama süresi" />.</li>
       </ul>
       <p>
         Hukuki sebep: <Fill value={null} what="Kanun'un 5. maddesindeki sebepler, hukukçu yazacak" />

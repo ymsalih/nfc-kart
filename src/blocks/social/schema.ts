@@ -1,8 +1,9 @@
 import { z } from "zod";
-import { SOCIAL_PLATFORMS, socialUrl, type SocialPlatform } from "@/lib/social";
+import { type LinkPlatform, SOCIAL_PLATFORMS, socialUrl, type SocialPlatform } from "@/lib/social";
 import { httpsUrl } from "@/lib/url";
 
-const account = (platform: SocialPlatform) =>
+/** Kullanıcı adı ya da profil linki. Boş olabilir. */
+export const account = (platform: LinkPlatform) =>
   z
     .string()
     .trim()

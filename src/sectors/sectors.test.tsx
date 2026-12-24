@@ -59,6 +59,13 @@ const sector = { primaryAction: "whatsapp", whatsappMessage: "Merhaba" } as cons
 const noLinks = { leadForm: null, vcard: null };
 
 describe("resolveActions", () => {
+  it("e-posta düğmesi yalnızca asıl düğmesi e-posta olan sektörde çıkar", () => {
+    const withEmail = { ...profile, email: "sule@example.com" };
+    expect(resolveActions({ ...sector, primaryAction: "email" }, withEmail, noLinks)[0]).toEqual({
+      kind: "email", label: "E-posta", href: "mailto:sule@example.com", isPrimary: true,
+    });
+    expect(resolveActions(sector, withEmail, noLinks).map((action) => action.kind)).toEqual(["call"]);
+  });
   it("WhatsApp numarası boşsa düğmesi yok, arama öne geçer", () => {
     expect(resolveActions(sector, profile, noLinks)).toEqual([
       { kind: "call", label: "Ara", detail: "0532 123 45 67", href: "tel:+905321234567", isPrimary: true },

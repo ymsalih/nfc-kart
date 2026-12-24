@@ -41,6 +41,7 @@ export default async function PreviewPage({ params }: PageProps<"/onizleme/[id]"
       blocks={blocks.filter((block) => block.isVisible)}
       leadAction={previewLead}
       revealIbans={hasIban ? previewIbans.bind(null, row.id) : undefined}
+      cvHref={row.cv_files ? `/onizleme/${row.id}/cv` : undefined}
       vcardHref={row.is_published ? `/api/vcard/${row.slug}` : "#"}
       now={new Date()}
     />

@@ -1,6 +1,7 @@
 import { getOpenSectors } from "@/config/open-sectors";
 import { avukat } from "./avukat";
 import { berber } from "./berber";
+import { bilisim } from "./bilisim";
 import { emlak } from "./emlak";
 import { galeri } from "./galeri";
 import { genel } from "./genel";
@@ -10,7 +11,7 @@ import { toptanci } from "./toptanci";
 import type { SectorDefinition } from "./types";
 
 /** Yeni sektör: src/sectors/<sektor>/ klasörü ve buraya bir satır. */
-export const allSectors: SectorDefinition[] = [emlak, galeri, avukat, guzellik, berber, sporSalonu, toptanci, genel];
+export const allSectors: SectorDefinition[] = [emlak, galeri, bilisim, avukat, guzellik, berber, sporSalonu, toptanci, genel];
 
 /** Onay bekleyen sektör, bayrakta adı geçmedikçe hiç yokmuş gibi davranır. */
 export function selectOpen(sectors: SectorDefinition[], opened: string[]): SectorDefinition[] {

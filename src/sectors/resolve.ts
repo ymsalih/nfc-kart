@@ -2,10 +2,20 @@ import { readBlockData } from "@/blocks/read";
 import { type BlockRegistry, blockRegistry } from "@/blocks/registry";
 import type { AnyBlockDefinition, OrganizationContent } from "@/blocks/types";
 import { formatPhone, whatsappUrl } from "@/lib/phone";
-import type { Palette, ProfileAction, ProfileContent, SectorDefinition, StoredBlock } from "./types";
+import type { ColorOf, Palette, ProfileAction, ProfileContent, SectorDefinition, StoredBlock } from "./types";
 
 export function getPalette(sector: Pick<SectorDefinition, "palettes">, id: string): Palette {
   return sector.palettes.find((palette) => palette.id === id) ?? sector.palettes[0];
+}
+
+/** CSS değişkeni okuyamayan görsel üreticileri için paletin hex değerleri. */
+export function colorsOf(sector: Pick<SectorDefinition, "palettes">, id: string): ColorOf {
+  const { variables } = getPalette(sector, id);
+  return (name) => {
+    const value = variables[name];
+    if (!value) throw new Error(`Palette "${name}" rengi yok`);
+    return value;
+  };
 }
 
 export const allowsExternalLinks = (sector: Pick<SectorDefinition, "policy">) => sector.policy?.externalLinks ?? true;
@@ -56,6 +66,9 @@ export function resolveActions<Type extends string>(
   }
   if (profile.phone) {
     actions.push({ kind: "call", label: "Ara", detail: formatPhone(profile.phone), href: `tel:${profile.phone}` });
+  }
+  if (sector.primaryAction === "email" && profile.email) {
+    actions.push({ kind: "email", label: "E-posta", href: `mailto:${profile.email}` });
   }
   if (sector.primaryAction === "lead" && hrefs.leadForm) {
     actions.unshift({ kind: "lead", label: "Numara bırak", href: hrefs.leadForm });
