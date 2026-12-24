@@ -23,3 +23,8 @@ export function parseSiteUrl(value: string | undefined): string {
 export function getSiteUrl(): string {
   return parseSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
 }
+
+/** Deneme sitesinde kart basılmaz ve sayfalar arama motoruna girmez. İnternetteki deneme TRIAL_SITE=1 ile işaretlenir. */
+export function isTrialSite(): boolean {
+  return process.env.TRIAL_SITE === "1" || !getSiteUrl().startsWith("https://");
+}
