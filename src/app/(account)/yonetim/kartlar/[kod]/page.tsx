@@ -32,7 +32,7 @@ export default async function CardPage({ params }: PageProps<"/yonetim/kartlar/[
         {card.profiles ? (
           <div className="space-y-2">
             <TextLink href={`/yonetim/profiller/${card.profiles.id}`}>{card.profiles.full_name}</TextLink>
-            {!card.profiles.is_published && <p className="text-sm">Profil yayında değil. Kartı okutan &quot;henüz etkin değil&quot; sayfasını görür.</p>}
+            {!card.profiles.is_published && <p className="text-sm">Profil yayında değil. Kartı okutan &quot;Bu kart şu an kullanılamıyor&quot; sayfasını görür.</p>}
           </div>
         ) : (
           <p className="text-muted-foreground">Bu kart bir profile bağlı değil.</p>
