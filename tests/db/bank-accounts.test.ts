@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { cleanup, createOwner, db, must, OTHER_IBAN, type Owner, service, unique, VALID_IBAN } from "./helpers";
+import { type anon, cleanup, createOwner, db, must, newClient, OTHER_IBAN, type Owner, service, unique, VALID_IBAN } from "./helpers";
 
 let a: Owner;
 let b: Owner;
@@ -115,13 +115,20 @@ describe("IBAN kuralları", () => {
     expect((await add(a)).error?.message).toBe("bank_account_cooldown");
   });
 
-  it("davetle ilk kez şifre belirlemek kilit başlatmaz", async () => {
+  it("davet linkiyle ilk şifreyi belirlemek kilit başlatmaz, sonraki değişiklik başlatır", async () => {
     const email = `${unique("davetli")}@example.test`;
-    const { user } = must(await service.auth.admin.generateLink({ type: "invite", email }));
+    const { user, properties } = must(await service.auth.admin.generateLink({ type: "invite", email }));
+    const setPassword = (client: typeof anon) => client.auth.updateUser({ password: randomBytes(18).toString("base64url") });
+    const locks = () => db.query("select 1 from private.credential_changes where user_id = $1 and changed_at is not null", [user.id]);
     try {
-      must(await service.auth.admin.updateUserById(user.id, { password: randomBytes(18).toString("base64url") }));
-      const { rows } = await db.query("select 1 from private.credential_changes where user_id = $1", [user.id]);
-      expect(rows).toEqual([]);
+      // Link açılınca Supabase hesaba geçici bir şifre yazar, kişi kendininkini ondan sonra belirler.
+      const guest = newClient();
+      must(await guest.auth.verifyOtp({ type: "invite", token_hash: properties.hashed_token }));
+      must(await setPassword(guest));
+      expect((await locks()).rowCount).toBe(0);
+
+      must(await setPassword(guest));
+      expect((await locks()).rowCount).toBe(1);
     } finally {
       await service.auth.admin.deleteUser(user.id);
     }

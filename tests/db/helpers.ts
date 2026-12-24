@@ -12,7 +12,9 @@ export const VALID_IBAN = "TR330006100519786457841326"; // yayımlanmış örnek
 export const OTHER_IBAN = "TR320010009999901234567890"; // yayımlanmış örnek IBAN
 
 export const service = createClient<Database>(env.apiUrl, env.secretKey, { auth });
-export const anon = createClient<Database>(env.apiUrl, env.publishableKey, { auth });
+/** Kendi oturumunu taşıyan yeni bir ziyaretçi. */
+export const newClient = () => createClient<Database>(env.apiUrl, env.publishableKey, { auth });
+export const anon = newClient();
 export const db = new pg.Pool({ ...connectionOptions(env.dbUrl), max: 3 });
 
 export const unique = (prefix: string) => `${prefix}-${randomBytes(6).toString("hex")}`;
@@ -36,7 +38,7 @@ export async function createOwner(label: string) {
   const password = randomBytes(18).toString("base64url");
   const { user } = must(await service.auth.admin.createUser({ email, password, email_confirm: true }));
 
-  const client = createClient<Database>(env.apiUrl, env.publishableKey, { auth });
+  const client = newClient();
   must(await client.auth.signInWithPassword({ email, password }));
 
   const organization = must(
