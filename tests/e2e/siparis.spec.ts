@@ -20,13 +20,13 @@ test("sipariş: meslek seçilir, ad kartın üstünde görünür, meslek değiş
   await page.getByRole("link", { name: "Mesleği değiştir" }).click();
   await page.getByRole("link", { name: "Doktor" }).click();
   await expect(page.getByRole("textbox", { name: "Kartta yazacak ad" })).toHaveValue("İlker Işık");
-  await page.getByText("Petrol").click();
+  await page.getByText("Yeşil", { exact: true }).click();
 
   const send = page.getByRole("link", { name: "WhatsApp'tan fiyat al" });
   if (!brand.whatsapp) return expect(page.getByText("Sipariş hattımız çok yakında açılıyor.").filter({ visible: true })).toBeVisible();
   const url = new URL((await send.getAttribute("href"))!);
   expect(url.href).toContain(`wa.me/${brand.whatsapp.slice(1)}`);
-  expect(url.searchParams.get("text")).toContain("Sektör: Doktor\nKarttaki ad: İlker Işık\nUnvan: Usta berber\nRenk: Petrol\nAdet: 1");
+  expect(url.searchParams.get("text")).toContain("Sektör: Doktor\nKarttaki ad: İlker Işık\nUnvan: Usta berber\nRenk: Yeşil\nAdet: 1");
 });
 
 test("ana sayfa ve örnek sayfa siparişe götürür", async ({ page }) => {

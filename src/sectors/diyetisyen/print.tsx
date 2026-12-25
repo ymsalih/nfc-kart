@@ -105,7 +105,7 @@ const colors = (line: string, mid: string): PrintColors => ({
 export const print: SectorDefinition["print"] = {
   ...bandCard, Art, label: "Diyetisyen & Beslenme Sektörü",
   colors: {
-    yesil: colors("#3f5c35", "#9db877"), zeytin: colors("#55591f", "#bdbd6e"),
-    kayisi: colors("#8a3f18", "#eaa877"), bogurtlen: colors("#6b2d50", "#cf98b6"),
+    yesil: colors("#3f5c35", "#9db877"), hardal: colors("#6b5210", "#e3bb4a"),
+    kayisi: colors("#93391a", "#f0966b"), bogurtlen: colors("#74295c", "#cf86b8"),
   },
 };

@@ -10,11 +10,27 @@ import { emlak } from "./emlak";
 import { allSectors, getSector, sectorIds, selectOpen } from "./registry";
 import { initials } from "@/lib/initials";
 import { posterOf } from "./poster/layers";
+import { cardFaceDesign, swatchOf } from "./print/design";
 import { printNameStyle } from "./print/front";
 import { pageVariables, resolveActions, resolveBlocks, withOrganization } from "./resolve";
 import { SectorPage } from "./SectorPage";
 import { shareFontFiles } from "./share-fonts";
 import type { ProfileContent } from "./types";
+
+/** İki rengin göze görünen farkı (OKLab uzaklığı). 0,02 ancak fark edilir. */
+function difference(a: string, b: string): number {
+  const [x, y] = [a, b].map((hex) => {
+    const [r, g, bl] = [1, 3, 5].map((start) => {
+      const v = parseInt(hex.slice(start, start + 2), 16) / 255;
+      return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+    }) as [number, number, number];
+    const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * bl);
+    const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * bl);
+    const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * bl);
+    return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s];
+  }) as [number[], number[]];
+  return Math.hypot(...x.map((value, i) => value - y[i]!));
+}
 
 describe.each(allSectors)("sektör: $id", (sector) => {
   it.each(sector.palettes)("palet $id: metin kontrastı en az 4,5:1", ({ variables: v }) => {
@@ -60,6 +76,13 @@ describe.each(allSectors)("sektör: $id", (sector) => {
       for (const [, used] of svg.matchAll(/url\(#([^)]+)\)/g)) expect(ids).toContain(used);
       for (const name of ids) expect(name.startsWith(`${sector.id}-`)).toBe(true);
     }
+  });
+
+  it("renkler birbirinden kolayca ayrılır: karoda da kartta da", () => {
+    const tiles = sector.palettes.map((palette) => swatchOf(sector, palette));
+    const faces = cardFaceDesign(sector).palettes.map(({ id, art }) => [id, renderToStaticMarkup(<svg>{art}</svg>).replaceAll(`${sector.id}-${id}`, "")]);
+    expect(new Set(faces.map(([, svg]) => svg)).size, "ön yüzü aynı kalan renk var").toBe(faces.length);
+    for (const [i, a] of tiles.entries()) for (const b of tiles.slice(i + 1)) expect(difference(a.swatch, b.swatch), `${a.label} / ${b.label}`).toBeGreaterThanOrEqual(0.09);
   });
 
   it("paylaşım görselinin yazı tipi dosyaları hazır", () => {

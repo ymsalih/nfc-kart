@@ -16,6 +16,6 @@ export const bilisim: SectorDefinition = {
   primaryAction: "email",
   whatsappMessage: "Merhaba, kartınızdan ulaşıyorum.",
   companyLabel: "Çalıştığı yer ya da okulu",
-  print: { Art, label: "Yazılım Sektörü", colors: Object.fromEntries(palettes.map(({ id, variables }) => [id, { action: variables.neon!, tint: variables["neon-2"]! }])) },
+  print: { Art, label: "Yazılım Sektörü", colors: Object.fromEntries(palettes.map(({ id, variables }) => [id, { action: variables.neon!, tint: variables["neon-2"]!, swatch: variables["neon-2"]! }])) },
   demo,
 };

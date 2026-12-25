@@ -23,6 +23,7 @@ import { PalettePicker } from "@/features/profiles/PalettePicker";
 import { Preview } from "@/features/profiles/Preview";
 import { deleteProfile } from "@/features/profiles/remove";
 import { SetupSteps } from "@/features/profiles/SetupSteps";
+import { swatchOf } from "@/sectors/print/design";
 import { getPalette } from "@/sectors/resolve";
 import { PageTitle, Section } from "../../../ui";
 
@@ -95,7 +96,7 @@ export default async function ProfilePage({ params }: PageProps<"/yonetim/profil
         <Section title="Renk">
           <PalettePicker
             profileId={row.id} value={getPalette(sector, row.palette).id}
-            palettes={sector.palettes}
+            options={sector.palettes.map((palette) => swatchOf(sector, palette))}
           />
         </Section>
 

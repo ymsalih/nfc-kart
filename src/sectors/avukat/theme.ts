@@ -3,8 +3,8 @@ import type { NameStyle, Palette } from "../types";
 
 export const palettes: [Palette, ...Palette[]] = [
   cardPalette("bordo", "Bordo", "#5b1a28"),
-  cardPalette("lacivert", "Lacivert", "#1d2f4f"),
-  cardPalette("yesil", "Koyu yeşil", "#1f4034"),
+  cardPalette("lacivert", "Lacivert", "#153672"),
+  cardPalette("yesil", "Koyu yeşil", "#0f4431"),
   cardPalette("siyah", "Siyah", "#1c1c1c"),
 ];
 

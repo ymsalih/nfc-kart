@@ -96,13 +96,13 @@ function Art({ side, color }: { side: PrintSide; color: ColorOf }) {
 }
 
 const colors = (board: string, card: string, metal = "#e0b663"): PrintColors => ({
-  board, page: board, "board-glow": mix(board, "#ffffff", 0.12), card, glow: mix(card, "#ffffff", 0.13), chalk: mix(board, "#ffffff", 0.5), name: metal, "card-ink": "#ffffff", "card-muted": metal,
+  board, page: board, swatch: board, stripe: metal, "board-glow": mix(board, "#ffffff", 0.12), card, glow: mix(card, "#ffffff", 0.13), chalk: mix(board, "#ffffff", 0.5), name: metal, "card-ink": "#ffffff", "card-muted": metal,
 });
 
 export const print: SectorDefinition["print"] = {
   ...bandCard, text: { ...bandCard.text, width: 540 }, Art, label: "Eğitim Sektörü",
   colors: {
-    tahta: colors("#1b4744", "#16325a"), lacivert: colors("#1a3763", "#142b4e"),
-    bordo: colors("#1b4744", "#5a1c29"), siyah: colors("#26292b", "#1c1f21"),
+    tahta: colors("#1b4744", "#16325a"), lacivert: colors("#163a7d", "#122e63"),
+    bordo: colors("#6b1a2d", "#541423"), siyah: colors("#26292b", "#1c1f21"),
   },
 };

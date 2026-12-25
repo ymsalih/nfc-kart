@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { requireOwn } from "@/features/profiles/edit";
 import { PalettePicker } from "@/features/profiles/PalettePicker";
 import { Preview } from "@/features/profiles/Preview";
+import { swatchOf } from "@/sectors/print/design";
 import { getPalette } from "@/sectors/resolve";
 import { PageTitle } from "../../ui";
 
@@ -16,7 +17,7 @@ export default async function OwnPalettePage() {
           <PageTitle>Görünüm</PageTitle>
           <p className="text-muted-foreground">Bir renk seçin, sayfanıza hemen uygulanır.</p>
         </div>
-        <PalettePicker profileId={row.id} value={getPalette(sector, row.palette).id} palettes={sector.palettes} />
+        <PalettePicker profileId={row.id} value={getPalette(sector, row.palette).id} options={sector.palettes.map((palette) => swatchOf(sector, palette))} />
       </div>
       <div className="mx-auto w-full max-w-md"><Preview profileId={row.id} version={JSON.stringify([row, blocks])} className="max-lg:h-[70dvh]" /></div>
     </div>

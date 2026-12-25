@@ -46,10 +46,10 @@ export function ContactTemplate({ profile, actions, blocks, leadBlock, footer, p
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={photoHref} alt={`${profile.fullName} fotoğrafı`} width={512} height={512} fetchPriority="high"
-              className="size-32 rounded-full bg-(--card) object-cover ring-2 ring-(color:--metal) ring-offset-4 ring-offset-(color:--card)"
+              className="size-[33cqw] rounded-full bg-(--card) object-cover ring-2 ring-(color:--metal) ring-offset-4 ring-offset-(color:--card)"
             />
           ) : monogram && (
-            <p aria-hidden="true" className="grid size-32 place-content-center border-2 border-(--metal) bg-(--card) text-[4rem] leading-none font-light tracking-tight text-(--metal)">{monogram}</p>
+            <p aria-hidden="true" className="grid place-content-center text-[17cqw] leading-none font-light tracking-tight text-(--metal)">{monogram}</p>
           )}
         >
           <QuickActions actions={actions} />

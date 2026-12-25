@@ -2,7 +2,7 @@ import { contactSector } from "../contact";
 import type { SectorDefinition } from "../types";
 import { defaultBlocks, demo } from "./defaults";
 import { Poster } from "./poster";
-import { Art } from "./print";
+import { print } from "./print";
 import { nameStyle, palettes } from "./theme";
 
 /** Bir mesleğe değil kişinin kendisine ait kartvizit. */
@@ -19,6 +19,6 @@ export const sahis: SectorDefinition = {
   primaryAction: "whatsapp",
   companyLabel: "Çalıştığı yer",
   monogram: true,
-  print: { Art, label: "Kişisel Akıllı Kart" },
+  print,
   demo,
 };

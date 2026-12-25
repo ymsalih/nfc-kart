@@ -120,5 +120,5 @@ const colors = (hot: string): PrintColors => ({ card: "#232427", glow: "#3a3c40"
 
 export const print: SectorDefinition["print"] = {
   ...plateCard, Art, label: "Otomotiv Sektörü",
-  colors: { kirmizi: colors("#c81e25"), lacivert: colors("#2b5fb8"), yesil: colors("#1c8a58"), bakir: colors("#bf6428") },
+  colors: { kirmizi: colors("#c81e25"), lacivert: colors("#2b5fb8"), yesil: colors("#1c8a58"), bakir: colors("#dd7a1e") },
 };

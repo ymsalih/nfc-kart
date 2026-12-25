@@ -71,7 +71,7 @@ const colors = (card: string, glow: string): PrintColors => ({
 export const print: SectorDefinition["print"] = {
   ...plateCard, Art, label: "Emlak Sektörü",
   colors: {
-    lacivert: colors("#0f2848", "#17365e"), zeytin: colors("#2c3a2b", "#3b4c39"),
-    bordo: colors("#451521", "#5a1f2e"), antrasit: colors("#24272c", "#33373e"),
+    lacivert: colors("#0f2a50", "#173c6e"), zeytin: colors("#34420f", "#455712"),
+    bordo: colors("#5e1023", "#7d1a33"), antrasit: colors("#2c2d30", "#444549"),
   },
 };

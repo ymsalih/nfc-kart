@@ -52,12 +52,12 @@ export async function createPrintImage(
             {letters}
           </div>
         ))}
-        {centered(px(WIDTH), px(qrBox.top), <>
-          {hasPlate && <div style={{ position: "absolute", top: 0, left: (px(WIDTH) - plate) / 2, width: plate, height: plate + px(56), borderRadius: px(20), background: color("plate") }} />}
+        {hasPlate && <div style={{ position: "absolute", top: px(qrBox.top), left: (px(WIDTH) - plate) / 2, width: plate, height: plate + px(56), borderRadius: px(20), background: color("plate") }} />}
+        {centered(px(WIDTH), px(qrBox.top), (
           <div style={{ display: "flex", background: "#ffffff", borderRadius: px(hasPlate ? 11 : 18), ...(hasPlate && { marginTop: border }), ...(hasBand && { border: `${border}px solid ${frame}` }) }}>
             <svg width={qr} height={qr} viewBox={`0 0 ${size} ${size}`} shapeRendering="crispEdges"><path fill="#000000" d={path} /></svg>
           </div>
-        </>)}
+        ))}
         <div style={{ position: "absolute", top: px(qrBox.top) + plate + px(hasPlate ? 6 : 20), left: 0, width: px(WIDTH), display: "flex", justifyContent: "center", alignItems: "center" }}>
           <svg width={px(30)} height={px(30)} viewBox="0 0 24 24" fill={labelInk}>
             <path fillRule="evenodd" d="M9 4 7.4 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3.4L15 4H9Zm3 4.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9Zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Z" />

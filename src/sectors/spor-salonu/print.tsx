@@ -62,9 +62,10 @@ function Art({ side, color }: { side: PrintSide; color: ColorOf }) {
   );
 }
 
-const colors = (hot: string): PrintColors => ({ card: "#141415", hot, action: mix(hot, "#ffffff", 0.1), swatch: hot, "card-ink": "#ffffff", "card-muted": "#e2e2e4", plate: hot });
+/** `plate`: karekodun çerçevesi, üstünde beyaz yazı var. */
+const colors = (hot: string, plate = hot): PrintColors => ({ card: "#141415", hot, action: mix(hot, "#ffffff", 0.1), swatch: hot, "card-ink": "#ffffff", "card-muted": "#e2e2e4", plate });
 
 export const print: SectorDefinition["print"] = {
   ...plateCard, Art, label: "Spor Sektörü",
-  colors: { turuncu: colors("#e2461a"), mavi: colors("#2a72d8"), yesil: colors("#1a955a"), kirmizi: colors("#cf2536") },
+  colors: { turuncu: colors("#e2461a"), mavi: colors("#2a72d8"), yesil: colors("#1a955a"), sari: colors("#f2b71b", "#8f6600") },
 };

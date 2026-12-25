@@ -34,7 +34,7 @@ export type PosterDrawing = (props: { color: ColorOf; /** Ortada fotoğraf ya da
 
 /** Basılı kartın süslemesi: 916 × 600 alana (91,6 × 60 mm, 3 mm taşma payı dahil) çizilen SVG içeriği. */
 export type PrintArt = (props: { side: PrintSide; color: ColorOf }) => ReactNode;
-/** `name`: adın rengi, verilmezse `card-ink`. `band`, `band-ink`: alttaki şerit ve yazısı. `page`: sayfadaki kartın düğme zemini, `card`tan farklıysa. `action`: sayfadaki asıl düğme, verilmezse adın rengi. `swatch`: renk seçerken görünen renk. `tint`: sayfa zemininin tonu, verilmezse `metal` ya da `card`. `frame`: karekodun ve şeridin çizgisi. */
+/** `name`: adın rengi, verilmezse `card-ink`. `band`, `band-ink`: alttaki şerit ve yazısı. `page`: sayfadaki kartın düğme zemini, `card`tan farklıysa. `action`: sayfadaki asıl düğme, verilmezse adın rengi. `swatch`: renk seçerken görünen renk, verilmezse kartın kendisi, `stripe`: altındaki şerit. `tint`: sayfa zemininin tonu, verilmezse `metal` ya da `card`. `frame`: karekodun ve şeridin çizgisi. */
 export type PrintColors = Record<string, string>;
 type PrintLine = [top: number, size: number];
 export type PrintSide = "front" | "back";

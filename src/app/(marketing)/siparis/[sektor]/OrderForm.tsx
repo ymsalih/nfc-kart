@@ -6,6 +6,7 @@ import { externalLinkProps } from "@/blocks/ui";
 import { whatsappUrl } from "@/lib/phone";
 import { ACTION_ICONS } from "@/sectors/ActionLinks";
 import { CardFace } from "@/sectors/print/CardFace";
+import { ColorTiles } from "@/sectors/print/ColorTiles";
 import type { CardFaceDesign } from "@/sectors/print/design";
 import { type Order, orderMessage } from "../message";
 import { useOrder } from "../OrderContext";
@@ -47,15 +48,7 @@ export function OrderForm({ design, sectorId, sectorLabel, whatsapp }: {
       <div className="space-y-5">
         <fieldset>
           <legend className="font-medium">Renk</legend>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {design.palettes.map(({ id, label, swatch }) => (
-              <label key={id} className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-[14px] border border-[#878c94] px-3 has-checked:border-[#16181c] has-checked:ring-1 has-checked:ring-[#16181c] has-focus-visible:outline-3 has-focus-visible:outline-offset-3">
-                <input type="radio" name="renk" value={id} checked={id === paletteId} onChange={() => setPaletteId(id)} className="sr-only" />
-                <span aria-hidden="true" className="h-5 w-8 rounded border border-black/10" style={{ background: swatch }} />
-                {label}
-              </label>
-            ))}
-          </div>
+          <div className="mt-3"><ColorTiles name="renk" options={design.palettes} value={paletteId} onChange={setPaletteId} /></div>
         </fieldset>
         <Field label="Kartta yazacak ad">{(id) => <input id={id} {...bind("fullName")} maxLength={60} autoComplete="name" autoCapitalize="words" className={inputClass} />}</Field>
         <Field label="Unvan ya da meslek">{(id) => <input id={id} {...bind("title")} maxLength={60} autoComplete="organization-title" className={inputClass} />}</Field>

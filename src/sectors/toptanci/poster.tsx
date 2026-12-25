@@ -2,9 +2,9 @@ import { mix } from "../palette";
 import { facet } from "../print/shapes";
 import { at, glowGround } from "../poster/frame";
 import type { PosterDrawing } from "../types";
-import { forklift, network } from "./print";
+import { forklift, world } from "./print";
 
-/** Dağıtım ağının önünde koliler ve forklift. */
+/** Dünyaya giden yolların önünde koliler ve forklift. */
 export const Poster: PosterDrawing = ({ color }) => {
   const [card, amber, line] = [color("card"), color("amber"), color("line-art")];
   const piece = facet({ main: amber, top: mix(amber, "#b35a00", 0.35), left: mix(card, line, 0.5) });
@@ -12,11 +12,11 @@ export const Poster: PosterDrawing = ({ color }) => {
     background: glowGround(color("glow"), card),
     top: (
       <>
-        {at(400, 268, 0.52, network(line, amber), 180)}
-        {at(-267, -46, 1.02, forklift(amber, card))}
-        {at(0, 0, 0.44, piece)}
+        <g opacity="0.5">{at(-130, 14, 0.64, world(line, amber))}</g>
+        {at(210, 228, 0.98, forklift(amber))}
+        {at(0, 0, 0.36, piece)}
       </>
     ),
-    bottom: <>{at(0, -112, 0.52, network(line, amber))}{at(400, 200, 0.5, piece, 180)}</>,
+    bottom: at(400, 200, 0.44, piece, 180),
   };
 };

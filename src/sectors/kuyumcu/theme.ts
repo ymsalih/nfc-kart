@@ -9,8 +9,8 @@ const jewel = (id: string, label: string, card: string, metal: string, accent = 
 
 export const palettes: [Palette, ...Palette[]] = [
   jewel("altin", "Siyah ve altın", "#0a0a0a", "#d0a848"),
-  jewel("zumrut", "Zümrüt", "#0b2a22", "#dabd7e"),
-  jewel("yakut", "Yakut", "#3a0e1b", "#e3bd90"),
+  jewel("zumrut", "Zümrüt", "#0a4030", "#dabd7e"),
+  jewel("yakut", "Yakut", "#5c1026", "#e3bd90"),
   jewel("fildisi", "Fildişi", "#f3ecdf", "#79581a", "#3a2c14"),
 ];
 

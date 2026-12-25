@@ -62,13 +62,13 @@ function Art({ side, color }: { side: PrintSide; color: ColorOf }) {
 }
 
 const colors = (card: string, metal: string, ink: string): PrintColors => ({
-  card, metal, blush: mix(card, metal, 0.2), name: mix(metal, ink, 0.12), "card-ink": ink, "card-muted": mix(ink, metal, 0.12), plate: metal,
+  card, metal, swatch: mix(card, metal, 0.6), blush: mix(card, metal, 0.2), name: mix(metal, ink, 0.12), "card-ink": ink, "card-muted": mix(ink, metal, 0.12), plate: metal,
 });
 
 export const print: SectorDefinition["print"] = {
   ...plateCard, Art, label: "Güzellik Sektörü",
   colors: {
-    murdum: colors("#f8e1de", "#b9736c", "#4a2023"), adacayi: colors("#e6eee1", "#6f8f68", "#25382a"),
-    seftali: colors("#fce5d9", "#c47a55", "#4f2516"), kum: colors("#f3ead7", "#a8843f", "#40300f"),
+    murdum: colors("#fadfe5", "#b8627c", "#4a1c2b"), adacayi: colors("#d9ecd9", "#4c8a5c", "#1f3a26"),
+    seftali: colors("#ffdfc2", "#cc6a1f", "#54260f"), lila: colors("#ece3f6", "#7d5cc0", "#33205a"),
   },
 };

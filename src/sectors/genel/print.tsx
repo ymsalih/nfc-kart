@@ -54,5 +54,5 @@ const colors = (card: string): PrintColors => ({
 
 export const print: SectorDefinition["print"] = {
   ...plateCard, Art, label: "Kişiye Özel",
-  colors: { yesil: colors("#12402d"), lacivert: colors("#172f58"), kiremit: colors("#5e2413"), antrasit: colors("#23272d") },
+  colors: { yesil: colors("#0a5030"), lacivert: colors("#12357e"), kiremit: colors("#7c2c12"), antrasit: colors("#2d2e31") },
 };

@@ -9,9 +9,9 @@ const neon = (id: string, label: string, card: string, first: string, second: st
 
 export const palettes: [Palette, ...Palette[]] = [
   neon("gece", "Gece moru", "#15112e", "#52d3e6", "#9a7bf2"),
-  neon("okyanus", "Okyanus", "#0a2036", "#4fd0f0", "#5b93f5"),
-  neon("terminal", "Terminal", "#0f1a16", "#5fdc97", "#35b3a4"),
-  neon("grafit", "Grafit", "#1b1d22", "#ffb454", "#f0805e"),
+  neon("okyanus", "Okyanus", "#07274d", "#4fd0f0", "#5b93f5"),
+  neon("terminal", "Terminal", "#0b2a1e", "#5fdc97", "#35b3a4"),
+  neon("amber", "Amber", "#2a1c17", "#ffb454", "#f0805e"),
 ];
 
 export const nameStyle: NameStyle = { stretch: "100%", weight: 650, tracking: "-0.03em", glyph: 0.64 };

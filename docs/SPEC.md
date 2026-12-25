@@ -552,3 +552,12 @@ Bu bölüm önceki bölümlerin önüne geçer.
     - Ana sayfadaki ve sipariş sayfasındaki kartlar ile link paylaşılınca çıkan görsel, basılı kartın ön yüzüdür.
     - Genel sektörün de basılı kart tasarımı vardır: rozet ve akan çizgiler. Bütün sektörler matbaaya hazırdır.
     - Asıl düğmenin yazısı ve sayfadaki bütün yazılar en az 4,5:1 karşıtlıktadır (testi var).
+
+**25.12.2026, işletme sahibinin "şahıs ve toptancı kartını daha da güzelleştirelim" ve "her renk birbirine benziyor" isteği**
+
+28. Kart renkleri ve iki kartın çizimi yenilendi.
+    - Şahıs kartında baş harfler ya da fotoğraf, saat kadranı gibi çentikli metal bir halkanın içindedir. Köşeler metal şeritli kat kat kâğıttır.
+    - Toptancı kartında üç boyutlu koliler ve sürücülü forklift, arkasında noktalı dünya haritası ve dağıtım yolları vardır.
+    - Aynı sektörün renkleri göze açıkça farklı görünür (OKLab uzaklığı en az 0,09, testi var) ve her renk kartın ön yüzünü değiştirir.
+    - Yerine yenisi gelen renkler: doktorda petrol yerine yeşil, diyetisyende zeytin yerine hardal, güzellikte kum yerine lila, spor salonunda kırmızı yerine sarı, bilişimde grafit yerine amber.
+    - Renk seçimi büyük karolarla yapılır (`src/sectors/print/ColorTiles.tsx`). Seçilen renk kalın çerçeve, onay işareti ve kalın yazıyla ayrılır.

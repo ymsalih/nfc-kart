@@ -90,7 +90,7 @@ const colors = (deep: string, teal: string): PrintColors => ({
 export const print: SectorDefinition["print"] = {
   ...bandCard, Art, label: "Sağlık & Tıp Sektörü",
   colors: {
-    mavi: colors("#1c4a75", "#3f9ca3"), petrol: colors("#12555c", "#4aa58d"),
-    bordo: colors("#6a2234", "#c0707c"), gri: colors("#2f3a45", "#7b91a3"),
+    mavi: colors("#1c4a75", "#3f9ca3"), yesil: colors("#05664c", "#45b38a"),
+    bordo: colors("#8a1d3b", "#d8748a"), gri: colors("#535558", "#969da5"),
   },
 };

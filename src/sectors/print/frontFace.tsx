@@ -4,7 +4,7 @@ import type { cardColorsOf } from "../resolve";
 import type { ProfileContent, SectorDefinition } from "../types";
 import { frontText, printNameStyle, TAP_WAVES } from "./front";
 
-/** Genişliği `width` olan satırda ortalanmış içerik. */
+/** Genişliği `width` olan satırda ortalanmış içerik. Görsel üreticisi `<>` yerine kutu koyar: içine `absolute` parça konmaz. */
 export const centered = (width: number, top: number, children: ReactNode) => (
   <div style={{ position: "absolute", top, left: 0, width, display: "flex", justifyContent: "center", alignItems: "center" }}>{children}</div>
 );
@@ -22,8 +22,8 @@ export function frontFace({ print, monogram, nameStyle, color, profile, px, widt
   const nameFont = "Name, 'Name Ext'";
   return (
     <>
-      {monogram && centered(width, px(116), (
-        <div style={{ display: "flex", justifyContent: "center", alignItems: "center", width: px(118), height: px(118), border: `${px(3)}px solid ${muted}`, fontFamily: nameFont, fontSize: px(62), letterSpacing: -px(2), color: muted }}>
+      {monogram && centered(width, px(121), (
+        <div style={{ display: "flex", justifyContent: "center", alignItems: "center", width: px(118), height: px(118), fontFamily: nameFont, fontSize: px(62), letterSpacing: -px(2), color: muted }}>
           {initials(profile.fullName)}
         </div>
       ))}

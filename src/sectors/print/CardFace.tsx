@@ -25,8 +25,8 @@ export function CardFace({ design, paletteId, fullName, title }: { design: CardF
     >
       <svg viewBox={`${BLEED} ${BLEED} ${CUT.width} ${CUT.height}`} aria-hidden="true" className="absolute inset-0 size-full">{palette.art}</svg>
       {design.hasMonogram && (
-        <Line top={116}>
-          <span className="grid place-content-center leading-none" style={{ ...strong, width: size(118), height: size(118), border: `${size(3)} solid`, fontSize: size(62), letterSpacing: "-0.03em", color: palette.muted }}>
+        <Line top={121}>
+          <span className="grid place-content-center leading-none" style={{ ...strong, width: size(118), height: size(118), fontSize: size(62), letterSpacing: "-0.03em", color: palette.muted }}>
             {initials(fullName)}
           </span>
         </Line>
