@@ -12,7 +12,7 @@ export function ColorTiles({ name, options, value, onChange }: { name: string; o
             <span className="absolute inset-x-0 bottom-0 h-3" style={{ background: stripe }} />
             <span className="absolute top-1.5 right-1.5 hidden size-6 place-content-center rounded-full bg-white text-[#16181c] group-has-checked:grid"><Check className="size-4" strokeWidth={3.5} /></span>
           </span>
-          <span className="block px-0.5 pt-2 pb-1 text-center text-sm leading-tight group-has-checked:font-bold">{label}</span>
+          <span className="block px-0.5 pt-2 pb-1 text-center text-sm leading-tight group-has-checked:font-semibold">{label}</span>
         </label>
       ))}
     </div>

@@ -1,4 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
+import { preload } from "react-dom";
+import { nameFont, nameFontFile } from "./nameFont";
 import type { NameStyle, PosterLayers, ProfileContent } from "./types";
 
 /** Sayfanın üstündeki kart: basılı kartın çizimi, adı ve renkleriyle. `media`: çizimin simgesi yerine geçen fotoğraf ya da baş harfler. */
@@ -11,6 +13,9 @@ export function ProfileCard({ profile, poster, nameStyle, media, as: Name = "h1"
   className?: string;
   children?: ReactNode;
 }) {
+  // Ad ilk çizimde doğru yazı tipiyle gelsin diye dosyası önceden istenir.
+  const fontFile = nameFontFile(nameStyle);
+  if (fontFile) preload(fontFile, { as: "font", type: "font/woff2", crossOrigin: "" });
   // Uzun soyadı satıra sığsın diye yazı boyutu en uzun kelimeye göre küçülür. Büyük harf daha geniştir.
   const longestWord = Math.max(...profile.fullName.split(/\s+/).map((word) => word.length));
   return (
@@ -30,7 +35,7 @@ export function ProfileCard({ profile, poster, nameStyle, media, as: Name = "h1"
           <Name
             style={{
               "--longest-word": longestWord, "--glyph": nameStyle.glyph * 1.16,
-              fontStretch: nameStyle.stretch, fontWeight: nameStyle.weight, letterSpacing: nameStyle.tracking,
+              ...nameFont(nameStyle), letterSpacing: nameStyle.tracking,
             } as CSSProperties}
             className="text-[clamp(1.25rem,min(10.6cqw,84cqw/var(--longest-word)/var(--glyph)),3rem)] leading-[1.08] text-balance text-(--card-name) uppercase"
           >

@@ -6,7 +6,7 @@ const BODY = "kart-sans-100-500";
 const load = (file: string) => readFile(join(process.cwd(), "src/sectors/fonts", file));
 
 /**
- * Paylaşım görselini ve kart baskısını üreten kütüphane değişken font okuyamaz: `nameStyle` için hazır dosya gerekir.
+ * Paylaşım görselini ve kart baskısını üreten kütüphane woff2 okuyamaz: `nameStyle` için hazır woff dosyası gerekir.
  * Hazır olanlar `src/sectors/fonts/` içindedir, yeni sektör bunlardan birini seçer.
  */
 export function shareFontFiles({ stretch, weight }: NameStyle): { name: string; file: string }[] {

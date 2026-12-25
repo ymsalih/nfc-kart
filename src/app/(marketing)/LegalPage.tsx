@@ -9,7 +9,7 @@ export function LegalPage({ title, version, children }: { title: string; version
   return (
     <>
       <main className="mx-auto max-w-2xl px-5 pt-4 pb-16 text-lg leading-relaxed [&_h2]:mt-10 [&_h2]:text-xl [&_h2]:leading-snug [&_h2]:font-semibold [&_li]:mt-2 [&_p]:mt-3 [&_ul]:list-disc [&_ul]:pl-5">
-        <Link href="/" className="flex min-h-11 w-fit items-center font-bold underline underline-offset-4">{brand.name}</Link>
+        <Link href="/" className="flex min-h-11 w-fit items-center font-semibold underline underline-offset-4">{brand.name}</Link>
         <h1 className="mt-6 text-3xl leading-tight font-semibold tracking-[-0.025em] text-balance sm:text-4xl">{title}</h1>
         {legal.isDraft && (
           <p className="bg-[#ffc42e] px-4 py-3 font-semibold">

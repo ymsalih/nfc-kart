@@ -57,7 +57,7 @@ export function ContactTemplate({ profile, actions, accounts, blocks, leadBlock,
               className="size-[33cqw] rounded-full bg-(--card) object-cover ring-2 ring-(color:--metal) ring-offset-4 ring-offset-(color:--card)"
             />
           ) : monogram && (
-            <p aria-hidden="true" className="grid place-content-center text-[17cqw] leading-none font-light tracking-tight text-(--metal)">{monogram}</p>
+            <p aria-hidden="true" className="grid place-content-center text-[17cqw] leading-none font-normal tracking-tight text-(--metal)">{monogram}</p>
           )}
         >
           <QuickActions actions={actions} />

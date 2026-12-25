@@ -9,6 +9,9 @@ const nextConfig: NextConfig = {
   // Next.js geliştirirken işlemlerin girdilerini terminale yazar: şifre ve IBAN loga düşmesin.
   logging: { serverFunctions: false },
   headers: async () => [{
+    source: "/fonts/:path*",
+    headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+  }, {
     source: "/:path*",
     headers: securityHeaders({
       isHttps: getSiteUrl().startsWith("https://"), isDev: process.env.NODE_ENV === "development", isTrial: isTrialSite(),

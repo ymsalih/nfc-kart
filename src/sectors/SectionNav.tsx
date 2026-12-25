@@ -47,7 +47,7 @@ export function SectionNav({ sections, fullName, initials }: { sections: Section
   };
   return (
     <nav aria-label="Sayfadaki bölümler" className="sticky top-0 z-10 -mx-2 flex items-center gap-2 bg-(--bg) py-2 pl-2 lg:mx-0 lg:pl-0">
-      <a href="#" onClick={(event) => go(event, null)} aria-label={`${fullName}, sayfanın başı`} className="grid size-11 shrink-0 place-content-center rounded-full bg-(--card) text-sm font-bold text-(--card-name) ring-1 ring-(--card-line)">
+      <a href="#" onClick={(event) => go(event, null)} aria-label={`${fullName}, sayfanın başı`} className="grid size-11 shrink-0 place-content-center rounded-full bg-(--card) text-sm font-semibold text-(--card-name) ring-1 ring-(--card-line)">
         <span aria-hidden="true">{initials}</span>
       </a>
       <ul ref={list} className="relative flex min-w-0 flex-1 [scrollbar-width:none] gap-1.5 overflow-x-auto pr-4 [&::-webkit-scrollbar]:hidden">

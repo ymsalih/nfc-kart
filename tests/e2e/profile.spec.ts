@@ -197,7 +197,9 @@ test("Türkçe harfler kelimenin kalanıyla aynı yazı tipi dosyasından gelir"
   const files: string[] = [];
   page.on("request", (request) => { if (/\.woff2?(\?|$)/.test(request.url())) files.push(request.url()); });
   await page.goto("/demo/kuyumcu", { waitUntil: "networkidle" });
-  expect(new Set(files).size).toBe(1);
+  // Sayfa yazısının üç kalınlığı ve karttaki ad. Diğer dillerin harfleri inmez.
+  expect(new Set(files).size).toBe(4);
+  expect(files.filter((file) => file.includes("-ext"))).toEqual([]);
 
   // Dosya inmiş olsa da harf içinde yoksa tarayıcı onu sessizce başka yazı tipiyle çizer.
   await page.evaluate(() => { document.body.innerHTML = '<p id="harfler">çğıöşü ÇĞİÖŞÜ âîû Işık Şahinoğlu</p>'; });
@@ -209,7 +211,7 @@ test("Türkçe harfler kelimenin kalanıyla aynı yazı tipi dosyasından gelir"
   await expect.poll(async () => {
     const { fonts } = await devtools.send("CSS.getPlatformFontsForNode", { nodeId });
     return fonts.map((font) => [font.familyName, font.isCustomFont]);
-  }).toEqual([["Kart Sans", true]]);
+  }).toEqual([["Kart Sans 100 400", true]]);
 });
 
 test("telefonda kart yukarıda kalınca iletişim düğmeleri altta durur, form ekrandayken çekilir", async ({ page }) => {

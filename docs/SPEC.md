@@ -569,3 +569,9 @@ Bu bölüm önceki bölümlerin önüne geçer.
     - Aynı hesapların simgeleri kartta, düğmelerin altında da durur. Hesaplar zaten sayfanın ilk bölümüyse kartta tekrarlanmaz.
     - Dört ve daha çok bölümü olan sayfada bölüm şeridi vardır (`SectionNav`). Kaydırınca üstte kalır, okunan bölümü işaretler. Baştaki baş harfler karta döndürür. Adrese `#` yazmaz, geri tuşu sayfadan çıkarır.
     - Bölümün şeritteki adı blok tanımındaki `nav` alanından gelir, sektör `navLabels` ile değiştirebilir.
+
+**25.12.2026, işletme sahibinin "telefondan girince yazılar okunmuyor, soluk kalıyor" bildirimi**
+
+30. Yazı tipi iPhone'da en ince haliyle çiziliyordu, çünkü bütün kalınlıklar tek (değişken) dosyadaydı. Tarayıcıya artık yalnızca sabit kalınlıkta dosya gönderilir:
+    - Sayfa yazısı 400, 500 ve 600 kalınlığındadır (`src/sectors/fonts/kart-sans-*.woff2`).
+    - Karttaki ad, basılı karttaki genişlik ve kalınlığıyla ayrı bir dosyadan gelir (`public/fonts/`, `src/sectors/nameFont.ts`). Yeni bir `nameStyle` için hem buraya woff2, hem `src/sectors/fonts/` içine baskının kullandığı woff dosyası gerekir.

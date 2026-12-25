@@ -198,6 +198,6 @@ describe("avukat", () => {
         blocks={demo.blocks.map((block) => ({ ...block, schemaVersion: 1 }))}
       />,
     );
-    expect([...html.matchAll(/href="([^"]*)"/g)].map((match) => match[1])).toEqual(["tel:+905000000000", "/kisi.vcf", "mailto:bilgi@example.com"]);
+    expect([...html.matchAll(/<a [^>]*?href="([^"]*)"/g)].map((match) => match[1])).toEqual(["tel:+905000000000", "/kisi.vcf", "mailto:bilgi@example.com"]);
   });
 });
