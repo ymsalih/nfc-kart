@@ -2,7 +2,7 @@ import { metalPalette, mix } from "../palette";
 import type { NameStyle, Palette } from "../types";
 
 /** Kartın üstündeki bütün yazılar da metal renginde. */
-const jewel = (id: string, label: string, card: string, metal: string, accent = card): Palette => {
+export const jewel = (id: string, label: string, card: string, metal: string, accent = card): Palette => {
   const base = metalPalette(id, label, card, metal, accent);
   return { ...base, variables: { ...base.variables, "card-ink": metal, "card-line": mix(card, metal, 0.45) } };
 };

@@ -580,5 +580,6 @@ Bu bölüm önceki bölümlerin önüne geçer.
 
 31. Yalnızca IBAN kartı (kuyumcu ve mobilyacı, `...ibanOnlySector`, `src/sectors/iban-only/`):
     - Basılı kartın üstünde ad ve unvan yoktur, mesleğin çizimi ve "IBAN" yazar (`print.fixedText`). Karekod yine karta özeldir.
+    - Kuyumcu kartının ilk rengi altındır: zemin parlak altın, yazı ve yüzük üstüne kazınmış gibi koyu. Diğer renklerde çizim altındır (işletme sahibinin "tam kuyumculara göre, gold renginde olsun" isteği). Ziynet altını çizimi gerçek bir paranın deseni değildir.
     - Okutunca tek ekran açılır: ad soyad ve açık duran IBAN. Telefon, unvan, işletme adı ve rehber dosyası hiçbir yoldan gösterilmez.
     - IBAN'ı yine yalnızca kart sahibi yazar (7.2). Yönetici davet linkini gönderir, kişi şifresini belirler ve karşısına doğrudan IBAN ekranı çıkar. Panelinde başka bölüm yoktur (`onlyIban`).

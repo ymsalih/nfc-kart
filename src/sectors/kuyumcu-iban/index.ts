@@ -1,8 +1,9 @@
 import { ibanDemo, ibanOnlySector } from "../iban-only";
-import { nameStyle, palettes } from "../kuyumcu/theme";
+import { nameStyle } from "../kuyumcu/theme";
 import type { SectorDefinition } from "../types";
 import { Poster } from "./poster";
 import { print } from "./print";
+import { palettes } from "./theme";
 
 /** Vitrine ya da kasaya konan, üstünde ad yazmayan kuyumcu kartı. */
 export const kuyumcuIban: SectorDefinition = {
