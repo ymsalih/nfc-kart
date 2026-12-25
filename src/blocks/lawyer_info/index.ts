@@ -7,6 +7,7 @@ export const lawyerInfo = defineBlock({
   type: "lawyer_info",
   version: 1,
   label: "Avukat bilgileri",
+  nav: "Meslek bilgileri",
   description: "Baro, sicil numaraları, faaliyet alanları ve yazışma adresi.",
   icon: Scale,
   schema: lawyerInfoSchema,

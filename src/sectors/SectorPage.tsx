@@ -50,6 +50,10 @@ export function SectorPage<Type extends string>({
   // Veri bloğun şemasından geçti, tip bilgisi kayıt sisteminde taşınmaz.
   const overrides: Record<string, ComponentType<BlockViewProps<unknown>> | undefined> =
     sector.blockOverrides ?? {};
+  const navLabels: Record<string, string | undefined> = sector.navLabels ?? {};
+  // Hesaplar sayfanın ilk bölümüyse kartta bir daha gösterilmez.
+  const accountsAt = resolved.findIndex(({ definition }) => definition.accounts);
+  const accounts = accountsAt > 0 ? resolved[accountsAt]!.definition.accounts!(resolved[accountsAt]!.data) : [];
   const photo = sector.hasPhoto ? photoHref : undefined;
   const monogram = sector.monogram ? initials(content.fullName) : undefined;
 
@@ -68,8 +72,9 @@ export function SectorPage<Type extends string>({
         })}
         blocks={resolved.map(({ definition, data }) => {
           const View = overrides[definition.type] ?? definition.View;
-          return { type: definition.type, isRow: definition.isRow, content: <View data={data} context={context} /> };
+          return { type: definition.type, isRow: definition.isRow, nav: navLabels[definition.type] ?? (definition.nav === false ? undefined : definition.nav ?? definition.label), content: <View data={data} context={context} /> };
         })}
+        accounts={accounts}
         leadBlock={sector.leadBlock}
         poster={posterOf(sector, palette, { hasPhoto: Boolean(photo ?? monogram) })}
         nameStyle={printNameStyle(sector)}

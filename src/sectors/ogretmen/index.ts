@@ -16,6 +16,7 @@ export const ogretmen: SectorDefinition = {
   ],
   defaultBlocks,
   blockOverrides: { services: LessonsView },
+  navLabels: { services: "Dersler" },
   primaryAction: "whatsapp",
   whatsappMessage: "Merhaba, kartınızdan ulaşıyorum.",
   companyLabel: "Çalıştığı okul ya da kurs",

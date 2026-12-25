@@ -27,6 +27,16 @@ export function accountName(href: string): string | null {
   return name && !search && !name.includes(".php") ? decode(name) : null;
 }
 
+/** Hesabın sayfada yazan adı: "@ahmet". Sitede "@" kullanılmıyorsa yalnızca ad, linkte ad yoksa null. */
+export function accountHandle(platform: LinkPlatform, href: string): string | null {
+  const name = accountName(href);
+  if (!name) return null;
+  if (platform === "instagram" || platform === "x" || platform === "telegram") return `@${name}`;
+  // youtube.com/channel/UC… ve tek video linki bir ad değildir.
+  if (platform === "youtube" || platform === "tiktok") return new URL(href).pathname.startsWith("/@") ? `@${name}` : null;
+  return name;
+}
+
 function decode(text: string) {
   try {
     return decodeURIComponent(text);

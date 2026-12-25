@@ -25,13 +25,3 @@ export const filledAccounts = (data: LinksData) =>
     const url = data.accounts[platform] ? socialUrl(platform, data.accounts[platform]) : null;
     return url ? [{ platform, url }] : [];
   });
-
-/** "https://www.linkedin.com/in/ahmet/" → "linkedin.com/in/ahmet" */
-export function shortUrl(href: string): string {
-  const { hostname, pathname } = new URL(href);
-  let path = pathname;
-  try {
-    path = decodeURI(pathname);
-  } catch { /* Bozuk kodlanmış adres olduğu gibi yazılır. */ }
-  return `${hostname.replace(/^www\./, "")}${path}`.replace(/\/$/, "");
-}

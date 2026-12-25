@@ -561,3 +561,11 @@ Bu bölüm önceki bölümlerin önüne geçer.
     - Aynı sektörün renkleri göze açıkça farklı görünür (OKLab uzaklığı en az 0,09, testi var) ve her renk kartın ön yüzünü değiştirir.
     - Yerine yenisi gelen renkler: doktorda petrol yerine yeşil, diyetisyende zeytin yerine hardal, güzellikte kum yerine lila, spor salonunda kırmızı yerine sarı, bilişimde grafit yerine amber.
     - Renk seçimi büyük karolarla yapılır (`src/sectors/print/ColorTiles.tsx`). Seçilen renk kalın çerçeve, onay işareti ve kalın yazıyla ayrılır.
+
+**25.12.2026, işletme sahibinin "kartı okutan kişi sayfada kaybolmasın, hesaplar tam net olsun" isteği**
+
+29. Ziyaretçinin yolunu bulması:
+    - Hesaplar her sektörde aynı listeyle gösterilir: sitenin kendi renginde simge, adı ve kullanıcı adı (`src/blocks/social/accounts.tsx`). Site renkleri palete uymaz, bu bilinçli bir istisnadır.
+    - Aynı hesapların simgeleri kartta, düğmelerin altında da durur. Hesaplar zaten sayfanın ilk bölümüyse kartta tekrarlanmaz.
+    - Dört ve daha çok bölümü olan sayfada bölüm şeridi vardır (`SectionNav`). Kaydırınca üstte kalır, okunan bölümü işaretler. Baştaki baş harfler karta döndürür. Adrese `#` yazmaz, geri tuşu sayfadan çıkarır.
+    - Bölümün şeritteki adı blok tanımındaki `nav` alanından gelir, sektör `navLabels` ile değiştirebilir.

@@ -7,6 +7,7 @@ export const tradeLicense = defineBlock({
   type: "trade_license",
   version: 1,
   label: "Yetki belgesi",
+  nav: false,
   description: "Yetki belgenizin numarası ve üzerindeki işletme adı.",
   icon: BadgeCheck,
   schema: tradeLicenseSchema,

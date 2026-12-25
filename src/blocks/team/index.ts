@@ -7,6 +7,7 @@ export const team = defineBlock({
   type: "team",
   version: 1,
   label: "Çalışanlar",
+  nav: "Ekip",
   description: "Birlikte çalıştığınız kişilerin adı ve görevi.",
   icon: UsersRound,
   schema: teamSchema,

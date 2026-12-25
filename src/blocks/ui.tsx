@@ -1,10 +1,10 @@
-import { ChevronRight, type LucideIcon } from "lucide-react";
-import type { ReactNode } from "react";
+import { ChevronRight } from "lucide-react";
+import type { ComponentType, ReactNode } from "react";
 
 /** Blokların ortak iskeleti. Renk yalnızca CSS değişkenlerinden gelir. */
 export function BlockSection({ title, id, children }: { title: string; id?: string; children: ReactNode }) {
   return (
-    <section id={id} aria-label={title} className="scroll-mt-6">
+    <section id={id} aria-label={title} className="scroll-mt-20">
       <h2 className={headingClass}>{title}</h2>
       <div className="mt-3">{children}</div>
     </section>
@@ -30,13 +30,15 @@ export function FactRow({ label, children }: { label: string; children: ReactNod
 }
 
 /** Tek satırlık bilgi: küçük etiket, altında kendisi. `href` varsa bütün satır linktir, `action` dokununca ne olacağını söyler. */
-export function InfoRow({ icon: Icon, label, href, action, children }: { icon: LucideIcon; label: string; href?: string; action?: string; children: ReactNode }) {
+export function InfoRow({ icon: Icon, label, href, action, children }: { icon: ComponentType<{ className?: string; strokeWidth?: number }>; label: string; href?: string; action?: string; children: ReactNode }) {
   const content = (
     <>
-      <span className="grid size-10 shrink-0 place-content-center rounded-full bg-(--tone)/10 text-(--tone)"><Icon aria-hidden className="size-5" strokeWidth={1.75} /></span>
+      <span className="grid size-10 shrink-0 place-content-center rounded-full bg-(--tone)/10 text-(--tone)"><Icon aria-hidden="true" className="size-5" strokeWidth={1.75} /></span>
       <span className="min-w-0 flex-1">
         <span className="block text-sm leading-snug text-(--muted)">{label}</span>
         <span className="mt-0.5 block leading-snug text-pretty whitespace-pre-line text-(--ink) wrap-break-word">{children}</span>
+        {/* Telefonda altta durur, uzun adresi daraltmaz. */}
+        {action && <span className="mt-1 block text-sm font-semibold text-(--ink) underline underline-offset-4 sm:hidden">{action}</span>}
       </span>
     </>
   );
@@ -45,7 +47,7 @@ export function InfoRow({ icon: Icon, label, href, action, children }: { icon: L
     // Telefon ve e-posta kendi uygulamasını açar, boş sekme bırakmaz.
     <a href={href} {...(href.startsWith("http") ? externalLinkProps : {})} className="flex items-start gap-4 py-4">
       {content}
-      {action && <span className="shrink-0 self-center text-sm font-semibold text-(--ink)">{action}</span>}
+      {action && <span className="shrink-0 self-center text-sm font-semibold text-(--ink) max-sm:hidden">{action}</span>}
       <ChevronRight aria-hidden className="size-5 shrink-0 self-center text-(--muted)" strokeWidth={1.75} />
     </a>
   );

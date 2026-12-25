@@ -8,6 +8,7 @@ export const workingHours = defineBlock({
   type: "working_hours",
   version: 1,
   label: "Çalışma saatleri",
+  nav: "Saatler",
   description: "Haftalık saatleriniz. Sayfada şu an açık olup olmadığınız da görünür.",
   icon: Clock,
   schema: workingHoursSchema,

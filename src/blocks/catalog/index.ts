@@ -7,6 +7,7 @@ export const catalog = defineBlock({
   type: "catalog",
   version: 1,
   label: "Ürün kataloğu",
+  nav: "Ürünler",
   description: "En fazla 50 ürün. Ziyaretçi ürünleri işaretleyip WhatsApp'tan sorar.",
   icon: Package,
   schema: catalogSchema,

@@ -7,6 +7,7 @@ export const listingLinks = defineBlock({
   type: "listing_links",
   version: 1,
   label: "İlan linkleri",
+  nav: "İlanlar",
   description: "Sahibinden mağazanız ve ilanlarınızın bulunduğu diğer sayfalar.",
   icon: Link2,
   schema: listingLinksSchema,

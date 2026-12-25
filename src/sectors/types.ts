@@ -1,3 +1,4 @@
+import type { Account } from "@/blocks/social/accounts";
 import type { ComponentType, ReactNode } from "react";
 import type { BlockType } from "@/blocks/registry";
 import type { BlockViewProps, OrganizationContent } from "@/blocks/types";
@@ -78,6 +79,8 @@ export interface TemplateBlock {
   type: string;
   /** Başlıksız, tek satırlık bilgi: saat, adres gibi. Art arda gelenler tek liste olur. */
   isRow?: boolean;
+  /** Bölüm şeridindeki adı. Yoksa şeritte yer almaz. */
+  nav?: string;
   content: ReactNode;
 }
 
@@ -89,6 +92,8 @@ export interface TemplateProps {
   footer: ReactNode;
   poster: PosterLayers;
   nameStyle: NameStyle;
+  /** Karttaki hesap kısa yolları. Hesaplar zaten ilk bölümdeyse boştur. */
+  accounts: Account[];
   /** Yalnızca yüklenmiş bir fotoğraf varsa dolu. */
   photoHref?: string;
   /** Yalnızca `monogram` kullanan sektörde: ad soyadın baş harfleri. */
@@ -160,6 +165,8 @@ export interface SectorDefinition<Type extends string = BlockType> {
   checkProfile?: (profile: CheckedProfile) => Partial<Record<keyof CheckedProfile, string>>;
   /** Varsayılanların ikisi de true. externalLinks kapalıysa WhatsApp düğmesi de yoktur. */
   policy?: { externalLinks?: boolean; brandFooter?: boolean };
+  /** Bölüm şeridindeki adı bu sektörde farklı olan bloklar. */
+  navLabels?: Partial<Record<Type, string>>;
   // Bloğun veri tipi burada bilinemez, bu yüzden `any` kaçınılmaz.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   blockOverrides?: Partial<Record<Type, ComponentType<BlockViewProps<any>>>>;

@@ -11,7 +11,7 @@ export function LeadFormView({ context }: BlockViewProps<LeadFormData>) {
     <section
       id={LEAD_FORM_ID}
       aria-label={title}
-      data-panel className="relative scroll-mt-6 overflow-hidden rounded-[1.5rem] bg-(--panel) p-5 text-(--ink) sm:p-7"
+      data-panel className="relative scroll-mt-20 overflow-hidden rounded-[1.5rem] bg-(--panel) p-5 text-(--ink) sm:p-7"
     >
       <h2 className={headingClass}>{title}</h2>
       <div className="mt-5">

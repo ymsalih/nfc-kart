@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { accountName, socialUrl } from "./social";
+import { accountHandle, accountName, socialUrl } from "./social";
 import { displayHost, toHttpsUrl } from "./url";
 
 describe("socialUrl", () => {
@@ -41,3 +41,9 @@ it("kullanıcı adı linkten okunur, adı olmayan linkte boş kalır", () => {
   expect(accountName("https://www.facebook.com/profile.php?id=1")).toBeNull();
   expect(accountName("https://x.com/%E0%A4%A")).toBe("%E0%A4%A");
 });
+
+it.each([
+  ["instagram", "https://www.instagram.com/ahmet/", "@ahmet"], ["x", "https://x.com/ahmet", "@ahmet"], ["tiktok", "https://www.tiktok.com/@ahmet", "@ahmet"],
+  ["youtube", "https://www.youtube.com/@ahmet", "@ahmet"], ["youtube", "https://www.youtube.com/channel/UCabc123", null],
+  ["linkedin", "https://www.linkedin.com/in/ahmet", "ahmet"], ["facebook", "https://www.facebook.com/profile.php?id=1", null],
+] as const)("%s: %s sayfada %s yazar", (platform, url, handle) => expect(accountHandle(platform, url)).toBe(handle));

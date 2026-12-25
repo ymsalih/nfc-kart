@@ -58,3 +58,20 @@ test("iletişim sayfası: e-posta ve sosyal hesap görünür, fotoğraf alanı d
   await expect(page.getByRole("heading", { name: "Bilgilerim" })).toBeVisible();
   await expect(page.getByLabel(/fotoğraf ya da logo/i)).toHaveCount(0);
 });
+
+test("ziyaretçi kaybolmaz: hesaplar kartta, bölüm şeridi yerine götürür ve ekranda kalır", async ({ page }) => {
+  await page.goto("/demo/emlak");
+  const account = page.getByRole("list", { name: "Hesaplar" }).getByRole("link", { name: "Instagram: @ornekhesap" });
+  await expect(account).toHaveAttribute("href", "https://www.instagram.com/ornekhesap");
+
+  const sections = page.getByRole("navigation", { name: "Sayfadaki bölümler" });
+  await sections.getByRole("link", { name: "Hakkımda" }).click();
+  await expect(sections.getByRole("link", { name: "Hakkımda" })).toHaveAttribute("aria-current", "location");
+  await expect(page.getByRole("heading", { name: "Hakkımda" })).toBeInViewport();
+  await expect(sections).toBeInViewport();
+  // Geri tuşu bölümler arasında dolaşmasın.
+  expect(new URL(page.url()).hash).toBe("");
+
+  await sections.getByRole("link", { name: "Nilgün Şahinoğlu, sayfanın başı" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toBeInViewport();
+});

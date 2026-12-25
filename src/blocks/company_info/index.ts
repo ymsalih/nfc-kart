@@ -7,6 +7,7 @@ export const companyInfo = defineBlock({
   type: "company_info",
   version: 1,
   label: "Firma bilgileri",
+  nav: "Firma",
   description: "Ticari unvan, vergi bilgisi ve sevkiyat yaptığınız bölgeler.",
   icon: Building2,
   schema: companyInfoSchema,

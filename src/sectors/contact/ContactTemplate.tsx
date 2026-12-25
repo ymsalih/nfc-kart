@@ -1,10 +1,18 @@
-import { Mail, MessageCircle, Phone } from "lucide-react";
+import { Mail, Phone } from "lucide-react";
 import { BlockSection, InfoRow, panelClass } from "@/blocks/ui";
+import { initials } from "@/lib/initials";
 import { formatPhone } from "@/lib/phone";
-import { ACTION_ICONS } from "../ActionLinks";
+import { AccountShortcuts } from "../AccountShortcuts";
+import { ACTION_ICONS, WhatsAppIcon } from "../ActionLinks";
 import { ProfileCard } from "../ProfileCard";
+import { SectionNav } from "../SectionNav";
+import { navOf, sectionId } from "../sections";
 import { StickyActions } from "../StickyActions";
 import type { ProfileAction, TemplateProps } from "../types";
+
+/** Numaralar, saatler ve adres tek bölümdür. */
+const CONTACT = "iletisim";
+const sectionClass = `${panelClass} scroll-mt-20 outline-none`;
 
 /** Telefon rehberindeki gibi yan yana yuvarlak düğmeler. Asıl eylem dolu renktedir. */
 function QuickActions({ actions }: { actions: ProfileAction[] }) {
@@ -28,7 +36,7 @@ function QuickActions({ actions }: { actions: ProfileAction[] }) {
  * İletişim ağırlıklı sektörlerin ortak düzeni: ortada fotoğraf ya da baş harfler, ad ve hızlı düğmeler,
  * altında numaralar ve adres, sonra diğer bölümler. Fotoğraf yoksa yerinde sektörün simgesi görünür.
  */
-export function ContactTemplate({ profile, actions, blocks, leadBlock, footer, poster, nameStyle, photoHref, monogram }: TemplateProps) {
+export function ContactTemplate({ profile, actions, accounts, blocks, leadBlock, footer, poster, nameStyle, photoHref, monogram }: TemplateProps) {
   const hrefOf = (kind: ProfileAction["kind"]) => actions.find((action) => action.kind === kind)?.href;
   const whatsapp = profile.whatsapp !== profile.phone ? hrefOf("whatsapp") : undefined;
   const rows = blocks.filter((block) => block.isRow);
@@ -53,23 +61,28 @@ export function ContactTemplate({ profile, actions, blocks, leadBlock, footer, p
           )}
         >
           <QuickActions actions={actions} />
+          <AccountShortcuts accounts={accounts} />
         </ProfileCard>
         <StickyActions actions={actions} />
       </header>
       <div className="px-2 lg:px-0">
-        <main className="mx-auto flex max-w-xl flex-col gap-3 pt-3 pb-10 max-lg:last:pb-28 lg:mx-0 lg:gap-4 lg:pt-8 lg:pb-14">
-          {lead && <div className={panelClass}>{lead.content}</div>}
+        <main className="mx-auto flex max-w-xl flex-col gap-3 pt-1 pb-10 max-lg:last:pb-28 lg:mx-0 lg:gap-4 lg:pt-8 lg:pb-14">
+          <SectionNav
+            sections={navOf([...(lead ? [lead] : []), ...(hasContact ? [{ type: CONTACT, nav: "İletişim", content: null }] : []), ...sections])}
+            fullName={profile.fullName} initials={initials(profile.fullName)}
+          />
+          {lead && <div id={sectionId(lead.type)} tabIndex={-1} className={sectionClass}>{lead.content}</div>}
           {hasContact && (
-            <div className={panelClass}><BlockSection title="İletişim">
+            <div id={sectionId(CONTACT)} tabIndex={-1} className={sectionClass}><BlockSection title="İletişim">
               <div className="divide-y divide-(--line) border-t border-(--line)">
                 {profile.phone && <InfoRow icon={Phone} label="Telefon" href={hrefOf("call")}>{formatPhone(profile.phone)}</InfoRow>}
-                {profile.whatsapp && whatsapp && <InfoRow icon={MessageCircle} label="WhatsApp" href={whatsapp}>{formatPhone(profile.whatsapp)}</InfoRow>}
+                {profile.whatsapp && whatsapp && <InfoRow icon={WhatsAppIcon} label="WhatsApp" href={whatsapp}>{formatPhone(profile.whatsapp)}</InfoRow>}
                 {profile.email && hrefOf("email") && <InfoRow icon={Mail} label="E-posta" href={hrefOf("email")}>{profile.email}</InfoRow>}
                 {rows.map(({ type, content }) => <div key={type}>{content}</div>)}
               </div>
             </BlockSection></div>
           )}
-          {sections.map(({ type, content }) => <div key={type} className={panelClass}>{content}</div>)}
+          {sections.map(({ type, content }) => <div key={type} id={sectionId(type)} tabIndex={-1} className={sectionClass}>{content}</div>)}
         </main>
         {footer && <footer className="mx-auto max-w-xl px-5 pb-28 text-(--muted) lg:mx-0 lg:pb-8">{footer}</footer>}
       </div>

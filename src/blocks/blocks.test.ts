@@ -9,7 +9,6 @@ import { healthInfo } from "./health_info";
 import { iban } from "./iban";
 import { lawyerInfo } from "./lawyer_info";
 import { links } from "./links";
-import { shortUrl } from "./links/schema";
 import { listingLinks } from "./listing_links";
 import { location } from "./location";
 import { packages } from "./packages";
@@ -61,9 +60,6 @@ describe("links", () => {
     expect(valid(links, { ...defaults, links: Array(6).fill(link) })).toBe(false);
     expect(valid(links, { ...defaults, links: [{ ...link, url: "javascript:alert(1)" }] })).toBe(false);
   });
-  it.each([
-    ["https://www.linkedin.com/in/%C5%9Fule/", "linkedin.com/in/şule"], ["https://example.com", "example.com"], ["https://example.com/%E0", "example.com/%E0"],
-  ])("%s kısa yazılır", (url, short) => expect(shortUrl(url)).toBe(short));
 });
 
 describe("listing_links", () => {

@@ -4,6 +4,7 @@ import type { z } from "zod";
 import type { ActionResult } from "@/lib/action-result";
 import type { RevealIbans } from "./iban/state";
 import type { LeadAction } from "./lead_form/state";
+import type { Account } from "./social/accounts";
 
 /** Bloğun sayfadan aldığı, kendi verisinde olmayan bilgiler. */
 export interface BlockContext {
@@ -56,6 +57,10 @@ export interface BlockDefinition<T, Type extends string = string> {
   migrate?: (data: unknown, fromVersion: number) => unknown;
   /** Boş alanları ofis bilgisiyle doldurur. */
   inherit?: (data: T, organization: OrganizationContent) => T;
+  /** Sayfadaki bölüm şeridinde yazan kısa ad. Verilmezse `label`, false ise şeritte yer almaz. */
+  nav?: string | false;
+  /** Bloktaki hesaplar. Kartın üstünde de kısa yol olarak görünür. */
+  accounts?: (data: T) => Account[];
   /** true: başlıklı bölüm değil, `InfoRow` ile çizilen tek satır. */
   isRow?: boolean;
   /** Saf bileşen, veri çekmez: panel önizlemesinde de çalışır. */

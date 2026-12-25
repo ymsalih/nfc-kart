@@ -7,6 +7,7 @@ export const campaign = defineBlock({
   type: "campaign",
   version: 1,
   label: "Duyuru",
+  nav: false,
   description: "Kısa bir duyuru. Bitiş tarihi verirseniz kendiliğinden kaybolur.",
   icon: Megaphone,
   schema: campaignSchema,

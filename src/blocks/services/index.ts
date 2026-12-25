@@ -7,6 +7,7 @@ export const services = defineBlock({
   type: "services",
   version: 1,
   label: "Hizmetler ve fiyatlar",
+  nav: "Hizmetler",
   description: "Hizmetleriniz, süreleri ve fiyatları.",
   icon: ListChecks,
   schema: servicesSchema,
