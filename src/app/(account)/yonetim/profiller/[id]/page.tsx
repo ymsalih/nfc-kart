@@ -70,14 +70,19 @@ export default async function ProfilePage({ params }: PageProps<"/yonetim/profil
 
         <SetupSteps
           steps={[
-            { title: "Bölümleri doldurun", text: "Hizmet, adres, hakkında gibi en az bir bölüm yazın.", href: "#bolumler", isDone: hasOwnContent(blocks) },
+            ...(sector.onlyIban ? [] : [{ title: "Bölümleri doldurun", text: "Hizmet, adres, hakkında gibi en az bir bölüm yazın.", href: "#bolumler", isDone: hasOwnContent(blocks) }]),
             { title: "Sayfayı yayına alın", text: "Yukarıdaki Yayına al düğmesine basın.", isDone: row.is_published },
             { title: "Kart bağlayın", text: "Kartlar ekranında kart üretin, kodunu buraya yazın.", href: "#kartlar", isDone: activeCards.length > 0 },
             {
               title: "Kartı bastırın ve çipe yazın", text: "Kartın ekranından baskı dosyalarını ve NFC linkini alın, sonra Yazıldı işaretleyin.",
               href: activeCards[0] && `/yonetim/kartlar/${activeCards[0].code}`, isDone: activeCards.some((card) => card.written_at !== null),
             },
-            { title: "Kart sahibini davet edin", text: "Sayfasını kendisi değiştirebilsin.", href: "#davet", isDone: owner.login !== "none", isOptional: true },
+            ...(sector.onlyIban
+              ? [
+                { title: "Kart sahibine linki gönderin", text: "Şifresini belirler, karşısına IBAN ekranı çıkar.", href: "#davet", isDone: owner.login !== "none" },
+                { title: "Kart sahibi IBAN'ını yazsın", text: "IBAN'ı yalnızca kendisi ekleyebilir. Eklemeden kartı teslim etmeyin.", isDone: bankAccounts.length > 0 },
+              ]
+              : [{ title: "Kart sahibini davet edin", text: "Sayfasını kendisi değiştirebilsin.", href: "#davet", isDone: owner.login !== "none", isOptional: true }]),
           ]}
         />
 

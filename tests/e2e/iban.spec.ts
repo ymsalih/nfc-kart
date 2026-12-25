@@ -182,3 +182,16 @@ test("tarayıcı dokunmadan kopyalatmazsa sayfadaki ilk dokunuş IBAN'ı kopyala
   await page.getByRole("heading", { name: "İletişim" }).click();
   expect(await copied()).toEqual(["Nazlı Gümüşoğlu"]);
 });
+
+test("yalnızca IBAN kartı: panel tek ekrandır, sayfada ad ve IBAN dışında bilgi yoktur", async ({ page, accounts, createProfile, db, request }) => {
+  const { slug } = await openAsOwner({ page, accounts, createProfile, db }, { sector: "mobilya-iban", blocks: [["iban", {}]] });
+  await expect(page).toHaveURL(/\/panel\/iban$/);
+  await expect(page.getByRole("navigation", { name: "Panel" })).toHaveCount(0);
+  await page.getByLabel("Hesap sahibinin adı").fill("Şule Işıkoğlu");
+  await expect(page.getByLabel("IBAN", { exact: true })).toBeVisible();
+
+  const html = await (await request.get(`/${slug}`)).text();
+  expect(html).toContain("Şule Işıkoğlu");
+  for (const hidden of ["5000000001", "5000000002", "Danışman", "Çınar Ofis"]) expect(html).not.toContain(hidden);
+  expect((await request.get(`/api/vcard/${slug}`)).status()).toBe(404);
+});

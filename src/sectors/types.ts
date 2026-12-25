@@ -139,6 +139,8 @@ export interface SectorDefinition<Type extends string = BlockType> {
   showsUpdatedAt?: boolean;
   /** İletişim düzeninde: kart sahibi sırasını değiştirmediyse bu bölüm iletişim bilgilerinden önce gelir. */
   leadBlock?: Type;
+  /** Sayfada yalnızca ad ve IBAN vardır. İletişim bilgisi gösterilmez, kart sahibinin paneli tek IBAN ekranıdır. */
+  onlyIban?: boolean;
   /** Kart sahibi isterse fotoğraf ya da logo yükler. Yalnızca `photoHref` gösteren düzenlerde. */
   hasPhoto?: boolean;
   /** Kişinin baş harfleri kartın ve sayfanın simgesidir. */
@@ -151,6 +153,8 @@ export interface SectorDefinition<Type extends string = BlockType> {
     hasBand?: boolean;
     /** Karekod kutusunun üstten uzaklığı (0,1 mm) ve bir karesinin piksel sayısı. */
     qr?: { top: number; module: number; /** Çerçevesi renkli, "QR OKUT" yazısı çerçevenin içinde. */ hasPlate?: boolean };
+    /** Kartta kişinin adı yerine hep aynı yazı durur. `kind`: arka yüzde "DİJİTAL KARTVİZİT" yerine yazan. */
+    fixedText?: { name: string; title: string; kind: string };
     /** Kartın yazısı sayfadaki addan farklıysa. */
     nameStyle?: NameStyle;
     /** Palete göre basılı kartın ve sayfadaki kartın renkleri. Verilmeyen renk paletten gelir. */

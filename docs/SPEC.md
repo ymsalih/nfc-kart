@@ -575,3 +575,10 @@ Bu bölüm önceki bölümlerin önüne geçer.
 30. Yazı tipi iPhone'da en ince haliyle çiziliyordu, çünkü bütün kalınlıklar tek (değişken) dosyadaydı. Tarayıcıya artık yalnızca sabit kalınlıkta dosya gönderilir:
     - Sayfa yazısı 400, 500 ve 600 kalınlığındadır (`src/sectors/fonts/kart-sans-*.woff2`).
     - Karttaki ad, basılı karttaki genişlik ve kalınlığıyla ayrı bir dosyadan gelir (`public/fonts/`, `src/sectors/nameFont.ts`). Yeni bir `nameStyle` için hem buraya woff2, hem `src/sectors/fonts/` içine baskının kullandığı woff dosyası gerekir.
+
+**25.12.2026, işletme sahibinin "esnaf adam site paneli ya da düzenleme falan bunlarla uğraşmaz, sadece ad soyad bir de IBAN kısmı olacak, isimsiz ama güzel" isteği**
+
+31. Yalnızca IBAN kartı (kuyumcu ve mobilyacı, `...ibanOnlySector`, `src/sectors/iban-only/`):
+    - Basılı kartın üstünde ad ve unvan yoktur, mesleğin çizimi ve "IBAN" yazar (`print.fixedText`). Karekod yine karta özeldir.
+    - Okutunca tek ekran açılır: ad soyad ve açık duran IBAN. Telefon, unvan, işletme adı ve rehber dosyası hiçbir yoldan gösterilmez.
+    - IBAN'ı yine yalnızca kart sahibi yazar (7.2). Yönetici davet linkini gönderir, kişi şifresini belirler ve karşısına doğrudan IBAN ekranı çıkar. Panelinde başka bölüm yoktur (`onlyIban`).

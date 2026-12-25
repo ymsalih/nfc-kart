@@ -29,9 +29,10 @@ export interface FrontText {
 
 /** Ön yüzdeki yazıların yeri ve boyutu. Baskı dosyası ve sipariş sayfası aynı hesabı kullanır. */
 export function frontText(
-  text: NonNullable<SectorDefinition["print"]>["text"] | undefined,
-  profile: Pick<ProfileContent, "fullName" | "title">,
+  { text, fixedText }: Pick<NonNullable<SectorDefinition["print"]>, "text" | "fixedText"> = {},
+  person: Pick<ProfileContent, "fullName" | "title">,
 ): FrontText {
+  const profile = fixedText ? { fullName: fixedText.name, title: fixedText.title } : person;
   const { width, name, title, tap } = text ?? DEFAULT_TEXT;
   const { lines, size } = fitName(upper(profile.fullName), name[1], width);
   const titleText = upper(profile.title ?? "");

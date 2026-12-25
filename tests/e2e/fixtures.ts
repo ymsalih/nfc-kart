@@ -163,7 +163,8 @@ export async function openAsOwner({ page, accounts, createProfile, db }: Pick<Se
   const profile = await createProfile(options);
   await db.query("update profiles set owner_id = $1 where id = $2", [user.id, profile.id]);
   await signIn(page, user.email!, password);
-  await page.waitForURL("**/panel");
+  // Yalnızca IBAN kartının sahibi doğrudan IBAN ekranına düşer.
+  await page.waitForURL(/\/panel(\/iban)?$/);
   return { ...profile, user, password };
 }
 

@@ -33,8 +33,8 @@ async function loadPage(params: PageProps<"/[slug]">["params"]) {
 }
 
 export async function generateMetadata({ params }: PageProps<"/[slug]">): Promise<Metadata> {
-  const { profile } = await loadPage(params);
-  const { title, description } = shareText(withOrganization(profile.profile, profile.organization));
+  const { sector, profile } = await loadPage(params);
+  const { title, description } = shareText(sector, withOrganization(profile.profile, profile.organization));
   return {
     title: { absolute: title },
     description,

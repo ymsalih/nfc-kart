@@ -4,7 +4,7 @@ import { expect, test } from "./fixtures";
 // Baskı görselini üretmek sunucuyu birkaç saniye meşgul eder: sırayla çalışmazsa diğer testler zaman aşımına uğrar.
 test.describe.configure({ mode: "default" });
 
-for (const sector of ["emlak", "galeri", "sahis", "kuyumcu", "bilisim", "doktor", "diyetisyen", "ogretmen", "avukat", "guzellik", "berber", "spor-salonu", "toptanci"]) test(`yönetici kartın baskısını indirir, basılacak karekod o kartı açar: ${sector}`, async ({ adminPage: page, createProfile, createCard, request }) => {
+for (const sector of ["emlak", "galeri", "sahis", "kuyumcu", "kuyumcu-iban", "mobilya-iban", "bilisim", "doktor", "diyetisyen", "ogretmen", "avukat", "guzellik", "berber", "spor-salonu", "toptanci"]) test(`yönetici kartın baskısını indirir, basılacak karekod o kartı açar: ${sector}`, async ({ adminPage: page, createProfile, createCard, request }) => {
   const { id } = await createProfile({ sector });
   const code = await createCard(id);
   await page.goto(`/yonetim/kartlar/${code}`);

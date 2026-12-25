@@ -8,12 +8,20 @@ async function fillLead(page: Page, name: string, phone: string) {
   await page.getByRole("button", { name: "Numaramı bırak" }).click();
 }
 
-for (const sector of ["emlak", "galeri", "sahis", "kuyumcu", "bilisim", "doktor", "diyetisyen", "ogretmen", "avukat", "guzellik", "berber", "spor-salonu", "toptanci", "genel"]) test.describe(`örnek sayfa: ${sector}`, () => {
+const ONLY_IBAN = ["kuyumcu-iban", "mobilya-iban"];
+
+for (const sector of [...ONLY_IBAN, "emlak", "galeri", "sahis", "kuyumcu", "bilisim", "doktor", "diyetisyen", "ogretmen", "avukat", "guzellik", "berber", "spor-salonu", "toptanci", "genel"]) test.describe(`örnek sayfa: ${sector}`, () => {
   test("360 px'te taşmadan, düğmeler kaydırmadan görünür", async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 640 });
     await page.goto(`/demo/${sector}`);
     await expect(page.getByText("Örnek sayfa.")).toBeVisible();
     const whatsapp = page.getByRole("link", { name: "WhatsApp" });
+    if (ONLY_IBAN.includes(sector)) {
+      await expect(page.getByRole("button", { name: "IBAN'ı kopyala" })).toBeInViewport({ ratio: 1 });
+      await expect(page.getByRole("link", { name: /WhatsApp|^Ara|Rehbere/ })).toHaveCount(0);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+      return;
+    }
     // Avukat sayfasında dış link yoktur, bilişimde öne çıkan düğme e-postadır.
     if (["avukat", "bilisim"].includes(sector)) await expect(whatsapp).toHaveCount(0);
     else await expect(whatsapp).toBeInViewport({ ratio: 1 });
@@ -69,8 +77,8 @@ for (const sector of ["emlak", "galeri", "sahis", "kuyumcu", "bilisim", "doktor"
   test("kopyalanan örnek IBAN geçersizdir", async ({ page }) => {
     test.skip(["emlak", "galeri", "bilisim", "avukat", "doktor", "diyetisyen"].includes(sector), "Bu sektörde IBAN yok.");
     await page.goto(`/demo/${sector}`);
-    // Kuyumcuda IBAN kendiliğinden açılır.
-    if (sector !== "kuyumcu") await page.getByRole("button", { name: "IBAN'ı göster" }).click();
+    // Kuyumcuda ve IBAN kartlarında kendiliğinden açılır.
+    if (!["kuyumcu", ...ONLY_IBAN].includes(sector)) await page.getByRole("button", { name: "IBAN'ı göster" }).click();
     await expect(page.getByText("TR00 0000 0000 0000 0000 0000 00")).toBeVisible();
   });
 });

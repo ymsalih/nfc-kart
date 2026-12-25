@@ -29,6 +29,15 @@ test("sipariş: meslek seçilir, ad kartın üstünde görünür, meslek değiş
   expect(url.searchParams.get("text")).toContain("Sektör: Doktor\nKarttaki ad: İlker Işık\nUnvan: Usta berber\nRenk: Yeşil\nAdet: 1");
 });
 
+test("yalnızca IBAN kartının siparişinde kartın üstüne ad yazılmaz", async ({ page }) => {
+  await page.goto("/siparis/kuyumcu-iban");
+  await page.getByRole("textbox", { name: "Hesap sahibinin adı" }).fill("İlker Işık");
+  await expect(page.getByRole("textbox", { name: "Unvan ya da meslek" })).toHaveCount(0);
+  const card = page.getByRole("img", { name: /Kartın ön yüzü/ });
+  await expect(card).toContainText("IBAN");
+  await expect(card).not.toContainText("İLKER");
+});
+
 test("ana sayfa ve örnek sayfa siparişe götürür", async ({ page }) => {
   test.skip(!brand.whatsapp, "Sipariş numarası henüz yok.");
   await page.goto("/demo/emlak");

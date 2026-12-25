@@ -65,7 +65,7 @@ export async function createPrintImage(
           <div style={{ marginLeft: px(8), fontSize: px(26), color: labelInk, ...strong }}>QR OKUT</div>
         </div>
         <div style={{ position: "absolute", left: 0, bottom: 0, width: px(WIDTH), height: px(hasBand ? 110 : hasPlate ? 118 : 134), display: "flex", justifyContent: "center", fontSize: px(24), ...(hasBand && { paddingTop: px(18), color: own("band-ink", ink), background: own("band", color("card")), borderTop: `${px(4)}px solid ${frame}` }) }}>
-          <div style={strong}>DİJİTAL KARTVİZİT</div>
+          <div style={strong}>{print.fixedText?.kind ?? "DİJİTAL KARTVİZİT"}</div>
           <div style={{ marginLeft: px(7) }}>{`• ${print.label}`}</div>
         </div>
       </>

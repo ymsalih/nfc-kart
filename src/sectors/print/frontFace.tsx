@@ -16,7 +16,7 @@ export const centered = (width: number, top: number, children: ReactNode) => (
 export function frontFace({ print, monogram, nameStyle, color, profile, px, width }: Pick<SectorDefinition, "print" | "monogram" | "nameStyle"> & {
   color: ReturnType<typeof cardColorsOf>; profile: Pick<ProfileContent, "fullName" | "title">; px: (units: number) => number; width: number;
 }) {
-  const { name, title, tap } = frontText(print?.text, profile);
+  const { name, title, tap } = frontText(print, profile);
   const [ink, muted] = [color("card-ink"), color("card-muted")];
   const nameSize = px(name.size);
   const nameFont = "Name, 'Name Ext'";

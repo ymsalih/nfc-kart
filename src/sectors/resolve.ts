@@ -117,9 +117,9 @@ export function resolveActions<Type extends string>(
 }
 
 /** Paylaşım başlığı ve açıklaması. Telefon bilerek yazılmaz. */
-export function shareText(profile: ProfileContent): { title: string; description: string } {
+export function shareText({ onlyIban }: Pick<SectorDefinition, "onlyIban">, profile: ProfileContent): { title: string; description: string } {
   return {
     title: profile.fullName,
-    description: [profile.title, profile.company].filter(Boolean).join(", "),
+    description: onlyIban ? "IBAN" : [profile.title, profile.company].filter(Boolean).join(", "),
   };
 }

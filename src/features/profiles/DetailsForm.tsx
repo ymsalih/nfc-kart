@@ -5,6 +5,15 @@ import { saveDetails } from "./actions";
 import type { EditableProfile } from "./edit";
 
 export function DetailsForm({ row, organization, sector }: Pick<EditableProfile, "row" | "organization" | "sector">) {
+  if (sector.onlyIban) {
+    return (
+      <ActionForm action={saveDetails.bind(null, row.id)} submitLabel="Kaydet" className="max-w-md space-y-4">
+        <TextField name="full_name" label="Ad soyad" maxLength={80} defaultValue={row.full_name} hint="Kartı okutan kişi bu adı görür, kartın üstünde yazmaz." />
+        <TextField name="phone" label="Telefon" type="tel" defaultValue={formatPhone(row.phone ?? "")} hint="Sayfada görünmez. Davet linkini WhatsApp'tan göndermek için." />
+        {(["title", "company", "email", "whatsapp", "whatsapp_message"] as const).map((name) => <input key={name} type="hidden" name={name} value={row[name] ?? ""} />)}
+      </ActionForm>
+    );
+  }
   const hasWhatsapp = allowsExternalLinks(sector);
   return (
     <ActionForm action={saveDetails.bind(null, row.id)} submitLabel="Kaydet">

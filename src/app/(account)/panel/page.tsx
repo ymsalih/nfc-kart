@@ -1,5 +1,6 @@
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { CopyButton } from "@/components/copy-button";
 import { Badge } from "@/components/ui/badge";
 import { getScanSummary } from "@/features/analytics/queries";
@@ -21,6 +22,7 @@ export default async function SummaryPage() {
     );
   }
   const { row, sector, blocks } = profile;
+  if (sector.onlyIban) redirect("/panel/iban");
   const hasIbanSection = blocks.some((block) => block.type === "iban" && block.isVisible);
   const [scans, newLeads, ibans] = await Promise.all([
     getScanSummary(profile),

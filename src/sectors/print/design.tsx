@@ -8,6 +8,8 @@ import { printNameStyle } from "./front";
 export interface CardFaceDesign {
   nameStyle: NameStyle;
   text?: NonNullable<SectorDefinition["print"]>["text"];
+  /** Kartta ad yerine duran sabit yazı. */
+  fixedText?: NonNullable<SectorDefinition["print"]>["fixedText"];
   hasMonogram: boolean;
   /** Çerçeveli tasarımlarda kısa yazılar da kalındır. */
   isStrong: boolean;
@@ -30,6 +32,7 @@ export function cardFaceDesign(sector: SectorDefinition, palettes: Palette[] = s
   return {
     nameStyle: printNameStyle(sector),
     text: print?.text,
+    fixedText: print?.fixedText,
     hasMonogram: Boolean(monogram),
     isStrong: Boolean(print?.qr?.hasPlate),
     palettes: palettes.map(({ id, label }) => {

@@ -15,12 +15,12 @@ function Line({ top, children, style }: { top: number; children: ReactNode; styl
 /** Basılacak kartın ön yüzü, kesilmiş haliyle. Yazılar baskı dosyasıyla aynı yerde durur. */
 export function CardFace({ design, paletteId, fullName, title }: { design: CardFaceDesign; paletteId: string; fullName: string; title: string }) {
   const palette = design.palettes.find(({ id }) => id === paletteId) ?? design.palettes[0]!;
-  const { name, title: titleLine, tap } = frontText(design.text, { fullName, title });
+  const { name, title: titleLine, tap } = frontText(design, { fullName, title });
   const { tracking } = design.nameStyle;
   const strong: CSSProperties = nameFont(design.nameStyle);
   return (
     <div
-      role="img" aria-label={`Kartın ön yüzü: ${[fullName, title].filter(Boolean).join(", ")}`}
+      role="img" aria-label={`Kartın ön yüzü: ${[...name.lines, titleLine?.text].filter(Boolean).join(", ")}`}
       className="@container relative overflow-hidden rounded-[3.7%/5.9%] font-medium"
       style={{ aspectRatio: `${CUT.width} / ${CUT.height}`, background: palette.card, color: palette.ink }}
     >
