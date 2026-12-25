@@ -23,8 +23,8 @@ function Field({ label, children }: { label: string; children: (id: string) => R
 }
 
 /** Yazılan ad anında kartın üstünde görünür. Sipariş bize kaydedilmez, hazır mesaj olarak WhatsApp'ta açılır. */
-export function OrderForm({ design, sectorId, sectorLabel, hasPrintDesign, whatsapp }: {
-  design: CardFaceDesign; sectorId: string; sectorLabel: string; hasPrintDesign: boolean; whatsapp: string | null;
+export function OrderForm({ design, sectorId, sectorLabel, whatsapp }: {
+  design: CardFaceDesign; sectorId: string; sectorLabel: string; whatsapp: string | null;
 }) {
   const [order, setOrder] = useOrder();
   const [paletteId, setPaletteId] = useState(design.palettes[0]!.id);
@@ -39,7 +39,7 @@ export function OrderForm({ design, sectorId, sectorLabel, hasPrintDesign, whats
       <div className="sticky top-0 z-10 -mx-5 self-start bg-white px-5 py-3 sm:static sm:mx-0 sm:p-0 lg:sticky lg:top-8">
         <CardFace design={design} paletteId={paletteId} fullName={order.fullName.trim() || "Adınız Soyadınız"} title={order.title.trim() || (order.fullName.trim() ? "" : "Unvanınız")} />
         <p className="mt-4 hidden text-[#4c5158] sm:block">
-          {hasPrintDesign ? "Kartın ön yüzü. Arka yüzünde sayfanızı açan QR kod bulunur." : "Kartın son tasarımını WhatsApp'ta birlikte belirleriz."}{" "}
+          Kartın ön yüzü. Arka yüzünde sayfanızı açan QR kod bulunur.{" "}
           <Link href={`/demo/${sectorId}`} className="underline underline-offset-4">Kartın açtığı örnek sayfa</Link>
         </p>
       </div>

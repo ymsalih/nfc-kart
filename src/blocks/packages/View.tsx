@@ -7,7 +7,7 @@ import type { PackagesData } from "./schema";
 export function PackagesView({ data }: BlockViewProps<PackagesData>) {
   return (
     <BlockSection title="Paketler">
-      <ul className="divide-y divide-(--line) border-y border-(--line) text-(--ink)">
+      <ul className="divide-y divide-(--line) border-t border-(--line) text-(--ink)">
         {data.items.map((item, index) => (
           <li key={index} className="py-4.5">
             <div className="flex items-baseline justify-between gap-4 text-lg leading-snug font-semibold">

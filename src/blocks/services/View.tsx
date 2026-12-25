@@ -12,7 +12,7 @@ export function ServicesView({ data, title = "Hizmetler" }: BlockViewProps<Servi
         {groupByCategory(data.items).map(({ category, items }) => (
           <div key={category}>
             {category && <h3 className="pb-1 text-sm text-(--muted)">{category}</h3>}
-            <ul className="divide-y divide-(--line) border-y border-(--line)">
+            <ul className="divide-y divide-(--line) border-t border-(--line)">
               {items.map((item, index) => (
                 <li key={index} className="flex items-baseline justify-between gap-4 py-3.5 text-(--ink)">
                   <span className="min-w-0 wrap-break-word">

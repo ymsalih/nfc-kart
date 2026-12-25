@@ -16,15 +16,25 @@ export interface Palette {
   variables: Record<BaseVariable, string> & Record<string, string>;
 }
 
-/** Desenin rengi: sayfada `var(--x)`, paylaşım görselinde paletin hex değeri. */
+/** Çizimin rengi, hex: kartın kendi rengi varsa o, yoksa paletinki. */
 export type ColorOf = (variable: string) => string;
 
-/** Kartın üstündeki kabartma desen: 400 × 480 alana çizilen SVG içeriği. Rengi yalnızca `card-motif`. */
-export type MotifDrawing = (props: { color: ColorOf }) => ReactNode;
+export interface PosterLayers {
+  /** Kartın zemini, CSS `background` değeri. */
+  background: string;
+  /** Kartı çevreleyen çerçeve, çizimin altında. Üst ve alt yarısı kartın yarısında buluşur. */
+  frame?: { top: ReactNode; bottom: ReactNode };
+  /** Üst kenara yaslı, 400 × 300. Simgenin ortası (200, 140) çevresindedir, ad 236'dan sonra başlar. */
+  top: ReactNode;
+  /** Alt kenara yaslı, 400 × 200. */
+  bottom?: ReactNode;
+}
+/** Sayfanın üstündeki kart: basılı kartın çizimleri, dikey ve büyük. Renkler basılı kartınkidir. */
+export type PosterDrawing = (props: { color: ColorOf; /** Ortada fotoğraf ya da baş harfler var. */ hasPhoto: boolean }) => PosterLayers;
 
 /** Basılı kartın süslemesi: 916 × 600 alana (91,6 × 60 mm, 3 mm taşma payı dahil) çizilen SVG içeriği. */
 export type PrintArt = (props: { side: PrintSide; color: ColorOf }) => ReactNode;
-/** `name`: adın rengi, verilmezse `card-ink`. `band`, `band-ink`: alttaki şerit ve yazısı. `frame`: karekodun ve şeridin çizgisi. */
+/** `name`: adın rengi, verilmezse `card-ink`. `band`, `band-ink`: alttaki şerit ve yazısı. `page`: sayfadaki kartın düğme zemini, `card`tan farklıysa. `action`: sayfadaki asıl düğme, verilmezse adın rengi. `swatch`: renk seçerken görünen renk. `tint`: sayfa zemininin tonu, verilmezse `metal` ya da `card`. `frame`: karekodun ve şeridin çizgisi. */
 export type PrintColors = Record<string, string>;
 type PrintLine = [top: number, size: number];
 export type PrintSide = "front" | "back";
@@ -77,8 +87,7 @@ export interface TemplateProps {
   blocks: TemplateBlock[];
   leadBlock?: string;
   footer: ReactNode;
-  Motif: MotifDrawing;
-  Corner?: MotifDrawing;
+  poster: PosterLayers;
   nameStyle: NameStyle;
   /** Yalnızca yüklenmiş bir fotoğraf varsa dolu. */
   photoHref?: string;
@@ -108,9 +117,7 @@ export interface SectorDefinition<Type extends string = BlockType> {
   label: string;
   /** true: OPEN_SECTORS bayrağıyla açılana kadar hiçbir yerde görünmez, sayfası da açılmaz. */
   needsApproval?: boolean;
-  Motif: MotifDrawing;
-  /** Kartın üst köşelerindeki süs ve çevresindeki ince çerçeve. 116 × 116 alana, sol üst köşe için çizilir. */
-  Corner?: MotifDrawing;
+  Poster: PosterDrawing;
   nameStyle: NameStyle;
   /** İlki varsayılan. */
   palettes: [Palette, ...Palette[]];
@@ -141,7 +148,7 @@ export interface SectorDefinition<Type extends string = BlockType> {
     qr?: { top: number; module: number; /** Çerçevesi renkli, "QR OKUT" yazısı çerçevenin içinde. */ hasPlate?: boolean };
     /** Kartın yazısı sayfadaki addan farklıysa. */
     nameStyle?: NameStyle;
-    /** Palete göre yalnızca baskıda geçerli renkler. Verilmeyen renk paletten gelir. */
+    /** Palete göre basılı kartın ve sayfadaki kartın renkleri. Verilmeyen renk paletten gelir. */
     colors?: Record<string, PrintColors>;
     /** Ön yüzdeki yazıların üstten uzaklığı ve boyutu, 0,1 mm. `width`: uzun adın sığacağı genişlik. */
     text?: { width: number; name: PrintLine; title: PrintLine; tap: PrintLine };

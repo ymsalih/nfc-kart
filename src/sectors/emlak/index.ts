@@ -1,13 +1,13 @@
 import type { SectorDefinition } from "../types";
-import { Motif } from "./motif";
 import { defaultBlocks, demo } from "./defaults";
+import { Poster } from "./poster";
 import { print } from "./print";
 import { nameStyle, palettes } from "./theme";
 
 export const emlak: SectorDefinition = {
   id: "emlak",
   label: "Emlak",
-  Motif,
+  Poster,
   nameStyle,
   palettes,
   allowedBlocks: [

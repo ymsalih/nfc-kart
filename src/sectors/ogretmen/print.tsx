@@ -3,7 +3,10 @@ import { mix } from "../palette";
 import { ground } from "../print/shapes";
 import { bandCard } from "../print/style";
 import type { ColorOf, PrintColors, PrintSide, SectorDefinition } from "../types";
-import { BOOK, BOOK_LINES } from "./motif";
+
+/** Açık kitap, ortası (0, 0), 172 × 124. */
+export const BOOK = "M0 -42C-18 -58 -46 -62 -70 -58V42C-46 38 -18 42 0 56C18 42 46 38 70 42V-58C46 -62 18 -58 0 -42V56M-70 -46H-84V54H-14C-8 54 -6 60 0 60C6 60 8 54 14 54H84V-46H70";
+export const BOOK_LINES = [-38, -22, -6, 10, 26].map((y) => `M-56 ${y}C-42 ${y - 2} -26 ${y + 2} -14 ${y + 10}M56 ${y}C42 ${y - 2} 26 ${y + 2} 14 ${y + 10}`).join("");
 
 /** Tebeşirle yazılmış formüller. SVG'de yazı kullanılamadığı için harfler de çizgidir. */
 const x = (l: number, t: number, s = 1) => `M${l} ${t}C${l + 6 * s} ${t + 4 * s} ${l + 10 * s} ${t + 14 * s} ${l + 16 * s} ${t + 18 * s}M${l + 16 * s} ${t}C${l + 10 * s} ${t + 4 * s} ${l + 6 * s} ${t + 14 * s} ${l - 1} ${t + 18 * s}`;
@@ -11,23 +14,25 @@ const two = (l: number, t: number) => `M${l} ${t + 3}C${l + 3} ${t - 4} ${l + 10
 const plus = (l: number, t: number) => `M${l} ${t}H${l + 14}M${l + 7} ${t - 7}V${t + 7}`;
 const equals = (l: number, t: number) => `M${l} ${t}H${l + 20}M${l} ${t + 9}H${l + 20}`;
 const a = (l: number, t: number) => `M${l + 14} ${t + 3}C${l + 6} ${t - 4} ${l - 2} ${t + 6} ${l + 1} ${t + 14}C${l + 5} ${t + 20} ${l + 13} ${t + 12} ${l + 14} ${t + 3}C${l + 13} ${t + 10} ${l + 14} ${t + 17} ${l + 20} ${t + 17}`;
-const FORMULAS =
+/** Tahtanın sağındaki eşitlik. */
+const EQUATION = x(772, 272) + equals(796, 278) + a(824, 272);
+export const FORMULAS =
   // karekök
   "M84 156L94 150L108 190L122 106H138M168 144L176 140L186 166L198 90H306M196 128H296" + equals(140, 146) + x(212, 100) + plus(238, 110) + x(262, 100) + two(284, 94) + x(232, 138) + two(254, 132) +
   // kesir
   a(82, 262) + equals(110, 268) + "M140 272H212" + x(148, 244) + plus(172, 254) + a(192, 244) + x(162, 282) + two(184, 276) +
   // eğri
   "M102 486V350M94 364L102 348L110 364M84 470H226M212 462L228 470L212 478M108 362C122 420 156 456 206 466M102 452H116V470" +
-  // sağdaki eşitlik ve şekil
-  x(772, 272) + equals(796, 278) + a(824, 272) + "M156 520C160 504 168 500 182 504C196 498 214 498 220 520M170 506L176 518L188 504L198 518L206 502";
+  // şekil
+  "M156 520C160 504 168 500 182 504C196 498 214 498 220 520M170 506L176 518L188 504L198 518L206 502";
 
-const pencil = (
+export const pencil = (
   <>
     <path d="M-12 -78H12V54L0 82L-12 54ZM-12 54C-8 48 -4 48 0 54C4 48 8 48 12 54M-12 -58H12M-4 -58V50M4 -58V50M-4 73H4" />
     <path d="M-12 -78C-12 -92 12 -92 12 -78" />
   </>
 );
-const bulb = (
+export const bulb = (
   <>
     <path d="M-16 40C-16 20 -42 10 -42 -20C-42 -46 -22 -62 0 -62C22 -62 42 -46 42 -20C42 10 16 20 16 40ZM-16 50H16M-14 60H14M-8 69H8M-8 40V8M8 40V8M-8 8C-22 6 -20 -12 -10 -6C-4 -2 -6 8 0 8C6 8 4 -2 10 -6C20 -12 22 6 8 8" />
     <path d="M0 -78V-94M-44 -62L-55 -74M44 -62L55 -74M-60 -20H-76M60 -20H76M-54 14L-68 22M54 14L68 22" />
@@ -51,7 +56,7 @@ function Art({ side, color }: { side: PrintSide; color: ColorOf }) {
     return (
       <>
         {ground(color("board-glow"), color("board"))}
-        <path fill="none" stroke={chalk} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" d={FORMULAS} />
+        <path fill="none" stroke={chalk} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" d={FORMULAS + EQUATION} />
         <defs>
           <linearGradient id="tahta" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={mix(wood, "#ffffff", 0.18)} /><stop offset="1" stopColor={mix(wood, "#000000", 0.14)} /></linearGradient>
         </defs>
@@ -91,7 +96,7 @@ function Art({ side, color }: { side: PrintSide; color: ColorOf }) {
 }
 
 const colors = (board: string, card: string, metal = "#e0b663"): PrintColors => ({
-  board, "board-glow": mix(board, "#ffffff", 0.12), card, glow: mix(card, "#ffffff", 0.13), chalk: mix(board, "#ffffff", 0.5), name: metal, "card-ink": "#ffffff", "card-muted": metal,
+  board, page: board, "board-glow": mix(board, "#ffffff", 0.12), card, glow: mix(card, "#ffffff", 0.13), chalk: mix(board, "#ffffff", 0.5), name: metal, "card-ink": "#ffffff", "card-muted": metal,
 });
 
 export const print: SectorDefinition["print"] = {

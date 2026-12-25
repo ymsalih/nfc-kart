@@ -3,8 +3,15 @@ import { plateCard } from "../print/style";
 import { ground } from "../print/shapes";
 import type { ColorOf, PrintColors, PrintSide, SectorDefinition } from "../types";
 
+/** Metal yüzeyin parıltısı. */
+export const steel = (
+  <linearGradient id="celik" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="230" y2="150">
+    {["#6d7075", "#b9bcc1", "#7b7e84", "#d3d5d9", "#8b8e94"].map((stop, i) => <stop key={i} offset={i / 4} stopColor={stop} />)}
+  </linearGradient>
+);
+
 /** Köşeden kıvrılan metal yüzey ve altından çıkan renkli şerit. */
-function sweep(hot: string) {
+export function sweep(hot: string) {
   return (
     <>
       <path fill={mix(hot, "#000000", 0.35)} d="M0 0H300C216 44 150 92 108 148C70 200 40 250 0 288Z" />
@@ -18,7 +25,7 @@ function sweep(hot: string) {
 const point = (angle: number, r: number) => [462 + r * Math.cos((angle * Math.PI) / 180), 226 - r * Math.sin((angle * Math.PI) / 180)].map((n) => n.toFixed(1)).join(" ");
 
 /** Hız göstergesi: 185° ile 0° arası, son üçte biri renkli ve kalınlaşır. */
-function gauge(hot: string) {
+export function gauge(hot: string) {
   return (
     <>
       <path fill="#a4a7ac" d={`M${point(172, 142)}A142 142 0 0 1 ${point(62, 142)}L${point(62, 130)}A130 130 0 0 0 ${point(172, 132)}Z`} />
@@ -31,7 +38,7 @@ function gauge(hot: string) {
 }
 
 /** Yandan spor araba. Altı karanlığa karışır, ad onun üstüne gelir. */
-function car(hot: string) {
+export function car(hot: string) {
   const roof = "M212 222C262 226 292 212 318 200C352 182 386 176 420 176C474 176 508 198 542 222";
   return (
     <>
@@ -82,9 +89,7 @@ function Art({ side, color }: { side: PrintSide; color: ColorOf }) {
     <>
       {ground(color("glow"), color("card"))}
       <defs>
-        <linearGradient id="celik" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="230" y2="150">
-          {["#6d7075", "#b9bcc1", "#7b7e84", "#d3d5d9", "#8b8e94"].map((stop, i) => <stop key={i} offset={i / 4} stopColor={stop} />)}
-        </linearGradient>
+        {steel}
         <radialGradient id="hale"><stop offset="0" stopColor="#c9dcff" stopOpacity="0.5" /><stop offset="1" stopColor="#c9dcff" stopOpacity="0" /></radialGradient>
       </defs>
       {side === "front" ? (
@@ -111,7 +116,7 @@ function Art({ side, color }: { side: PrintSide; color: ColorOf }) {
   );
 }
 
-const colors = (hot: string): PrintColors => ({ card: "#232427", glow: "#3a3c40", hot, "card-ink": "#ffffff", "card-muted": "#e2e3e5", plate: mix(hot, "#000000", 0.14) });
+const colors = (hot: string): PrintColors => ({ card: "#232427", glow: "#3a3c40", hot, action: hot, swatch: hot, "card-ink": "#ffffff", "card-muted": "#e2e3e5", plate: mix(hot, "#000000", 0.14) });
 
 export const print: SectorDefinition["print"] = {
   ...plateCard, Art, label: "Otomotiv Sektörü",

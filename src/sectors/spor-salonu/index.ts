@@ -1,13 +1,13 @@
 import type { SectorDefinition } from "../types";
-import { Motif } from "./motif";
 import { defaultBlocks, demo } from "./defaults";
+import { Poster } from "./poster";
 import { print } from "./print";
 import { nameStyle, palettes } from "./theme";
 
 export const sporSalonu: SectorDefinition = {
   id: "spor-salonu",
   label: "Spor salonu",
-  Motif,
+  Poster,
   nameStyle,
   palettes,
   allowedBlocks: [

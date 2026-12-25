@@ -9,8 +9,8 @@ test("sipariş: meslek seçilir, ad kartın üstünde görünür, meslek değiş
   const card = page.getByRole("img", { name: /Kartın ön yüzü/ });
   await expect(card).toContainText("ADINIZ SOYADINIZ");
 
-  await page.getByLabel("Kartta yazacak ad").fill("İlker Işık");
-  await page.getByLabel("Unvan ya da meslek").fill("Usta berber");
+  await page.getByRole("textbox", { name: "Kartta yazacak ad" }).fill("İlker Işık");
+  await page.getByRole("textbox", { name: "Unvan ya da meslek" }).fill("Usta berber");
   await expect(card).toContainText("İLKER IŞIK");
   await expect(card).toContainText("USTA BERBER");
   // Yazarken kart ekranda kalır.
@@ -19,7 +19,7 @@ test("sipariş: meslek seçilir, ad kartın üstünde görünür, meslek değiş
 
   await page.getByRole("link", { name: "Mesleği değiştir" }).click();
   await page.getByRole("link", { name: "Doktor" }).click();
-  await expect(page.getByLabel("Kartta yazacak ad")).toHaveValue("İlker Işık");
+  await expect(page.getByRole("textbox", { name: "Kartta yazacak ad" })).toHaveValue("İlker Işık");
   await page.getByText("Petrol").click();
 
   const send = page.getByRole("link", { name: "WhatsApp'tan fiyat al" });

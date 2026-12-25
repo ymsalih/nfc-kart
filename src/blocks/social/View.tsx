@@ -14,7 +14,7 @@ function Item({ href, icon, label }: { href: string; icon: ReactNode; label: str
         {...externalLinkProps}
         className="flex min-h-12 items-center gap-2.5 rounded-full border border-(--line) px-4.5 py-2 text-[0.9375rem] font-medium text-(--ink)"
       >
-        {icon}
+        <span className="text-(--tone)">{icon}</span>
         <span className="min-w-0 truncate">{label}</span>
       </a>
     </li>

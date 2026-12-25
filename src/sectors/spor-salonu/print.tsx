@@ -4,7 +4,7 @@ import { facets, ground } from "../print/shapes";
 import type { ColorOf, PrintColors, PrintSide, SectorDefinition } from "../types";
 
 /** Yatay dambıl, ortası (0, 0), boyu 200. */
-function dumbbell(plate: string, bar: string) {
+export function dumbbell(plate: string, bar: string) {
   const end = (
     <>
       <rect x="50" y="-46" width="20" height="92" rx="5" fill={plate} />
@@ -62,7 +62,7 @@ function Art({ side, color }: { side: PrintSide; color: ColorOf }) {
   );
 }
 
-const colors = (hot: string): PrintColors => ({ card: "#141415", hot, "card-ink": "#ffffff", "card-muted": "#e2e2e4", plate: hot });
+const colors = (hot: string): PrintColors => ({ card: "#141415", hot, action: mix(hot, "#ffffff", 0.1), swatch: hot, "card-ink": "#ffffff", "card-muted": "#e2e2e4", plate: hot });
 
 export const print: SectorDefinition["print"] = {
   ...plateCard, Art, label: "Spor Sektörü",

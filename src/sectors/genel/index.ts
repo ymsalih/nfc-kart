@@ -1,13 +1,14 @@
 import type { SectorDefinition } from "../types";
-import { Motif } from "./motif";
 import { defaultBlocks, demo } from "./defaults";
+import { Poster } from "./poster";
+import { print } from "./print";
 import { nameStyle, palettes } from "./theme";
 
 /** Kendi sektörü henüz tanımlı olmayan herkes. */
 export const genel: SectorDefinition = {
   id: "genel",
   label: "Genel",
-  Motif,
+  Poster,
   nameStyle,
   palettes,
   allowedBlocks: [
@@ -21,5 +22,6 @@ export const genel: SectorDefinition = {
     noteLabel: "Hangi konuda arayayım? (isteğe bağlı)",
     submitLabel: "Numaramı bırak",
   },
+  print,
   demo,
 };

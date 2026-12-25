@@ -20,7 +20,7 @@ const FRONT: Trace[] = [
 const CODE: [indent: number, ...parts: number[]][] = [[0, 46, 26], [18, 70], [18, 30, 54, 20], [36, 62, 34], [36, 24, 48], [18, 56], [0, 34, 20]];
 
 /** Arka yüzün sol yarısı. Sağ yarısı aynadaki halidir. */
-const BACK: Trace[] = [
+export const BACK: Trace[] = [
   ["M0 70H120L176 126H270", 270, 126], ["M0 110H96L150 164H236", 236, 164], ["M0 150H70L124 204H292", 292, 204],
   ["M0 190H52L104 242H210", 210, 242], ["M0 270H300", 300, 270], ["M0 310H172L190 328H262", 262, 328],
   ["M0 390H112L148 354H296", 296, 354], ["M0 430H146L186 390H244", 244, 390],
@@ -28,7 +28,7 @@ const BACK: Trace[] = [
   ["M150 0V52L196 98H300", 300, 98], ["M210 0V36L244 70H330", 330, 70], ["M280 0V26L296 42H372", 372, 42],
 ];
 
-function traces(list: Trace[], color: ColorOf) {
+export function traces(list: Trace[], color: ColorOf) {
   return (
     <g fill="none" strokeLinecap="round" strokeLinejoin="round">
       <path stroke={color("trace")} strokeWidth="2.6" d={list.map(([line]) => line).join("")} />

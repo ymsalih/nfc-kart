@@ -11,7 +11,7 @@ export function CompanyInfoView({ data }: BlockViewProps<CompanyInfoData>) {
   ].filter(([, value]) => value);
   return (
     <BlockSection title="Firma bilgileri">
-      <dl className="divide-y divide-(--line) border-y border-(--line) text-(--ink)">
+      <dl className="divide-y divide-(--line) border-t border-(--line) text-(--ink)">
         {rows.map(([label, value]) => (
           <div key={label} className="py-3.5">
             <dt className="text-sm text-(--muted)">{label}</dt>

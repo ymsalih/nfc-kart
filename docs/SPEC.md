@@ -542,3 +542,13 @@ Bu bölüm önceki bölümlerin önüne geçer.
     - "WhatsApp'tan fiyat al" düğmesi hazır mesajla `brand.whatsapp` numarasına açılır. Hiçbir alan zorunlu değildir, boş alan mesaja yazılmaz.
     - Sipariş veritabanına kaydedilmez, sitede fiyat yazmaz, ödeme alınmaz.
     - Numara girilene kadar ana sayfada ve örnek sayfalarda sipariş düğmesi görünmez.
+
+**25.12.2026, işletme sahibinin "kart ve sayfa tasarımları sıradan, sektörü yansıtmıyor" isteği**
+
+27. Sayfa, basılı kartın devamıdır. Madde 12'deki soluk desen (`motif.tsx`) kalktı.
+    - Sayfanın üstündeki kart her sektörde `poster.tsx` ile çizilir: basılı kartın simgeleri büyük ve dikey dizilir. Renkleri, ad yazısı ve büyük harfleri basılı kartınkidir.
+    - Kart sahibi fotoğraf yüklediyse simgenin yerine fotoğraf gelir (kuyumcu ve şahıs).
+    - Sayfanın zemini kartın tonundadır, bölümler beyaz panolarda durur, simgeler sektörün canlı rengindedir.
+    - Ana sayfadaki ve sipariş sayfasındaki kartlar ile link paylaşılınca çıkan görsel, basılı kartın ön yüzüdür.
+    - Genel sektörün de basılı kart tasarımı vardır: rozet ve akan çizgiler. Bütün sektörler matbaaya hazırdır.
+    - Asıl düğmenin yazısı ve sayfadaki bütün yazılar en az 4,5:1 karşıtlıktadır (testi var).

@@ -10,7 +10,7 @@ function Item({ href, icon, label }: { href: string; icon: ReactNode; label: str
   return (
     <li>
       <a href={href} {...externalLinkProps} className="flex items-center gap-4 py-3.5 text-(--ink)">
-        <span className="grid size-11 shrink-0 place-content-center rounded-full bg-(--surface) text-(--accent)">{icon}</span>
+        <span className="grid size-11 shrink-0 place-content-center rounded-full bg-(--tone)/10 text-(--tone)">{icon}</span>
         <span className="min-w-0 flex-1">
           <span className="block leading-snug font-semibold wrap-break-word">{label}</span>
           <span className="block truncate text-sm leading-snug text-(--muted)">{shortUrl(href)}</span>
@@ -24,7 +24,7 @@ function Item({ href, icon, label }: { href: string; icon: ReactNode; label: str
 export function LinksView({ data }: BlockViewProps<LinksData>) {
   return (
     <BlockSection title="Bağlantılar">
-      <ul className="divide-y divide-(--line) border-y border-(--line)">
+      <ul className="divide-y divide-(--line) border-t border-(--line)">
         {filledAccounts(data).map(({ platform, url }) => (
           <Item key={platform} href={url} icon={<SocialIcon platform={platform} />} label={socialLabel(platform)} />
         ))}

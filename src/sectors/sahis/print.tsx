@@ -1,7 +1,7 @@
 import type { ColorOf, PrintSide } from "../types";
 
 /** Köşedeki kıvrım: koyu üçgen ve kenarında ince çizgiler. Sol alt köşe için çizilir. */
-function fold(color: ColorOf) {
+export function fold(color: ColorOf) {
   return (
     <>
       <path fill="#000000" fillOpacity="0.22" d="M0 300L300 600H0Z" />

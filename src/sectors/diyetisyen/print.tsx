@@ -2,7 +2,9 @@ import { mix } from "../palette";
 import { branch } from "../print/shapes";
 import { bandCard } from "../print/style";
 import type { ColorOf, PrintColors, PrintSide, SectorDefinition } from "../types";
-import { SPROUT_LEAVES, SPROUT_LINES } from "./motif";
+
+export const SPROUT_LEAVES = "M8 -40C-6 -88 22 -138 104 -164C112 -98 86 -44 8 -40ZM-5 -34C-48 -34 -78 -62 -80 -114C-36 -112 -5 -80 -5 -34Z";
+export const SPROUT_LINES = "M0 0C-1 -20 2 -32 8 -40M8 -40C32 -80 60 -112 88 -140M28 -72L30 -100M50 -98L54 -124M36 -84L64 -86M60 -110L86 -110M0 0C1 -14 -1 -24 -5 -34M-5 -34C-22 -60 -44 -84 -64 -100M-24 -60L-46 -62M-40 -80L-42 -98";
 
 const LEAF = "M0 0C-34 -14 -46 -66 -10 -122C30 -76 32 -24 0 0Z";
 const LEAF_VEINS = "M6 22C2 8 0 4 0 0C0 -40 -4 -80 -10 -112M0 -26L-22 -48M0 -26L18 -46M-2 -54L-24 -74M-2 -54L14 -72M-5 -80L-18 -94";
@@ -17,7 +19,7 @@ const HEART = "M0 84C-62 40 -88 8 -88 -30C-88 -64 -62 -82 -38 -82C-18 -82 -4 -70
 
 type Paint = { line: string; fill?: string; cream?: string };
 
-const avocado = ({ line, fill = "none", cream = "none" }: Paint) => (
+export const avocado = ({ line, fill = "none", cream = "none" }: Paint) => (
   <g stroke={line} strokeWidth="4">
     <path fill={fill} d={AVOCADO} />
     <path fill={cream} transform="translate(0 2) scale(0.8)" d={AVOCADO} />
@@ -27,7 +29,7 @@ const avocado = ({ line, fill = "none", cream = "none" }: Paint) => (
 );
 
 /** Çevresine mezura dolanmış kalp. */
-const heart = ({ line, fill, cream }: Required<Paint>) => (
+export const heart = ({ line, fill, cream }: Required<Paint>) => (
   <g stroke={line} strokeWidth="4" strokeLinejoin="round" strokeLinecap="round">
     <path fill={fill} d={HEART} />
     <path fill="none" stroke={cream} strokeWidth="6" d="M-66 -34C-66 -50 -56 -60 -44 -62" />
@@ -96,7 +98,7 @@ function Art({ side, color }: { side: PrintSide; color: ColorOf }) {
 }
 
 const colors = (line: string, mid: string): PrintColors => ({
-  card: "#f9f5ec", mid, light: mix("#f9f5ec", mid, 0.5), back: mix("#ffffff", mid, 0.72), line, name: line, "card-ink": mix(line, "#000000", 0.45), "card-muted": line,
+  card: "#f9f5ec", mid, swatch: mid, light: mix("#f9f5ec", mid, 0.5), back: mix("#ffffff", mid, 0.72), line, name: line, "card-ink": mix(line, "#000000", 0.45), "card-muted": line,
   frame: "#fbf8f0", band: mix(line, mid, 0.12), "band-ink": "#ffffff",
 });
 

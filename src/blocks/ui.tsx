@@ -11,6 +11,10 @@ export function BlockSection({ title, id, children }: { title: string; id?: stri
   );
 }
 
+/** Renkli zeminde beyaz pano. Kendi zemini olan blok `data-panel` taşır, ikinci kez sarılmaz. */
+export const panelClass =
+  "rounded-[1.5rem] bg-(--panel) p-5 sm:p-6 has-data-panel:rounded-none has-data-panel:bg-transparent has-data-panel:p-0";
+
 export const headingClass = "text-xl leading-snug font-semibold tracking-[-0.01em] text-balance text-(--ink)";
 
 /** Meslek bilgileri gibi etiketli kısa bilgiler. */
@@ -29,7 +33,7 @@ export function FactRow({ label, children }: { label: string; children: ReactNod
 export function InfoRow({ icon: Icon, label, href, action, children }: { icon: LucideIcon; label: string; href?: string; action?: string; children: ReactNode }) {
   const content = (
     <>
-      <Icon aria-hidden className="mt-0.5 size-5 shrink-0 text-(--muted)" strokeWidth={1.75} />
+      <span className="grid size-10 shrink-0 place-content-center rounded-full bg-(--tone)/10 text-(--tone)"><Icon aria-hidden className="size-5" strokeWidth={1.75} /></span>
       <span className="min-w-0 flex-1">
         <span className="block text-sm leading-snug text-(--muted)">{label}</span>
         <span className="mt-0.5 block leading-snug text-pretty whitespace-pre-line text-(--ink) wrap-break-word">{children}</span>

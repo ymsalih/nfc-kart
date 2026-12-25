@@ -1,10 +1,22 @@
 import { mix } from "../palette";
 import { bandCard } from "../print/style";
 import type { ColorOf, PrintColors, PrintSide, SectorDefinition } from "../types";
-import { stethoscope } from "./motif";
+
+/** Steteskop, 116 × 168. `metal`: kulaklıklar, `tube`: hortum. */
+export function stethoscope(metal: string, tube: string, width = 8.5) {
+  return (
+    <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+      <path stroke={metal} strokeWidth={width * 0.8} d="M22 4H14C3 4 1 12 2 22L7 62M52 4H60C71 4 73 12 72 22L67 62" />
+      <path stroke={tube} strokeWidth={width * 1.4} d="M20 4H23M51 4H54" />
+      <path stroke={tube} strokeWidth={width} d="M7 62C9 92 22 110 37 110C52 110 65 92 67 62M37 110V126C37 152 54 164 72 164C94 164 106 148 106 126V104" />
+      <circle cx="106" cy="84" r="17" stroke={tube} strokeWidth={width * 0.75} />
+      <circle cx="106" cy="84" r="7" stroke={metal} strokeWidth={width * 0.5} />
+    </g>
+  );
+}
 
 /** Kanatlı asa, ortası (0, 0), 170 × 180. */
-function caduceus(color: string) {
+export function caduceus(color: string) {
   const wing = "M6 -50C20 -72 52 -80 88 -80C84 -72 78 -68 72 -66C76 -66 76 -62 66 -58C68 -56 62 -52 54 -50C54 -46 44 -44 36 -44C28 -42 16 -40 6 -40Z";
   return (
     <>
@@ -21,23 +33,26 @@ function caduceus(color: string) {
 }
 
 /** Kalp atışı çizgisi: `x` tepenin yeri, `y` düz çizginin yüksekliği. */
-const beat = (from: number, x: number, to: number, y: number, k = 1) =>
+export const beat = (from: number, x: number, to: number, y: number, k = 1) =>
   `M${from} ${y}H${x - 72 * k}` +
   [[-58, -32], [-44, 0], [-36, 0], [-28, 34], [0, -118], [26, 82], [46, 0], [58, 0], [76, -34], [94, 0]].map(([dx, dy]) => `L${x + dx! * k} ${y + dy! * k}`).join("") +
   `H${to}`;
+
+/** Sol üst köşeden açılan dalgalar. */
+export const wave = (deep: string, teal: string) => (
+  <>
+    <path fill={deep} d="M0 0H352C228 34 96 118 0 268Z" />
+    <path fill={teal} d="M228 0H404C308 26 222 66 150 122C176 80 202 40 228 0ZM0 262C40 208 82 166 134 128C84 208 44 296 0 410Z" />
+    <path fill="none" stroke="#ffffff" strokeWidth="9" d="M-6 276C90 122 222 38 360 -4" />
+  </>
+);
 
 const range = (count: number, step: number, from = 0) => Array.from({ length: count }, (_, i) => from + i * step);
 
 /** İşletme sahibinin 9 numaralı kart tasarımı: ön yüzde steteskop, arka yüzde karekoda bağlanan kalp atışı. */
 function Art({ side, color }: { side: PrintSide; color: ColorOf }) {
   const [deep, teal, soft] = [color("deep"), color("teal"), color("soft")];
-  const corner = (
-    <>
-      <path fill={deep} d="M0 0H352C228 34 96 118 0 268Z" />
-      <path fill={teal} d="M228 0H404C308 26 222 66 150 122C176 80 202 40 228 0ZM0 262C40 208 82 166 134 128C84 208 44 296 0 410Z" />
-      <path fill="none" stroke="#ffffff" strokeWidth="9" d="M-6 276C90 122 222 38 360 -4" />
-    </>
-  );
+  const corner = wave(deep, teal);
   return (
     <>
       <defs>
@@ -68,7 +83,7 @@ function Art({ side, color }: { side: PrintSide; color: ColorOf }) {
 }
 
 const colors = (deep: string, teal: string): PrintColors => ({
-  card: mix("#ffffff", teal, 0.14), deep, teal, soft: mix("#ffffff", teal, 0.42), name: deep, "card-ink": mix(deep, "#000000", 0.35), "card-muted": deep,
+  card: mix("#ffffff", teal, 0.14), deep, teal, swatch: deep, soft: mix("#ffffff", teal, 0.42), name: deep, "card-ink": mix(deep, "#000000", 0.35), "card-muted": deep,
   frame: teal, band: deep, "band-ink": "#ffffff",
 });
 

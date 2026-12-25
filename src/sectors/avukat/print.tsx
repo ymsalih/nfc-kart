@@ -6,7 +6,7 @@ import type { ColorOf, PrintColors, PrintSide, SectorDefinition } from "../types
 const GOLD = "url(#altin)";
 
 /** Terazi, ortası (0, 0), 180 × 170. */
-function scales(fill: string) {
+export function scales(fill: string) {
   const pan = (
     <>
       <path fill="none" stroke={fill} strokeWidth="3" strokeLinejoin="round" d="M66 -46L36 24M66 -46L96 24" />
@@ -25,7 +25,7 @@ function scales(fill: string) {
 }
 
 /** Sol kenardaki yivli sütun: başlık, gövde ve basamaklı kaide. */
-const COLUMN =
+export const COLUMN =
   "M70 84H166M70 100H168M70 116H122M166 84C172 88 172 96 168 100M168 100C178 122 164 146 144 146C124 146 118 124 130 114C142 105 154 114 151 125C148 134 137 132 137 125" +
   "M70 132H122M70 148H132M70 162H142V148M136 162V174H70M130 174V456M84 190V442M98 190V442M112 190V442" +
   "M70 456H140V470H70M140 470H152V488H70M152 488H166V508H70";

@@ -24,9 +24,9 @@ export function ActionLinks({ actions }: { actions: ProfileAction[] }) {
   // Üçü yan yanayken numaraya yer kalmaz.
   const isCramped = others.length > 2;
   return (
-    <div className="mt-7 grid gap-2">
+    <div className="mt-3 grid gap-2">
       {actions.filter((action) => action.isPrimary).map((action) => (
-        <a key={action.kind} href={action.href} className={`${button} min-h-14 bg-(--card-ink) text-(--card)`}>
+        <a key={action.kind} href={action.href} className={`${button} min-h-14 bg-(--card-action) text-(--card-action-ink)`}>
           {ACTION_ICONS[action.kind]}
           {action.label}
           {action.detail && <span className="font-medium max-lg:hidden">{action.detail}</span>}
@@ -38,10 +38,10 @@ export function ActionLinks({ actions }: { actions: ProfileAction[] }) {
             <li key={action.kind} className="flex-auto">
               <a
                 href={action.href}
-                className={`${button} h-full ${isCramped ? "flex-col gap-1 py-2.5 text-sm" : "text-[0.9375rem]"} border border-(--card-line)`}
+                className={`${button} h-full ${isCramped ? "flex-col gap-1 py-2.5 text-sm" : "text-[0.9375rem]"} border border-(--card-line) bg-(--card)`}
               >
                 {ACTION_ICONS[action.kind]}
-                <span className={`text-center leading-tight ${action.detail && !isCramped ? "lg:sr-only" : ""}`}>{action.label}</span>
+                <span className={`text-center leading-tight ${action.label.includes(" ") ? "" : "whitespace-nowrap"} ${action.detail && !isCramped ? "lg:sr-only" : ""}`}>{action.label}</span>
                 {action.detail && !isCramped && <span className="leading-tight whitespace-nowrap max-lg:hidden">{action.detail}</span>}
               </a>
             </li>

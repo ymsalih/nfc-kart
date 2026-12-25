@@ -1,45 +1,39 @@
 import "server-only";
 import { ImageResponse } from "next/og";
-import { colorsOf, withOrganization } from "./resolve";
+import { BLEED, HEIGHT, printNameStyle, WIDTH } from "./print/front";
+import { frontFace } from "./print/frontFace";
+import { cardColorsOf } from "./resolve";
 import { loadFonts } from "./share-fonts";
 import type { ProfileInput, SectorDefinition } from "./types";
 
 export const shareImageSize = { width: 1200, height: 630 };
-const PADDING = 72;
+/** Kartın görseldeki yüksekliği ve ona göre ölçek. */
+const CARD_HEIGHT = 540;
+const px = (units: number) => (units * CARD_HEIGHT) / (HEIGHT - 2 * BLEED);
 
-/** Paylaşım görseli: sayfadaki kartın aynısı, yatay. Yalnızca yazı ve desenden üretilir. */
+/** Paylaşım görseli: kişinin basılı kartı, açık zeminde. Link WhatsApp'ta gönderilince görünür. */
 export async function createShareImage(
-  { Motif, nameStyle, palettes }: Pick<SectorDefinition, "Motif" | "nameStyle" | "palettes">,
-  { palette, profile: ownProfile, organization }: Pick<ProfileInput, "palette" | "profile" | "organization">,
+  { print, monogram, nameStyle, palettes }: Pick<SectorDefinition, "print" | "monogram" | "nameStyle" | "palettes">,
+  { palette, profile }: Pick<ProfileInput, "palette" | "profile">,
 ) {
-  const profile = withOrganization(ownProfile, organization);
-  const color = colorsOf({ palettes }, palette);
-  const longestWord = Math.max(...profile.fullName.split(/\s+/).map((word) => word.length));
-  const nameSize = Math.min(profile.fullName.length > 40 ? 88 : 128, (shareImageSize.width - 2 * PADDING) / longestWord / nameStyle.glyph);
+  const color = cardColorsOf({ palettes, print }, palette);
   return new ImageResponse(
     (
-      <div
-        style={{
-          display: "flex", flexDirection: "column", justifyContent: "space-between", position: "relative",
-          width: "100%", height: "100%", padding: PADDING, background: color("card"), color: color("card-ink"), fontFamily: "Body, 'Body Ext'",
-        }}
-      >
-        {/* Bileşen olarak değil işlev olarak çağrılır: görsel üreticisi SVG içinde bileşen çalıştırmaz. */}
-        <svg width={840} height={840} viewBox="-80 0 480 480" style={{ position: "absolute", top: -50, right: 0 }}>
-          {Motif({ color })}
-        </svg>
-        <div style={{ display: "flex", fontSize: 38 }}>{profile.company}</div>
-        <div style={{ display: "flex", flexDirection: "column" }}>
-          <div style={{ fontFamily: "Name, 'Name Ext'", fontSize: nameSize, lineHeight: 1.02, letterSpacing: parseFloat(nameStyle.tracking) * nameSize }}>
-            {profile.fullName}
+      <div style={{ display: "flex", justifyContent: "center", alignItems: "center", width: "100%", height: "100%", background: "linear-gradient(160deg, #f4f5f7, #d9dce1)", fontFamily: "Body, 'Body Ext'" }}>
+        <div style={{ display: "flex", position: "relative", overflow: "hidden", width: px(WIDTH - 2 * BLEED), height: CARD_HEIGHT, borderRadius: px(32), background: color("card"), color: color("card-ink"), boxShadow: "0 18px 40px rgba(20, 24, 32, 0.35)" }}>
+          <div style={{ display: "flex", position: "absolute", top: -px(BLEED), left: -px(BLEED), width: px(WIDTH), height: px(HEIGHT) }}>
+            {/* Bileşen olarak değil işlev olarak çağrılır: görsel üreticisi SVG içinde bileşen çalıştırmaz. */}
+            <svg width={px(WIDTH)} height={px(HEIGHT)} viewBox={`0 0 ${WIDTH} ${HEIGHT}`} style={{ position: "absolute", top: 0, left: 0 }}>
+              {print?.Art({ side: "front", color })}
+            </svg>
+            {frontFace({ print, monogram, nameStyle, color, profile, px, width: px(WIDTH) })}
           </div>
-          {profile.title && <div style={{ marginTop: 20, fontSize: 40, color: color("card-muted") }}>{profile.title}</div>}
         </div>
       </div>
     ),
     {
       ...shareImageSize,
-      fonts: await loadFonts(nameStyle),
+      fonts: await loadFonts(printNameStyle({ print, nameStyle })),
       // Varsayılan bir yıldır. Kişi adını değiştirince eski görsel kalmasın.
       headers: { "Cache-Control": "public, max-age=3600" },
     },

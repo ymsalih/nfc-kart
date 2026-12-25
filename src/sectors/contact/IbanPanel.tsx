@@ -12,7 +12,7 @@ const onCard = {
 
 export function IbanPanel(props: BlockViewProps<IbanData> & { opensItself?: boolean }) {
   return (
-    <div style={onCard} className="relative rounded-[1.75rem] bg-(--card) p-5 sm:p-6">
+    <div data-panel style={onCard} className="relative rounded-[1.5rem] bg-(--card) p-5 sm:p-6">
       <Landmark aria-hidden className="absolute top-5 right-5 size-6 text-(--metal) sm:top-6 sm:right-6" strokeWidth={1.5} />
       <IbanView {...props} />
     </div>

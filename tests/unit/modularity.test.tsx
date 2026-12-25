@@ -40,9 +40,9 @@ const fakeSector: SectorDefinition<"about" | "listing_links" | "fake_menu"> = {
       {footer}
     </main>
   ),
-  Motif: () => null,
+  Poster: () => ({ background: "#ffffff", top: null }),
   nameStyle: { stretch: "100%", weight: 500, tracking: "0em", glyph: 0.6 },
-  palettes: [{ ...sade, variables: { ...sade.variables, bg: "#abcdef" } }],
+  palettes: [{ ...sade, variables: { ...sade.variables, accent: "#abcdef" } }],
   allowedBlocks: ["about", "listing_links", "fake_menu"],
   defaultBlocks: [{ type: "fake_menu" }],
   primaryAction: "call",
@@ -77,7 +77,7 @@ it("sahte sektör ve sahte blok çalışır, bloklar verilen sırada dizilir", (
     { type: "about", data: { text: "1974'ten beri" } },
   ]);
   expect(html).toContain("Örnek Lokanta");
-  expect(html).toContain("--bg:#abcdef");
+  expect(html).toContain("--accent:#abcdef");
   expect(html).toMatch(/Kuru fasulye.*<blockquote>1974/);
 });
 
@@ -96,5 +96,5 @@ it("bozuk, boş, bilinmeyen ve izinsiz blok atlanır, sayfa çökmez", () => {
 it("sektör kuralları uygulanır: dış link ve marka satırı yok, bilinmeyen palet varsayılana döner", () => {
   const html = render([{ type: "listing_links", data: { links: [{ title: "A", url: "https://example.com" }] } }], "yok");
   expect(html).not.toContain("<a ");
-  expect(html).toContain("--bg:#abcdef");
+  expect(html).toContain("--accent:#abcdef");
 });

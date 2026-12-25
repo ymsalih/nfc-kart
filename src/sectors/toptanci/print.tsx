@@ -4,7 +4,7 @@ import { facets, ground } from "../print/shapes";
 import type { ColorOf, PrintColors, PrintSide, SectorDefinition } from "../types";
 
 /** Paletin üstünde dört koli ve onları taşıyan forklift. */
-function forklift(amber: string, card: string) {
+export function forklift(amber: string, card: string) {
   return (
     <>
       <path fill={amber} d="M308 104H376V170H308ZM382 104H450V170H382ZM308 176H376V236H308ZM382 176H450V236H382ZM302 241H456V249H302ZM310 249H328V258H310ZM370 249H388V258H370ZM430 249H448V258H430ZM302 258H456V265H302Z" />
@@ -22,7 +22,7 @@ function forklift(amber: string, card: string) {
 }
 
 /** Dağıtım ağı: ince kareler, oklar ve yaylar. Sol alt köşe için çizilir. */
-function network(line: string, amber: string) {
+export function network(line: string, amber: string) {
   return (
     <>
       <path stroke={line} strokeOpacity="0.35" strokeWidth="1.6" d="M0 370H230M0 470H250M108 330V600M146 340V600M184 360V580M222 400V560M0 330H190" />
@@ -88,7 +88,7 @@ function Art({ side, color }: { side: PrintSide; color: ColorOf }) {
 }
 
 const colors = (card: string, glow: string, line: string): PrintColors => ({
-  card, glow, amber: "#f2a52c", "line-art": line, "card-ink": "#ffffff", "card-muted": "#eef2f7", plate: "#e2941d",
+  card, glow, amber: "#f2a52c", action: "#f2a52c", "line-art": line, "card-ink": "#ffffff", "card-muted": "#eef2f7", plate: "#e2941d",
 });
 
 export const print: SectorDefinition["print"] = {

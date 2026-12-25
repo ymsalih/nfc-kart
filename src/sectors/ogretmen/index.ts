@@ -1,14 +1,14 @@
 import type { SectorDefinition } from "../types";
 import { defaultBlocks, demo } from "./defaults";
+import { Poster } from "./poster";
 import { LessonsView } from "./LessonsView";
-import { Motif } from "./motif";
 import { print } from "./print";
 import { nameStyle, palettes } from "./theme";
 
 export const ogretmen: SectorDefinition = {
   id: "ogretmen",
   label: "Öğretmen",
-  Motif,
+  Poster,
   nameStyle,
   palettes,
   allowedBlocks: [

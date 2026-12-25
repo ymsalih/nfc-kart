@@ -16,7 +16,7 @@ export function AskForm({ whatsapp, children }: { whatsapp: string; children: Re
       onSubmit={(event) => event.preventDefault()}
     >
       {children}
-      <div className={hasSelection ? "sticky bottom-0 z-10 flex items-center justify-between gap-4 border-t border-(--line) bg-(--bg) py-3 text-(--ink)" : "sr-only"}>
+      <div className={hasSelection ? "sticky bottom-0 z-10 flex items-center justify-between gap-4 border-t border-(--line) bg-(--panel) py-3 text-(--ink)" : "sr-only"}>
         <p role="status" className="font-semibold">{hasSelection && `${names.length} ürün seçildi`}</p>
         {hasSelection && <a href={whatsappUrl(whatsapp, askMessage(names))} className={primaryButtonClass}>WhatsApp&apos;tan sor</a>}
       </div>

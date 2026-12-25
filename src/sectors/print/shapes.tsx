@@ -24,18 +24,9 @@ export function ground(center: string, edge: string) {
   );
 }
 
-/** Sol üst ve sağ alt köşedeki kesik parçalar. `top` ve `left`: ana parçanın yanındaki iki kıvrım. */
-export function facets({ main, top, left }: { main: string; top: string; left: string }) {
+/** Sol üst köşedeki kesik parça. `top` ve `left`: ana parçanın yanındaki iki kıvrım. */
+export function facet({ main, top, left }: { main: string; top: string; left: string }) {
   const light = mix(main, "#fff2b0", 0.75);
-  const piece = (
-    <>
-      <path fill={top} d="M230 0H306L202 112H140Z" />
-      <path fill={left} d="M104 150V194L0 306V234Z" />
-      <path fill="none" stroke="#ffffff" strokeOpacity="0.16" strokeWidth="2" d="M306 0L202 112H140M104 150V194L0 306" />
-      <path fill="url(#parca)" d="M0 0H238L0 246Z" />
-      <path fill="none" stroke="url(#kenar)" strokeWidth="5" d="M238 0L0 246" />
-    </>
-  );
   return (
     <>
       <defs>
@@ -46,10 +37,19 @@ export function facets({ main, top, left }: { main: string; top: string; left: s
           <stop offset="0.2" stopColor={light} stopOpacity="0" /><stop offset="0.5" stopColor={light} /><stop offset="0.8" stopColor={light} stopOpacity="0" />
         </linearGradient>
       </defs>
-      {piece}
-      <g transform="rotate(180 458 300)">{piece}</g>
+      <path fill={top} d="M230 0H306L202 112H140Z" />
+      <path fill={left} d="M104 150V194L0 306V234Z" />
+      <path fill="none" stroke="#ffffff" strokeOpacity="0.16" strokeWidth="2" d="M306 0L202 112H140M104 150V194L0 306" />
+      <path fill="url(#parca)" d="M0 0H238L0 246Z" />
+      <path fill="none" stroke="url(#kenar)" strokeWidth="5" d="M238 0L0 246" />
     </>
   );
+}
+
+/** Kartın sol üst ve sağ alt köşesinde aynı parça. */
+export function facets(colors: Parameters<typeof facet>[0]) {
+  const piece = facet(colors);
+  return <>{piece}<g transform="rotate(180 458 300)">{piece}</g></>;
 }
 
 const LEAF = "M0 0C-15 -13 -15 -38 0 -56C15 -38 15 -13 0 0M0 0V-42";

@@ -2,7 +2,7 @@ import { contactSector } from "../contact";
 import { OpenIbanPanel } from "../contact/IbanPanel";
 import type { SectorDefinition } from "../types";
 import { defaultBlocks, demo } from "./defaults";
-import { Corner, Motif } from "./motif";
+import { Poster } from "./poster";
 import { Art } from "./print";
 import { nameStyle, palettes } from "./theme";
 
@@ -11,8 +11,7 @@ export const kuyumcu: SectorDefinition = {
   ...contactSector,
   id: "kuyumcu",
   label: "Kuyumcu ve pırlanta",
-  Motif,
-  Corner,
+  Poster,
   nameStyle,
   palettes,
   allowedBlocks: ["iban", "social", "working_hours", "location", "about"],

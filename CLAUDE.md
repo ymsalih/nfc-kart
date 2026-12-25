@@ -39,7 +39,7 @@ Ezberden API yazma, kurulu sürümün dokümanına bak: `node_modules/next/dist/
 Bağımlılık yönü: `app → features → sectors → blocks → lib`. ESLint zorlar (`eslint.config.mjs`), `tests/unit/boundaries.test.ts` denetler.
 
 - `src/blocks/<blok>/`: `schema.ts`, `View.tsx`, `Editor.tsx`, `index.ts`
-- `src/sectors/<sektor>/`: `index.ts`, `motif.tsx`, `theme.ts`, `defaults.ts`
+- `src/sectors/<sektor>/`: `index.ts`, `poster.tsx`, `print.tsx`, `theme.ts`, `defaults.ts`
 - `src/features/<ozellik>/`: `queries.ts`, `actions.ts`, `schema.ts`
 - `src/components/ui/`: shadcn bileşenleri. `src/config/`: marka ve site adresi, her katman okuyabilir.
 
@@ -47,7 +47,7 @@ Bağımlılık yönü: `app → features → sectors → blocks → lib`. ESLint
 
 **Sektörler:** Bloğu farklı göstermek için `blockOverrides`. Ad, unvan ve adres kuralı için `checkProfile`. `needsApproval` olan sektör (avukat) `OPEN_SECTORS` ile açılır, bayrak yoksa sektör yok sayılır. Kullanıcı avukatı 23.12.2026'da açtırdı. `sector`, `palette` ve blok `type` veritabanında enum değil metindir.
 
-**Tasarım (SPEC 12, madde 12):** Bütün sektörler `CardTemplate` düzenini ve tek yazı ailesini kullanır; sektörü rengi (`cardPalette`), deseni (`motif.tsx`) ve `nameStyle` ayırır. `nameStyle` için `src/sectors/fonts/` içinde hazır bir `kart-sans-*` dosyası gerekir. İletişim ağırlıklı sektör (şahıs, kuyumcu) `...contactSector` ile başlar, düzeni `src/sectors/contact/` içindedir. Sağlık mesleği (doktor, diyetisyen) `...healthSector` ile başlar: reklam yasağı nedeniyle fiyat, kampanya, yorum, numara formu ve IBAN yoktur, sayfanın altında son güncelleme tarihi yazar. Tek satırlık bilgi bloğu `isRow` ve `InfoRow` ile yazılır. Basılı kartın ön ve arka yüzü sektörün `print` alanındadır, `src/sectors/printImage.tsx` 600 dpi PNG üretir. Ortak çizimler `src/sectors/print/` içindedir, baskıya özel renkler `print.colors` ile verilir.
+**Tasarım (SPEC 12, madde 12):** Bütün sektörler `CardTemplate` düzenini ve tek yazı ailesini kullanır; sektörü rengi (`cardPalette`), basılı kartı (`print.tsx`) ve sayfanın üstündeki çizimi (`poster.tsx`, 12. bölüm madde 27) ayırır. Sayfanın CSS değişkenlerini `pageVariables` basılı kartın renklerinden kurar. Aynı sayfada birden çok çizim olabildiği için adları `scopeIds` ayırır. `nameStyle` için `src/sectors/fonts/` içinde hazır bir `kart-sans-*` dosyası gerekir. İletişim ağırlıklı sektör (şahıs, kuyumcu) `...contactSector` ile başlar, düzeni `src/sectors/contact/` içindedir. Sağlık mesleği (doktor, diyetisyen) `...healthSector` ile başlar: reklam yasağı nedeniyle fiyat, kampanya, yorum, numara formu ve IBAN yoktur, sayfanın altında son güncelleme tarihi yazar. Tek satırlık bilgi bloğu `isRow` ve `InfoRow` ile yazılır. Basılı kartın ön ve arka yüzü sektörün `print` alanındadır, `src/sectors/printImage.tsx` 600 dpi PNG üretir. Ortak çizimler `src/sectors/print/` içindedir, baskıya özel renkler `print.colors` ile verilir.
 
 **Server action sırası:** oturumu kontrol et → Zod ile doğrula → kullanıcı yetkili istemciyle yaz. Gizli anahtar yalnızca şu yollarda kullanılır: herkese açık profil okuma, ziyaretçi işlemleri (numara, okutma, IBAN gösterme, CV açma; hepsi `consume_rate_limit` ile sınırlı), şifresi doğrulanmış IBAN ekleme, bloktaki sakıncalı ifade işareti (`flagged_terms`) ve rolü sunucuda denetlenmiş yönetici işlemleri. Düzenleme ekranları ve işlemleri yönetim ile panelde ortaktır; profili `loadForEdit` açar, kart sahibine RLS altında yalnızca kendisininkini verir. Yönetici rolü `app_metadata.role`, asla `user_metadata`.
 

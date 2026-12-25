@@ -1,13 +1,13 @@
 import type { SectorDefinition } from "../types";
-import { Motif } from "./motif";
 import { defaultBlocks, demo } from "./defaults";
+import { Poster } from "./poster";
 import { print } from "./print";
 import { nameStyle, palettes } from "./theme";
 
 export const toptanci: SectorDefinition = {
   id: "toptanci",
   label: "Toptancı",
-  Motif,
+  Poster,
   nameStyle,
   palettes,
   allowedBlocks: [

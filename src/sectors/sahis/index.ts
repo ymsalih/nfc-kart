@@ -1,7 +1,7 @@
 import { contactSector } from "../contact";
 import type { SectorDefinition } from "../types";
 import { defaultBlocks, demo } from "./defaults";
-import { Motif } from "./motif";
+import { Poster } from "./poster";
 import { Art } from "./print";
 import { nameStyle, palettes } from "./theme";
 
@@ -10,7 +10,7 @@ export const sahis: SectorDefinition = {
   ...contactSector,
   id: "sahis",
   label: "Şahıs",
-  Motif,
+  Poster,
   nameStyle,
   palettes,
   allowedBlocks: ["social", "iban", "about", "location"],

@@ -10,7 +10,7 @@ import { displayHost } from "@/lib/url";
 function Tile({ href, icon, label, detail }: { href: string; icon: ReactNode; label: string; detail: string | null }) {
   return (
     // Tek kalan kutu satırı doldurur.
-    <li className="min-w-0 last:odd:col-span-2">
+    <li className="min-w-0 min-[22rem]:last:odd:col-span-2">
       <a href={href} {...externalLinkProps} className="flex h-full items-center gap-2.5 rounded-[1.25rem] bg-(--surface) p-3 sm:gap-3 sm:p-3.5 text-(--ink)">
         <span className="grid size-9 shrink-0 place-content-center rounded-full bg-(--accent) sm:size-10 text-(--accent-ink)">{icon}</span>
         <span className="min-w-0">
@@ -26,7 +26,7 @@ function Tile({ href, icon, label, detail }: { href: string; icon: ReactNode; la
 export function SocialTiles({ data }: BlockViewProps<SocialData>) {
   return (
     <BlockSection title="Sosyal medya">
-      <ul className="grid grid-cols-2 gap-2">
+      <ul className="grid grid-cols-2 gap-2 max-[22rem]:grid-cols-1">
         {filledAccounts(data).map(({ platform, url }) => (
           <Tile key={platform} href={url} icon={<SocialIcon platform={platform} />} label={socialLabel(platform)} detail={accountName(url)} />
         ))}

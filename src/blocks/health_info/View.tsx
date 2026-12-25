@@ -22,7 +22,7 @@ export function HealthInfoView({ data }: BlockViewProps<HealthInfoData>) {
       )}
       {lists.map(([title, items]) => (
         <BlockSection key={title} title={title}>
-          <ul className="divide-y divide-(--line) border-y border-(--line)">
+          <ul className="divide-y divide-(--line) border-t border-(--line)">
             {items.map((item, index) => <li key={index} className="py-3 leading-snug text-(--ink) wrap-anywhere">{item}</li>)}
           </ul>
         </BlockSection>

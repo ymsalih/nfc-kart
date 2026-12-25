@@ -1,6 +1,6 @@
 import type { SectorDefinition } from "../types";
 import { defaultBlocks, demo } from "./defaults";
-import { Motif } from "./motif";
+import { Poster } from "./poster";
 import { Art } from "./print";
 import { nameStyle, palettes } from "./theme";
 
@@ -8,7 +8,7 @@ import { nameStyle, palettes } from "./theme";
 export const bilisim: SectorDefinition = {
   id: "bilisim",
   label: "Bilişim",
-  Motif,
+  Poster,
   nameStyle,
   palettes,
   allowedBlocks: ["links", "cv", "career", "about"],
@@ -16,6 +16,6 @@ export const bilisim: SectorDefinition = {
   primaryAction: "email",
   whatsappMessage: "Merhaba, kartınızdan ulaşıyorum.",
   companyLabel: "Çalıştığı yer ya da okulu",
-  print: { Art, label: "Yazılım Sektörü" },
+  print: { Art, label: "Yazılım Sektörü", colors: Object.fromEntries(palettes.map(({ id, variables }) => [id, { action: variables.neon!, tint: variables["neon-2"]! }])) },
   demo,
 };

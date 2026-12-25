@@ -5,7 +5,7 @@ import type { ColorOf, PrintColors, PrintSide, SectorDefinition } from "../types
 const GOLD = "url(#altin)";
 
 /** Berber direği: kubbe, halkalar ve eğik şeritler. Alt yarısı üstün aynasıdır. */
-function pole() {
+export function pole() {
   const cap = (
     <g fill={GOLD}>
       <rect x="142" y="120" width="16" height="13" rx="6" />
@@ -27,7 +27,7 @@ function pole() {
 }
 
 /** Açık makas, ekseni (0, 0). Uçları yukarı bakar. */
-function scissors(card: string) {
+export function scissors(card: string) {
   // Direğin üstünde de seçilsin diye çevresi zemin renginde.
   const halo = <path fill="none" stroke={card} strokeWidth="15" strokeLinejoin="round" d="M-6 8C-4 -6 26 -60 52 -88C50 -56 22 -8 6 10C-14 20 -26 30 -38 41" />;
   const arm = (
@@ -49,7 +49,7 @@ function scissors(card: string) {
 }
 
 /** Açık ustura, menteşesi (0, 0). Bıçak yukarı, sap aşağı bakar, ikisi de kendi açısına döner. */
-function razor(blade: number, handle: number, card: string) {
+export function razor(blade: number, handle: number, card: string) {
   return (
     <>
       <g transform={`rotate(${blade})`} fill={GOLD}>
@@ -64,7 +64,7 @@ function razor(blade: number, handle: number, card: string) {
   );
 }
 
-function comb(card: string) {
+export function comb(card: string) {
   return (
     <g transform="rotate(14)">
       <rect x="-44" y="-12" width="88" height="24" rx="6" fill={GOLD} />

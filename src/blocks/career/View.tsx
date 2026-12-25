@@ -8,7 +8,7 @@ export function CareerView({ data }: BlockViewProps<CareerData>) {
     <div className="space-y-12">
       {lists.map(([title, items]) => items.length > 0 && (
         <BlockSection key={title} title={title}>
-          <ul className="divide-y divide-(--line) border-y border-(--line)">
+          <ul className="divide-y divide-(--line) border-t border-(--line)">
             {items.map(({ place, detail, years }, index) => (
               <li key={index} className="py-3.5 leading-snug">
                 <p className="font-semibold text-(--ink) wrap-break-word">{place}</p>

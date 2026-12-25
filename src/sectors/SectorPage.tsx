@@ -6,7 +6,9 @@ import type { BlockContext, BlockViewProps } from "@/blocks/types";
 import { BrandFooter } from "./BrandFooter";
 import { CardTemplate } from "./CardTemplate";
 import { initials } from "@/lib/initials";
-import { allowsExternalLinks, getPalette, resolveActions, resolveBlocks, withOrganization } from "./resolve";
+import { posterOf } from "./poster/layers";
+import { printNameStyle } from "./print/front";
+import { allowsExternalLinks, pageVariables, resolveActions, resolveBlocks, withOrganization } from "./resolve";
 import type { ProfileInput, SectorDefinition } from "./types";
 
 interface Props<Type extends string> extends ProfileInput {
@@ -48,9 +50,8 @@ export function SectorPage<Type extends string>({
   // Veri bloğun şemasından geçti, tip bilgisi kayıt sisteminde taşınmaz.
   const overrides: Record<string, ComponentType<BlockViewProps<unknown>> | undefined> =
     sector.blockOverrides ?? {};
-  const variables = Object.fromEntries(
-    Object.entries(getPalette(sector, palette).variables).map(([name, value]) => [`--${name}`, value]),
-  ) as CSSProperties;
+  const photo = sector.hasPhoto ? photoHref : undefined;
+  const monogram = sector.monogram ? initials(content.fullName) : undefined;
 
   const footer = [
     sector.showsUpdatedAt && updatedAt && <p key="date" className="text-sm">Son güncelleme: {formatDate(updatedAt)}</p>,
@@ -58,7 +59,7 @@ export function SectorPage<Type extends string>({
   ];
 
   return (
-    <div style={variables} className="min-h-dvh bg-(--bg) text-(--ink)">
+    <div style={pageVariables(sector, palette) as CSSProperties} className="min-h-dvh bg-(--bg) text-(--ink)">
       <Template
         profile={content}
         actions={resolveActions(sector, content, {
@@ -70,11 +71,10 @@ export function SectorPage<Type extends string>({
           return { type: definition.type, isRow: definition.isRow, content: <View data={data} context={context} /> };
         })}
         leadBlock={sector.leadBlock}
-        Motif={sector.Motif}
-        Corner={sector.Corner}
-        nameStyle={sector.nameStyle}
-        photoHref={sector.hasPhoto ? photoHref : undefined}
-        monogram={sector.monogram ? initials(content.fullName) : undefined}
+        poster={posterOf(sector, palette, { hasPhoto: Boolean(photo ?? monogram) })}
+        nameStyle={printNameStyle(sector)}
+        photoHref={photo}
+        monogram={monogram}
         footer={footer.some(Boolean) && footer}
       />
     </div>

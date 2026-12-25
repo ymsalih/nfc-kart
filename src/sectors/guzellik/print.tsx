@@ -3,10 +3,10 @@ import { branch } from "../print/shapes";
 import { plateCard } from "../print/style";
 import type { ColorOf, PrintColors, PrintSide, SectorDefinition } from "../types";
 
-const sparkle = (x: number, y: number, r: number) => `M${x} ${y - r}Q${x} ${y} ${x + r * 0.86} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r * 0.86} ${y}Q${x} ${y} ${x} ${y - r}Z`;
+export const sparkle = (x: number, y: number, r: number) => `M${x} ${y - r}Q${x} ${y} ${x + r * 0.86} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r * 0.86} ${y}Q${x} ${y} ${x} ${y - r}Z`;
 
 /** Topuz saçlı kadın profili, tek çizgi kalınlığıyla. */
-const FACE =
+export const FACE =
   // yüz: alın, burun, dudak, çene, boyun
   "M497 104C508 116 513 130 511 146C513 154 520 164 526 173C528 177 525 180 518 181C516 184 517 187 521 190C524 193 521 196 515 197C519 200 519 205 514 207C512 211 514 215 512 220C508 229 494 231 482 229C474 233 469 240 470 250C471 262 477 268 484 274" +
   // kaş ve kapalı göz

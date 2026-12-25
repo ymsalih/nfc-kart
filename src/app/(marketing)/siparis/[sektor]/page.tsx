@@ -29,7 +29,7 @@ export default async function OrderSectorPage({ params }: PageProps<"/siparis/[s
         <Link href="/siparis" className="inline-flex min-h-11 items-center underline underline-offset-4">Mesleği değiştir</Link>
       </p>
       <h1 className="mt-1 text-[2rem] leading-tight font-semibold tracking-[-0.03em] text-balance sm:text-[2.75rem]">Kartınızı görün, fiyat alın</h1>
-      <OrderForm design={cardFaceDesign(sector)} sectorId={sector.id} sectorLabel={sector.label} hasPrintDesign={Boolean(sector.print)} whatsapp={brand.whatsapp} />
+      <OrderForm design={cardFaceDesign(sector)} sectorId={sector.id} sectorLabel={sector.label} whatsapp={brand.whatsapp} />
     </>
   );
 }

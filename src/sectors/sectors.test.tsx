@@ -9,7 +9,9 @@ import { doktor } from "./doktor";
 import { emlak } from "./emlak";
 import { allSectors, getSector, sectorIds, selectOpen } from "./registry";
 import { initials } from "@/lib/initials";
-import { resolveActions, resolveBlocks, withOrganization } from "./resolve";
+import { posterOf } from "./poster/layers";
+import { printNameStyle } from "./print/front";
+import { pageVariables, resolveActions, resolveBlocks, withOrganization } from "./resolve";
 import { SectorPage } from "./SectorPage";
 import { shareFontFiles } from "./share-fonts";
 import type { ProfileContent } from "./types";
@@ -35,14 +37,33 @@ describe.each(allSectors)("sektör: $id", (sector) => {
     expect(new Set(names).size).toBe(1);
   });
 
-  it("desen 12 KB'ı geçmez, rengini yalnızca paletten alır", () => {
-    const svg = renderToStaticMarkup(<svg>{sector.Motif({ color: () => "RENK" })}</svg>);
-    expect(svg.length).toBeLessThanOrEqual(12 * 1024);
-    expect([...svg.matchAll(/(?:fill|stroke)="([^"]+)"/g)].map((match) => match[1]).filter((value) => value !== "none" && value !== "RENK")).toEqual([]);
+  it.each(sector.palettes)("palet $id: sayfanın üstündeki kartta yazılar okunur", ({ id }) => {
+    const v = pageVariables(sector, id);
+    const [card, action] = [v["--card"]!, v["--card-action"]!];
+    for (const text of ["--card-ink", "--card-muted", "--card-name"]) {
+      // Ad büyük ve kalındır (WCAG: 3:1).
+      expect(contrastRatio(v[text as "--card"]!, card), text).toBeGreaterThanOrEqual(text === "--card-name" ? 3 : 4.5);
+    }
+    expect(contrastRatio(v["--card-action-ink"]!, action)).toBeGreaterThanOrEqual(4.5);
+    for (const text of ["--ink", "--muted"] as const) expect(contrastRatio(v[text]!, v["--bg"]!), `${text} / zemin`).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(v["--tone"]!, "#ffffff")).toBeGreaterThanOrEqual(3);
+    // Düğme zeminden ayrılır.
+    expect(contrastRatio(action, card)).toBeGreaterThanOrEqual(2.5);
+  });
+
+  it("sayfanın çizimi 40 KB'ı geçmez, her palette çizilir ve adları kendine özeldir", () => {
+    for (const { id } of sector.palettes) {
+      const { top, bottom } = posterOf(sector, id);
+      const svg = renderToStaticMarkup(<svg>{top}{bottom}</svg>);
+      expect(svg.length).toBeLessThanOrEqual(40 * 1024);
+      const ids = [...svg.matchAll(/ id="([^"]+)"/g)].map((match) => match[1]!);
+      for (const [, used] of svg.matchAll(/url\(#([^)]+)\)/g)) expect(ids).toContain(used);
+      for (const name of ids) expect(name.startsWith(`${sector.id}-`)).toBe(true);
+    }
   });
 
   it("paylaşım görselinin yazı tipi dosyaları hazır", () => {
-    for (const { file } of shareFontFiles(sector.nameStyle)) expect(existsSync(`src/sectors/fonts/${file}`), file).toBe(true);
+    for (const { file } of shareFontFiles(printNameStyle(sector))) expect(existsSync(`src/sectors/fonts/${file}`), file).toBe(true);
   });
 
   it("varsayılan ve örnek bloklar izinli ve geçerli", () => {

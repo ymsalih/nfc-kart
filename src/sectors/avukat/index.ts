@@ -1,6 +1,6 @@
 import type { SectorDefinition } from "../types";
-import { Motif } from "./motif";
 import { defaultBlocks, demo } from "./defaults";
+import { Poster } from "./poster";
 import { checkProfile } from "./rules";
 import { print } from "./print";
 import { nameStyle, palettes } from "./theme";
@@ -10,7 +10,7 @@ export const avukat: SectorDefinition = {
   id: "avukat",
   label: "Avukat",
   needsApproval: true,
-  Motif,
+  Poster,
   nameStyle,
   palettes,
   allowedBlocks: ["lawyer_info", "location"],
