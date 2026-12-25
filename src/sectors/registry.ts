@@ -34,3 +34,13 @@ const registry: ReadonlyMap<string, SectorDefinition> = new Map(definitions.map(
 
 export const sectorIds = definitions.map((sector) => sector.id);
 export const getSector = (id: string) => registry.get(id);
+
+/** Üstünde ad yazmayan kartlar: kişi bilinmeden de basılabilir. `value` formda taşınır. */
+export const namelessDesigns = () => definitions.filter((sector) => sector.print?.fixedText).flatMap((sector) =>
+  sector.palettes.map((palette) => ({ value: `${sector.id}:${palette.id}`, label: `${sector.label}: ${palette.label}` })));
+
+export function findNamelessDesign(value: string): { sector: SectorDefinition; palette: string } | undefined {
+  const [id = "", palette = ""] = value.split(":");
+  const sector = getSector(id);
+  return namelessDesigns().some((design) => design.value === value) && sector ? { sector, palette } : undefined;
+}

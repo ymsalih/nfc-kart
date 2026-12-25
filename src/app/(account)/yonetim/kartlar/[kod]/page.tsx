@@ -38,7 +38,7 @@ export default async function CardPage({ params }: PageProps<"/yonetim/kartlar/[
             {!card.profiles.is_published && <p className="text-sm">Profil yayında değil. Kartı okutan &quot;Bu kart şu an kullanılamıyor&quot; sayfasını görür.</p>}
           </div>
         ) : (
-          <p className="text-muted-foreground">Bu kart bir profile bağlı değil.</p>
+          <p className="text-muted-foreground">Bu kart bir profile bağlı değil. Üstünde ad yazmayan IBAN kartının baskısını Kartlar ekranından, kişi bağlamadan alabilirsiniz.</p>
         )}
         <ActionForm
           key={card.profile_id}

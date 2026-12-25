@@ -7,6 +7,7 @@ import { ActionButton } from "@/components/form";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { setCardWritten } from "./actions";
 
@@ -22,7 +23,7 @@ interface Card {
 }
 
 /** Seçilen kartların matbaa dosyasını indirir. Satırlarda çipe yazarken gereken iki düğme bulunur. */
-export function CardTable({ cards }: { cards: Card[] }) {
+export function CardTable({ cards, designs }: { cards: Card[]; /** Kişi bağlamadan basılabilen tasarımlar. */ designs: { value: string; label: string }[] }) {
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const codes = cards.map((card) => card.code).filter((code) => selected.has(code));
   const isAllSelected = codes.length === cards.length;
@@ -38,6 +39,10 @@ export function CardTable({ cards }: { cards: Card[] }) {
     <div className="space-y-4">
       <form method="post" action="/yonetim/kartlar/matbaa" className="flex flex-wrap items-center gap-3">
         {codes.map((code) => <input key={code} type="hidden" name="kod" value={code} />)}
+        <NativeSelect name="tasarim" aria-label="Ne basılacak" defaultValue="">
+          <NativeSelectOption value="">Yalnızca karekodlar</NativeSelectOption>
+          {designs.map(({ value, label }) => <NativeSelectOption key={value} value={value}>{label}</NativeSelectOption>)}
+        </NativeSelect>
         <Button disabled={!codes.length}>Matbaa dosyasını indir</Button>
         <p className="text-sm text-muted-foreground" aria-live="polite">
           {codes.length ? `${codes.length} kart seçili` : "Dosyaya girecek kartları seçin."}

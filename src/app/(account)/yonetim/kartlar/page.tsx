@@ -6,6 +6,7 @@ import { CardTable } from "@/features/cards/CardTable";
 import { generateCards } from "@/features/cards/actions";
 import { CARD_LIST_LIMIT, CARD_STATUS_LABELS, isCardStatus, listCards } from "@/features/cards/queries";
 import { cardLinks } from "@/lib/card-code";
+import { namelessDesigns } from "@/sectors/registry";
 import { PageTitle, Section } from "../../ui";
 import { queryText, SearchForm, SiteAddressWarning } from "../ui";
 
@@ -33,6 +34,7 @@ export default async function CardsPage({ searchParams }: PageProps<"/yonetim/ka
       {cards.length ? (
         <CardTable
           key={`${search}|${status}`}
+          designs={namelessDesigns()}
           cards={cards.map((card) => ({
             id: card.id,
             code: card.code,
@@ -50,7 +52,7 @@ export default async function CardsPage({ searchParams }: PageProps<"/yonetim/ka
       {cards.length === CARD_LIST_LIMIT && (
         <p className="text-sm text-muted-foreground">En yeni {CARD_LIST_LIMIT} kart gösteriliyor. Eskiler için arama yapın.</p>
       )}
-      <Section title="Yeni kart üret" description="Kartlar boş üretilir, sonra bir profile bağlanır.">
+      <Section title="Yeni kart üret" description="Kartlar boş üretilir, sonra bir profile bağlanır. Üstünde ad yazmayan IBAN kartlarını kişi eklemeden bastırabilirsiniz: kartları seçin, tasarımı seçip dosyayı indirin.">
         <ActionForm action={generateCards} submitLabel="Üret" resetOnSuccess className="max-w-sm space-y-4">
           <TextField name="count" label="Adet" type="number" inputMode="numeric" min={1} max={500} />
           <TextField name="batch" label="Parti adı" maxLength={80} hint="Kartları sonradan bulmak için. Örnek: Ocak baskısı" />

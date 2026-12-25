@@ -16,7 +16,7 @@ export async function GET(_request: Request, { params }: RouteContext<"/yonetim/
 
   const { full_name: fullName, title, palette } = card.profile;
   const png = await createPrintImage(
-    sector, { palette, profile: { fullName, title }, qrUrl: cardLinks(getSiteUrl(), card.code).qr }, SIDES[yuz as keyof typeof SIDES],
+    sector, { palette, profile: { fullName, title }, qrUrl: cardLinks(getSiteUrl(), card.code).qr, code: card.code }, SIDES[yuz as keyof typeof SIDES],
   );
   return new Response(png, {
     headers: {

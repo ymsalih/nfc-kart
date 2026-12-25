@@ -68,7 +68,7 @@ export async function listProfileCards(profileId: string) {
 export async function getCardsForPrint(codes: string[]) {
   await requireAdmin();
   const { data, error } = await createServiceClient()
-    .from("cards").select("code, profiles (full_name)").in("code", codes).order("code");
+    .from("cards").select("code, profiles (full_name, sector)").in("code", codes).order("code");
   if (error) throw new Error(`Kartlar okunamadı: ${error.message}`);
-  return data.map((card) => ({ code: card.code, name: card.profiles?.full_name ?? "" }));
+  return data.map((card) => ({ code: card.code, name: card.profiles?.full_name ?? "", sector: card.profiles?.sector ?? null }));
 }

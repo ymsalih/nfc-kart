@@ -21,7 +21,11 @@ const PATTERN = [0, 1, 2, 3].flatMap((row) => [0, 1, 2].map((column) => [52 + co
 /** Basılı kartın bir yüzü: matbaaya verilecek 600 dpi PNG. */
 export async function createPrintImage(
   { print, monogram, nameStyle: pageNameStyle, palettes }: Pick<SectorDefinition, "print" | "monogram" | "nameStyle" | "palettes">,
-  { palette, profile, qrUrl }: { palette: string; profile: Pick<ProfileContent, "fullName" | "title">; qrUrl: string },
+  { palette, profile, qrUrl, code }: {
+    palette: string; profile: Pick<ProfileContent, "fullName" | "title">; qrUrl: string;
+    /** Üstünde ad yazmayan kartlar birbirine benzer: arka yüzde kartın kodu yazar. */
+    code?: string;
+  },
   side: PrintSide,
 ): Promise<Uint8Array<ArrayBuffer>> {
   if (!print) throw new Error("Bu sektörün kart tasarımı yok.");
@@ -66,7 +70,7 @@ export async function createPrintImage(
         </div>
         <div style={{ position: "absolute", left: 0, bottom: 0, width: px(WIDTH), height: px(hasBand ? 110 : hasPlate ? 118 : 134), display: "flex", justifyContent: "center", fontSize: px(24), ...(hasBand && { paddingTop: px(18), color: own("band-ink", ink), background: own("band", color("card")), borderTop: `${px(4)}px solid ${frame}` }) }}>
           <div style={strong}>{print.fixedText?.kind ?? "DİJİTAL KARTVİZİT"}</div>
-          <div style={{ marginLeft: px(7) }}>{`• ${print.label}`}</div>
+          <div style={{ marginLeft: px(7) }}>{`• ${print.fixedText && code ? `No ${code}` : print.label}`}</div>
         </div>
       </>
     );

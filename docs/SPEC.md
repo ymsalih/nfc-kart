@@ -583,3 +583,4 @@ Bu bölüm önceki bölümlerin önüne geçer.
     - Kuyumcu kartının ilk rengi altındır: zemin parlak altın, yazı ve yüzük üstüne kazınmış gibi koyu. Diğer renklerde çizim altındır (işletme sahibinin "tam kuyumculara göre, gold renginde olsun" isteği). Ziynet altını çizimi gerçek bir paranın deseni değildir.
     - Okutunca tek ekran açılır: ad soyad ve açık duran IBAN. Telefon, unvan, işletme adı ve rehber dosyası hiçbir yoldan gösterilmez.
     - IBAN'ı yine yalnızca kart sahibi yazar (7.2). Yönetici davet linkini gönderir, kişi şifresini belirler ve karşısına doğrudan IBAN ekranı çıkar. Panelinde başka bölüm yoktur (`onlyIban`).
+    - Kişi bağlamadan toplu basılabilir (işletme sahibinin "10 tane basmak istiyorum, illa profile bağlamam gerekiyor mu" sorusu): Kartlar ekranında boş kartlar ve tasarım seçilir, zip içinde tek ön yüz ve her kartın kendi arka yüzü iner, en fazla 50 kart. Kartlar birbirine benzediği için arka yüzde kartın kodu yazar.

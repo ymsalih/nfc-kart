@@ -23,6 +23,7 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/**/opengraph-image*": ["./src/sectors/fonts/*.woff"],
     "/yonetim/kartlar/*/baski/*": ["./src/sectors/fonts/*.woff"],
+    "/yonetim/kartlar/matbaa": ["./src/sectors/fonts/*.woff"],
   },
   cacheComponents: true,
   partialPrefetching: true,
