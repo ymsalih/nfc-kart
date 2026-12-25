@@ -2,6 +2,6 @@
 export const brand: { name: string; description: string; whatsapp: string | null } = {
   name: "Dijiprofil",
   description: "Kişiye özel NFC ve QR kartlar",
-  // TODO: Siparişlerin ve kartı çalışmayan müşterinin yazacağı numara, +905xxxxxxxxx biçiminde. Boşken düğmeler görünmez.
-  whatsapp: null,
+  // Siparişlerin ve kartı çalışmayan müşterinin yazacağı numara, +905xxxxxxxxx biçiminde. null ise düğmeler görünmez.
+  whatsapp: "+905449282842",
 };
