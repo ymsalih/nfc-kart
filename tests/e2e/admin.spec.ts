@@ -221,6 +221,8 @@ test("yönetim ekranları 360 px'te taşmaz, düğmeler parmakla basılabilir", 
   for (const path of ["/yonetim/kartlar", `/yonetim/kartlar/${code}`, "/yonetim/profiller", `/yonetim/profiller/${id}`, "/yonetim/profiller/yeni", "/yonetim/organizasyonlar", "/giris"]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    // Başlık yükleniyor ekranında da vardır, ölçmeden önce sayfanın kendisi beklenir.
+    await expect(page.getByText("Yükleniyor…")).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBe(360);
     const small = await page.locator("main button:not([role=switch], [role=checkbox]), main input:not([type=hidden], .sr-only), header a").evaluateAll((elements) =>
       elements.filter((element) => element.getBoundingClientRect().height < 44).map((element) => element.outerHTML.slice(0, 120)));

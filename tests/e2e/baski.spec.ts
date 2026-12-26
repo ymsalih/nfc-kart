@@ -11,8 +11,8 @@ for (const sector of ["emlak", "galeri", "sahis", "kuyumcu", "kuyumcu-iban", "mo
   await page.goto(`/yonetim/kartlar/${code}`);
   for (const label of ["Ön yüz", "Arka yüz"]) {
     const image = page.getByRole("img", { name: `${label} önizlemesi` });
-    // Baskı görseli yaklaşık 2 saniyede üretilir, testler aynı anda çalışınca uzar.
-    await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth), { timeout: 45_000 }).toBe(2164);
+    // Baskı görseli yaklaşık 2 saniyede üretilir, testler aynı anda çalışınca uzar. Genişlik, görsel tam inmeden de bilinir.
+    await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.complete && element.naturalWidth), { timeout: 45_000 }).toBe(2164);
   }
   const { data, width, height } = await page.getByRole("img", { name: "Arka yüz önizlemesi" }).evaluate((image: HTMLImageElement) => {
     // Telefon kamerasının göreceği boyut.

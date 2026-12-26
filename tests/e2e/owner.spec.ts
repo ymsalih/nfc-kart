@@ -293,6 +293,8 @@ test("panel 360 px'te taşmaz, düğmeler parmakla basılabilir", async ({ page,
   for (const path of ["/panel", "/panel/bilgilerim", "/panel/sayfam", "/panel/gorunum", "/panel/numaralar"]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    // Başlık yükleniyor ekranında da vardır, ölçmeden önce sayfanın kendisi beklenir.
+    await expect(page.getByText("Yükleniyor…")).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBe(360);
     const small = await page.locator("main button:not([role=switch]), main li a, main input:not([type=hidden], .sr-only), nav a").evaluateAll((elements) =>
       elements.filter((element) => element.getBoundingClientRect().height < 44).map((element) => element.outerHTML.slice(0, 120)));
