@@ -3,10 +3,23 @@ import type { ReactNode } from "react";
 
 export function PageTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="flex min-h-11 flex-wrap items-center justify-between gap-3">
       <h1 className="text-2xl font-semibold text-balance">{children}</h1>
       {action}
     </div>
+  );
+}
+
+/**
+ * Sayfanın yükleniyor ekranı. Başlık hemen görünür, veri gelince altı dolar.
+ * Her sayfanın kendi loading.tsx dosyası olmalı: üst klasördeki, menüden geçişte yetmez.
+ */
+export function PageLoading({ title }: { title?: string }) {
+  return (
+    <>
+      {title && <PageTitle>{title}</PageTitle>}
+      <p role="status" className="text-muted-foreground">Yükleniyor…</p>
+    </>
   );
 }
 

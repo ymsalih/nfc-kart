@@ -59,4 +59,4 @@ Bağımlılık yönü: `app → features → sectors → blocks → lib`. ESLint
 
 ## Kod
 
-`any` yok (kaçınılmazsa yorumla). Birim testler dosyanın yanında `*.test.ts`, uçtan uca testler `tests/e2e/`. Her ekranda Türkçe yükleniyor, boş ve hata durumu bulunur.
+`any` yok (kaçınılmazsa yorumla). Birim testler dosyanın yanında `*.test.ts`, uçtan uca testler `tests/e2e/`. Her ekranda Türkçe yükleniyor, boş ve hata durumu bulunur. Panel ve yönetimde her sayfanın kendi `loading.tsx` dosyası olur (`PageLoading`).

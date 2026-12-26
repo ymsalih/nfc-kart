@@ -17,9 +17,9 @@ import { SiteAddressWarning } from "../../ui";
 export const metadata: Metadata = { title: "Kart" };
 
 export default async function CardPage({ params }: PageProps<"/yonetim/kartlar/[kod]">) {
-  const card = await getCard((await params).kod);
+  const { kod } = await params;
+  const [card, profiles] = await Promise.all([getCard(kod), listProfileOptions()]);
   if (!card) notFound();
-  const profiles = await listProfileOptions();
   const { nfc, qr } = cardLinks(getSiteUrl(), card.code);
   const isEnabled = card.status !== "disabled";
   const hasDesign = card.profiles && getSector(card.profiles.sector)?.print;
